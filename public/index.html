@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>কলচ্যাট — CallChat | ফ্রি কল, মেসেজ, শর্টস ও ভিডিও</title>
-<meta name="theme-color" content="#0096e6">
+<meta name="theme-color" content="#6366f1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--blue:#0096e6;--bg:#eef3f7;--txt:#16222e;--mut:#7b8b99;--line:#e3ebf1;--green:#22c064;--red:#f04438;--grad:linear-gradient(135deg,#0096e6,#00c6ff)}
+:root{--blue:#6366f1;--bg:#eef3f7;--txt:#16222e;--mut:#7b8b99;--line:#e3ebf1;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--grad:linear-gradient(135deg,#6366f1,#8b5cf6)}
 html,body{height:100%}
-body{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:#0b2436;color:var(--txt);display:flex;justify-content:center}
+body{font-family:'Inter','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:#0b1020;color:var(--txt);display:flex;justify-content:center}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input,textarea{font-family:inherit}
 #shell{width:100%;max-width:430px;height:100dvh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.45)}
@@ -239,6 +242,139 @@ body.dark .quizopt{background:#24313d}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .guide li{margin:0 0 9px 18px;font-size:14px;line-height:1.65}
 select.langsel{padding:9px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;font-size:14px}
+</style>
+<style id="v7Design">
+/* ===== v7 — premium UI/UX upgrade (design-only layer; no JS logic, IDs or hooks changed) ===== */
+:root{--glass-brd:1px solid rgba(255,255,255,.08);--glass-bg:rgba(255,255,255,.08);--ease:all .2s ease}
+button,.row,.icobtn,.hbtn,.cbtn,.cbtn2,.ib,.btn-main,.btn-sm,.btn-ghost,.seg button,.menu button,.grid button,.chk,.st{transition:all .2s ease}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* slim scrollbars */
+main::-webkit-scrollbar,#msgs::-webkit-scrollbar,.modal .sheet::-webkit-scrollbar,#statusStrip::-webkit-scrollbar{width:5px;height:5px}
+main::-webkit-scrollbar-thumb,#msgs::-webkit-scrollbar-thumb,.modal .sheet::-webkit-scrollbar-thumb{background:rgba(120,130,160,.4);border-radius:4px}
+main,#msgs,.modal .sheet{scrollbar-width:thin;scrollbar-color:rgba(120,130,160,.4) transparent}
+/* --- shell / desktop frame --- */
+#shell{box-shadow:0 0 60px rgba(2,6,20,.65)}
+@media(min-width:900px){
+  #shell{max-width:1180px;height:96dvh;margin-top:2dvh;border-radius:28px}
+  #chatWin.open{left:400px;border-left:1px solid var(--line);box-shadow:-18px 0 44px rgba(2,6,20,.28)}
+  .modal .sheet{max-width:560px;border-radius:22px;margin-bottom:4dvh}
+  .modal{align-items:center}
+}
+/* --- header + bottom nav: glass --- */
+header{background:linear-gradient(120deg,rgba(99,102,241,.96),rgba(139,92,246,.96));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.14);padding-top:14px}
+.hbtn{width:44px;height:44px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.16)}
+.hbtn:hover{background:rgba(255,255,255,.3)}
+#connBadge{border:1px solid rgba(255,255,255,.22)}
+nav{background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.dark nav{background:rgba(18,24,34,.88)}
+nav button{min-height:48px}
+nav button.act{background:rgba(99,102,241,.12)}
+/* --- chat list rows --- */
+.searchbar{border:1px solid var(--line);border-radius:16px}
+.searchbar:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(99,102,241,.16)}
+.row{border-radius:14px;margin:1px 6px;padding-left:10px;padding-right:10px}
+.row:hover{background:rgba(99,102,241,.07)}
+body.dark .row:hover{background:rgba(255,255,255,.05)}
+.row .nm{letter-spacing:.1px}
+.icobtn{width:44px;height:44px;background:rgba(99,102,241,.1);color:var(--blue)}
+.icobtn.vid{background:rgba(16,185,129,.12);color:#0a9d58}
+.icobtn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,40,90,.14)}
+.tag.grp{background:rgba(139,92,246,.16);color:#7c5cd6}
+.st .ring{background:var(--grad)}
+/* --- empty states --- */
+.empty{margin:22px 18px;padding:38px 26px;border:1.5px dashed rgba(120,130,160,.35);border-radius:20px;background:rgba(255,255,255,.45)}
+body.dark .empty{background:rgba(255,255,255,.04)}
+/* --- onboarding / login-register gate: dark glass card --- */
+#onboard{background:radial-gradient(1100px 520px at 85% -10%,rgba(139,92,246,.5),transparent 60%),radial-gradient(800px 480px at -10% 110%,rgba(99,102,241,.45),transparent 55%),linear-gradient(165deg,#0b1020,#171233 60%,#1d1440)}
+#onboard .logo{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);border-radius:30px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+#onboard .card{--txt:#f2f4ff;--mut:#a7b0d4;--line:rgba(255,255,255,.16);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:24px;color:#f2f4ff;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+#onboard input{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);color:#f2f4ff;border-radius:14px;min-height:48px;transition:all .2s ease}
+#onboard input::placeholder{color:#8b94bb}
+#onboard input:focus{border-color:#818cf8;box-shadow:0 0 0 4px rgba(99,102,241,.28);background:rgba(255,255,255,.1)}
+#onboard label{color:#c3c9e8}
+#onboard .hint{color:#98a1c6}
+#gateMsg{font-weight:600}
+#gateMsg:empty{min-height:0}
+.btn-main{background:var(--grad);border-radius:14px;min-height:50px;box-shadow:0 10px 24px rgba(99,102,241,.35)}
+.btn-main:hover{filter:brightness(1.08)}
+.btn-main:active{transform:scale(.985)}
+.btn-main.is-loading{opacity:.72;pointer-events:none}
+.btn-main.is-loading::after{content:'';display:inline-block;width:16px;height:16px;margin-left:9px;vertical-align:-3px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:v7spin .7s linear infinite}
+@keyframes v7spin{to{transform:rotate(360deg)}}
+.pwWrap{position:relative}
+.pwWrap input{padding-right:52px}
+.pwEye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#c3c9e8;background:rgba(255,255,255,.06)}
+.pwEye:hover{background:rgba(255,255,255,.14)}
+#srvGate{border-top:1px solid rgba(255,255,255,.14) !important}
+#gateTabLogin,#gateTabReg{background:rgba(255,255,255,.1);color:#e6e9ff;min-height:44px}
+.btn-sm{background:var(--grad)}
+/* --- chat window --- */
+#chatHead{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#msgs{scroll-behavior:smooth}
+.msg{border-radius:18px;padding:10px 13px 7px;box-shadow:0 2px 8px rgba(15,25,50,.08);animation:v7msg .18s ease}
+@keyframes v7msg{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.msg.me{background:var(--grad);border-bottom-right-radius:6px}
+.msg.them{border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg .mt{font-size:10px;letter-spacing:.2px}
+.daysep{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(120,130,160,.18)}
+#composer{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#composer .cbtn{width:44px;height:44px;background:rgba(99,102,241,.09)}
+#msgInput{border:1.5px solid transparent;transition:all .2s ease}
+#msgInput:focus{border-color:rgba(99,102,241,.45);background:#fff}
+body.dark #msgInput:focus{background:#2a3644}
+#sendBtn{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(99,102,241,.35)}
+#fab{background:var(--grad);box-shadow:0 10px 24px rgba(99,102,241,.45);width:56px;height:56px}
+#fab:hover{transform:translateY(-2px)}
+/* --- incoming call: blurred overlay + pulsing ring --- */
+#incoming{background:linear-gradient(175deg,rgba(10,12,30,.88),rgba(30,20,70,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#incoming .av{box-shadow:0 0 0 0 rgba(99,102,241,.55);animation:v7ring 1.6s ease-out infinite}
+@keyframes v7ring{0%{box-shadow:0 0 0 0 rgba(99,102,241,.55)}100%{box-shadow:0 0 0 34px rgba(99,102,241,0)}}
+#incoming .ib{width:72px;height:72px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+#incoming .ib:active{transform:scale(.94)}
+#incoming .acc{background:var(--green);animation:v7bounce 1.1s ease-in-out infinite}
+#incoming .dec{background:var(--red)}
+@keyframes v7bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* --- active call: dark glass, status pill, PiP, floating control bar --- */
+#callScr{background:radial-gradient(900px 480px at 80% -10%,rgba(139,92,246,.35),transparent 60%),linear-gradient(175deg,#070a18,#141033)}
+#callInfo{margin:14px auto 4px;padding:8px 20px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);width:fit-content;max-width:92%;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#callName{font-size:20px}
+#callState{font-size:13px;color:#c9cdf5}
+#tileGrid{position:relative;gap:8px;padding:12px}
+.tile{border-radius:20px;background:#1b2140;border:1px solid rgba(255,255,255,.07);min-height:170px}
+.tile.me{border:2px solid rgba(139,92,246,.75)}
+.tile .tname{background:rgba(5,8,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1)}
+.tile .tav{width:92px;height:92px;border-radius:50%;background:rgba(99,102,241,.22);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;animation:v7wave 1.8s ease-in-out infinite}
+@keyframes v7wave{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.4);transform:scale(1)}50%{box-shadow:0 0 0 18px rgba(99,102,241,0);transform:scale(1.045)}}
+@media(min-width:640px){#tileGrid.many{grid-template-columns:1fr 1fr}}
+/* 1-to-1: local video becomes a floating PiP over the full-screen remote tile */
+#tileGrid:has(>.tile:nth-child(2):last-child){grid-template-columns:1fr}
+#tileGrid:has(>.tile:nth-child(2):last-child)>.tile{grid-column:1/-1;min-height:0}
+#tileGrid:has(>.tile.me:nth-child(2):last-child)>.tile.me,#tileGrid:has(>.tile.me:first-child):has(>.tile:nth-child(2):last-child)>.tile.me{position:absolute;right:16px;bottom:16px;width:31%;max-width:190px;aspect-ratio:3/4;min-height:0;z-index:4;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#callBtns{gap:16px;margin:0 auto 18px;padding:12px 18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);width:fit-content;max-width:94%;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+.cbtn2{width:56px;height:56px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12)}
+.cbtn2:hover{background:rgba(255,255,255,.22)}
+.cbtn2:active{transform:scale(.93)}
+.cbtn2.off{background:var(--amber);color:#231600;border-color:rgba(0,0,0,.08)}
+.cbtn2.end{background:var(--red);width:64px;height:64px;box-shadow:0 10px 24px rgba(239,68,68,.45)}
+/* --- modals, cards, menus, toast --- */
+.modal{background:rgba(5,8,20,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal .sheet{border-radius:24px 24px 0 0;box-shadow:0 -14px 44px rgba(2,6,20,.35)}
+.modal input[type=text],.modal input[type=tel]{border:1.5px solid var(--line);border-radius:14px;min-height:48px;transition:all .2s ease}
+.modal input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(99,102,241,.16)}
+.btn-ghost{border-radius:14px;min-height:48px}
+.seg{border-radius:14px}
+.seg button{min-height:42px}
+.card,.idbox,.menu,.wcard,.uploadbar{border:1px solid var(--line);border-radius:18px}
+.menu button{min-height:50px}
+.menu button:hover{background:rgba(99,102,241,.06)}
+.grid button{border:1px solid var(--line);border-radius:18px}
+.grid button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(30,40,90,.1)}
+.switch .tg{transition:all .2s ease}
+#toast{background:rgba(13,17,32,.92);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:11px 20px;box-shadow:0 14px 34px rgba(0,0,0,.4);font-weight:600}
+.unread{background:var(--green)}
+#connBadge.on{background:var(--green)}
+.msg .who{color:#8b5cf6}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 </style>
 </head>
 <body>
@@ -1271,7 +1407,7 @@ if(!S.seededV3){ S.seededV3=true;
   S.pages.push({id:'PG-funsbd',name:'FULL FUNS BD',cat:'ভিডিও চ্যানেল',followers:0,followed:false,posts:[{text:'স্বাগতম! এখানে আমাদের নতুন ভিডিওর খবর পাবেন।',ts:Date.now()}],seed:true});
   save();
 }
-const THEMES=[['#0096e6','#00c6ff'],['#0aa15f','#37d67a'],['#7c4dff','#b388ff'],['#e91e63','#ff7eb6'],['#fb8c00','#ffc46b'],['#00897b','#4db6ac']];
+const THEMES=[['#6366f1','#8b5cf6'],['#0aa15f','#37d67a'],['#7c4dff','#b388ff'],['#e91e63','#ff7eb6'],['#fb8c00','#ffc46b'],['#00897b','#4db6ac']];
 function applyTheme(){ const th=THEMES[S.settings.theme||0]||THEMES[0]; document.documentElement.style.setProperty('--blue',th[0]); document.documentElement.style.setProperty('--grad','linear-gradient(135deg,'+th[0]+','+th[1]+')'); }
 function applyDark(){ document.body.classList.toggle('dark',!!S.settings.dark); }
 function notify(title,body){ if(S.settings.notif&&'Notification' in window&&Notification.permission==='granted'){ try{ new Notification(title,{body,icon:'💬'}); }catch(e){} } }
@@ -5471,6 +5607,44 @@ window.__v54={hasAll54:hasAll54,isGroupAdmin54:isGroupAdmin54,pageDm54:pageDm54,
     }
   };
   window.__srvCalls={ cfg:RTC_CFG, peers:function(){ return rtc; } };
+})();
+</script>
+<script>
+/* ===== v7 design extras (UI only): password visibility toggles + submit spinner state.
+   Adds no endpoints and changes no auth/signaling logic — it only toggles the
+   password fields' type attribute and a cosmetic .is-loading class. ===== */
+(function(){
+  try{
+    function addEye(input){
+      if(!input||input.dataset.pwEye) return; input.dataset.pwEye='1';
+      var wrap=document.createElement('div'); wrap.className='pwWrap';
+      input.parentNode.insertBefore(wrap,input); wrap.appendChild(input);
+      var b=document.createElement('button'); b.type='button'; b.className='pwEye'; b.textContent='👁️'; b.setAttribute('aria-label','Show/hide password');
+      b.onclick=function(){ var show=input.type==='password'; input.type=show?'text':'password'; b.textContent=show?'🙈':'👁️'; input.focus(); };
+      wrap.appendChild(b);
+    }
+    function loading(btn){
+      if(!btn) return;
+      btn.addEventListener('click',function(){
+        btn.classList.add('is-loading');
+        setTimeout(function(){ btn.classList.remove('is-loading'); },6000);
+      });
+    }
+    function init(){
+      addEye(document.getElementById('gatePass'));
+      addEye(document.getElementById('gateRegPass'));
+      loading(document.getElementById('gateLoginBtn'));
+      loading(document.getElementById('gateRegBtn'));
+      loading(document.getElementById('startBtn'));
+      var msg=document.getElementById('gateMsg');
+      if(msg&&window.MutationObserver){
+        new MutationObserver(function(){
+          ['gateLoginBtn','gateRegBtn'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('is-loading'); });
+        }).observe(msg,{childList:true,characterData:true,subtree:true});
+      }
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  }catch(e){ /* design extras must never break the app */ }
 })();
 </script>
 </body>
