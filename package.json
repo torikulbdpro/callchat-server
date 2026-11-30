@@ -1,0 +1,15 @@
+{
+  "name": "callchat-server",
+  "version": "6.0.0",
+  "private": true,
+  "description": "CallChat server edition - accounts, offline messages, own WebSocket signaling (replaces PeerJS cloud)",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/test-server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
