@@ -305,6 +305,8 @@ body.dark .empty{background:rgba(255,255,255,.04)}
 .pwWrap input{padding-right:52px}
 .pwEye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#c3c9e8;background:rgba(255,255,255,.06)}
 .pwEye:hover{background:rgba(255,255,255,.14)}
+#v7HeadAv{width:40px;height:40px;font-size:15px;flex:0 0 auto;border:2px solid rgba(255,255,255,.5);cursor:pointer;position:relative}
+#v7HeadAv::after{content:'';position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid rgba(20,16,60,.9)}
 #srvGate{border-top:1px solid rgba(255,255,255,.14) !important}
 #gateTabLogin,#gateTabReg{background:rgba(255,255,255,.1);color:#e6e9ff;min-height:44px}
 .btn-sm{background:var(--grad)}
@@ -5630,7 +5632,20 @@ window.__v54={hasAll54:hasAll54,isGroupAdmin54:isGroupAdmin54,pageDm54:pageDm54,
         setTimeout(function(){ btn.classList.remove('is-loading'); },6000);
       });
     }
+    function headAvatar(){
+      var header=document.querySelector('header'), ttl=header&&header.querySelector('.ttl');
+      var prof=document.getElementById('profAv');
+      if(!header||!ttl||!prof||document.getElementById('v7HeadAv')) return;
+      var av=document.createElement('div'); av.className='av'; av.id='v7HeadAv'; av.title='Profile';
+      header.insertBefore(av,ttl);
+      function sync(){ av.innerHTML=prof.innerHTML; av.style.background=prof.style.background||''; }
+      sync();
+      if(window.MutationObserver) new MutationObserver(sync).observe(prof,{childList:true,attributes:true,attributeFilter:['style']});
+      setInterval(sync,3000);
+      av.onclick=function(){ var g=document.querySelector('[data-go="profile"]'); if(g) g.click(); };
+    }
     function init(){
+      headAvatar();
       addEye(document.getElementById('gatePass'));
       addEye(document.getElementById('gateRegPass'));
       loading(document.getElementById('gateLoginBtn'));
