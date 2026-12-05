@@ -83,14 +83,62 @@ async function requireAuth(req) {
   return { user, token };
 }
 
-/* Simple in-memory login throttle (single-instance note: on a multi-instance
- * deployment this must move to a shared store - see README). */
+/* Rate limiting (CC-SEC-001) - in-memory, per-IP + per-account.
+ * Single-instance note: on a multi-instance deployment these maps must move
+ * to a shared store - see README. Normal users never notice any of this:
+ *  - login: max 30 attempts / 10 min per (identifier, IP) pair;
+ *  - login lockout: after RATE_FAIL_MAX (default 5) consecutive failures for
+ *    one identifier, that identifier is locked with exponential backoff
+ *    (30s, 60s, 120s, ... capped at RATE_LOCK_MAX_S) - even a correct
+ *    password is refused while locked. A successful login clears the record.
+ *  - register: max RATE_REG_IP_MAX (default 20) attempts / hour per IP and
+ *    RATE_REG_ID_MAX (default 5) / hour per identifier. */
+const RL_FAIL_MAX = parseInt(process.env.RATE_FAIL_MAX || '5', 10);
+const RL_LOCK_BASE_S = parseInt(process.env.RATE_LOCK_BASE_S || '30', 10);
+const RL_LOCK_MAX_S = parseInt(process.env.RATE_LOCK_MAX_S || '900', 10);
+const RL_REG_IP_MAX = parseInt(process.env.RATE_REG_IP_MAX || '20', 10);
+const RL_REG_ID_MAX = parseInt(process.env.RATE_REG_ID_MAX || '5', 10);
+
 const loginHits = new Map();
 function throttle(key) {
   const now = Date.now(), win = 10 * 60 * 1000, max = 30;
   const arr = (loginHits.get(key) || []).filter(ts => now - ts < win);
   arr.push(now); loginHits.set(key, arr);
   if (arr.length > max) throw new ApiError(429, 'too_many', 'Too many login attempts, try again later');
+}
+
+const loginFails = new Map(); // identifierKey -> { fails, lockedUntil }
+function idKey(identifier) { return String(identifier || '').trim().toLowerCase().replace(/^@/, ''); }
+function loginLocked(identifier) {
+  const rec = loginFails.get(idKey(identifier));
+  if (rec && rec.lockedUntil > Date.now()) {
+    const err = new ApiError(429, 'locked', 'Too many failed login attempts - this account is briefly locked');
+    err.retryAfter = Math.ceil((rec.lockedUntil - Date.now()) / 1000);
+    throw err;
+  }
+}
+function loginFailed(identifier) {
+  const k = idKey(identifier); if (!k) return;
+  const rec = loginFails.get(k) || { fails: 0, lockedUntil: 0 };
+  rec.fails += 1;
+  if (rec.fails >= RL_FAIL_MAX) {
+    const secs = Math.min(RL_LOCK_MAX_S, RL_LOCK_BASE_S * Math.pow(2, rec.fails - RL_FAIL_MAX));
+    rec.lockedUntil = Date.now() + secs * 1000;
+  }
+  loginFails.set(k, rec);
+}
+function loginSucceeded(identifier) { loginFails.delete(idKey(identifier)); }
+
+const regHits = new Map();
+function regThrottle(key, max) {
+  const now = Date.now(), win = 3600 * 1000;
+  const arr = (regHits.get(key) || []).filter(ts => now - ts < win);
+  arr.push(now); regHits.set(key, arr);
+  if (arr.length > max) throw new ApiError(429, 'too_many', 'Too many registration attempts, try again later');
+}
+function registerThrottle(req, identifier) {
+  regThrottle('ip:' + (req.socket.remoteAddress || ''), RL_REG_IP_MAX);
+  regThrottle('id:' + idKey(identifier), RL_REG_ID_MAX);
 }
 
 /* ---------------- presence ---------------- */
@@ -109,9 +157,52 @@ function broadcastPresence(user) {
   for (const uid of clients.keys()) { if (uid !== user.id) sendToUser(uid, note); }
 }
 
+/* ---------------- ICE config (CC-CALL-002 groundwork) ----------------
+ * GET /api/ice returns the ICE server list clients should use for WebRTC.
+ * If CF_TURN_TOKEN_ID + CF_TURN_API_TOKEN are set in the environment, the
+ * server mints short-lived Cloudflare Realtime TURN credentials server-side
+ * (the API token never leaves the server; clients only receive the ephemeral
+ * username/credential pair) and caches them for 50 minutes. Without those env
+ * vars - or if Cloudflare errors - it returns the built-in defaults, which
+ * mirror the client's own fallbacks. No auth on this route: the defaults are
+ * public anyway and the Cloudflare credentials are short-lived by design. */
+const DEFAULT_ICE = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turn:openrelay.metered.ca:80?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+];
+let cfIceCache = null; // { at, iceServers }
+async function getIceServers() {
+  const tid = process.env.CF_TURN_TOKEN_ID, tok = process.env.CF_TURN_API_TOKEN;
+  if (!tid || !tok) return { iceServers: DEFAULT_ICE, source: 'default' };
+  if (cfIceCache && Date.now() - cfIceCache.at < 50 * 60 * 1000) return { iceServers: cfIceCache.iceServers, source: 'cloudflare' };
+  try {
+    const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + encodeURIComponent(tid) + '/credentials/generate', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ttl: 3600 })
+    });
+    if (!r.ok) throw new Error('cloudflare status ' + r.status);
+    const j = await r.json();
+    let list = null;
+    if (j && Array.isArray(j.iceServers)) list = j.iceServers;
+    else if (j && j.iceServers && typeof j.iceServers === 'object') list = [j.iceServers];
+    if (!list || !list.length || !list[0].urls) throw new Error('unexpected cloudflare response shape');
+    cfIceCache = { at: Date.now(), iceServers: list };
+    return { iceServers: list, source: 'cloudflare' };
+  } catch (e) {
+    console.error('[ice] cloudflare credential mint failed, serving defaults:', e.message);
+    return { iceServers: DEFAULT_ICE, source: 'default' };
+  }
+}
+
 /* ---------------- REST ---------------- */
 async function handleRegister(req, res) {
   const b = await readBody(req);
+  registerThrottle(req, b.identifier);
   const name = String(b.name || '').trim();
   const password = String(b.password || '');
   const cls = auth.classifyIdentifier(b.identifier);
@@ -157,11 +248,13 @@ async function handleRegister(req, res) {
 async function handleLogin(req, res) {
   const b = await readBody(req);
   throttle(String(b.identifier || '') + '|' + (req.socket.remoteAddress || ''));
+  loginLocked(b.identifier); // 429 while this identifier is in backoff lockout
   const user = store.findByIdentifier(b.identifier);
   // Same error for unknown user and wrong password (no account enumeration).
-  if (!user) throw new ApiError(401, 'bad_credentials', 'Wrong identifier or password');
+  if (!user) { loginFailed(b.identifier); throw new ApiError(401, 'bad_credentials', 'Wrong identifier or password'); }
   const ok = await auth.verifyPassword(String(b.password || ''), user.passHash);
-  if (!ok) throw new ApiError(401, 'bad_credentials', 'Wrong identifier or password');
+  if (!ok) { loginFailed(b.identifier); throw new ApiError(401, 'bad_credentials', 'Wrong identifier or password'); }
+  loginSucceeded(b.identifier);
   user.lastSeen = Date.now(); await store.touchUser(user);
   const token = auth.newToken();
   await store.addSession({ tokenHash: auth.tokenHash(token), userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
@@ -184,6 +277,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()) });
+    if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
     if (req.method === 'POST' && url.pathname === '/api/login') return await handleLogin(req, res);
     if (req.method === 'POST' && url.pathname === '/api/logout') {
@@ -207,7 +301,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, req.url);
     return sendJson(res, 404, { error: 'not_found', message: 'Route not found' });
   } catch (err) {
-    if (err instanceof ApiError) return sendJson(res, err.status, { error: err.code, message: err.message });
+    if (err instanceof ApiError) { const body = { error: err.code, message: err.message }; if (err.retryAfter) body.retryAfter = err.retryAfter; return sendJson(res, err.status, body); }
     console.error('[http]', err);
     return sendJson(res, 500, { error: 'server_error', message: 'Internal server error' });
   }
