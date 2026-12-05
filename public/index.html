@@ -4,16 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>কলচ্যাট — CallChat | ফ্রি কল, মেসেজ, শর্টস ও ভিডিও</title>
-<meta name="theme-color" content="#6366f1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0096e6">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--blue:#6366f1;--bg:#eef3f7;--txt:#16222e;--mut:#7b8b99;--line:#e3ebf1;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--grad:linear-gradient(135deg,#6366f1,#8b5cf6)}
+:root{--blue:#0096e6;--bg:#eef3f7;--txt:#16222e;--mut:#7b8b99;--line:#e3ebf1;--green:#22c064;--red:#f04438;--grad:linear-gradient(135deg,#0096e6,#00c6ff)}
 html,body{height:100%}
-body{font-family:'Inter','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:#0b1020;color:var(--txt);display:flex;justify-content:center}
+body{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:#0b2436;color:var(--txt);display:flex;justify-content:center}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input,textarea{font-family:inherit}
 #shell{width:100%;max-width:430px;height:100dvh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.45)}
@@ -87,10 +84,36 @@ nav .nbadge{position:absolute;top:0;right:calc(50% - 20px);background:var(--red)
 .msg:hover .del{display:flex}
 .daysep{align-self:center;background:rgba(255,255,255,.85);color:var(--mut);font-size:11px;padding:3px 12px;border-radius:10px;margin:4px 0}
 #typingRow{align-self:flex-start;color:var(--mut);font-size:12.5px;font-style:italic;display:none;padding:2px 14px;background:#e9f1ea}
-#composer{background:#fff;display:flex;align-items:flex-end;gap:6px;padding:8px 9px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#composer{background:#e9eef2;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 #composer .cbtn{width:39px;height:39px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--blue);background:#eef6fb}
-#msgInput{flex:1;border:none;outline:none;background:#f1f6f9;border-radius:22px;padding:10px 14px;font-size:15.5px;max-height:100px;resize:none}
+#composerPill60{flex:1;display:flex;align-items:flex-end;background:#fff;border-radius:26px;box-shadow:0 1px 3px rgba(20,50,80,.14);min-height:52px;padding:4px;min-width:0}
+#composerPill60 .cbtn{background:transparent;width:40px;height:44px;font-size:21px;color:#8696a5;box-shadow:none;border-radius:50%}
+#composerPill60 #imgBtn{font-size:19px}
+#attachBtn60 svg{display:block}
+#msgInput{flex:1;border:none;outline:none;background:transparent;padding:11px 2px;font-size:16px;line-height:1.35;max-height:120px;resize:none;min-width:0;font-family:inherit;color:inherit}
+#composer #micBtn,#composer #sendBtn{width:52px;height:52px;border-radius:50%;font-size:22px;flex:0 0 auto;box-shadow:0 2px 6px rgba(20,50,80,.22);color:#fff;display:flex;align-items:center;justify-content:center}
+#composer #micBtn{background:#00a884}
 #sendBtn{background:var(--grad);color:#fff}
+.attachModal60{position:absolute;inset:0;background:rgba(8,25,38,.45);z-index:56;display:none;align-items:flex-end;justify-content:center}
+.attachModal60.open{display:flex}
+.attachSheet60{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 14px calc(14px + env(safe-area-inset-bottom));animation:asup60 .18s ease-out}
+@keyframes asup60{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.attachGrid60{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.attachItem60{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;font-size:13px;color:var(--txt);border-radius:14px;background:transparent;width:100%;cursor:pointer}
+.attachItem60:active{background:#eef3f7}
+.attachIco60{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.attachIco60 svg{width:25px;height:25px;fill:#fff}
+.fileCard60{display:flex;align-items:center;gap:10px;background:rgba(127,127,127,.14);border-radius:12px;padding:9px 11px;min-width:168px;max-width:232px;text-align:left}
+.fileIco60{width:40px;height:40px;border-radius:50%;background:#0096e6;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fileIco60 svg{width:21px;height:21px;fill:#fff}
+.fileNm60{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.fileDl60{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:700;color:#0b5cad;text-decoration:none}
+.msg.me .fileDl60{color:#dff2ff}
+body.dark #composerPill60{background:#1f2c38;box-shadow:none}
+body.dark #composerPill60 .cbtn{background:transparent;color:#8fa3b3}
+body.dark .attachSheet60{background:#1a242e;color:var(--txt)}
+body.dark .attachItem60{color:var(--txt)}
+body.dark .attachItem60:active{background:#24313d}
 #recBar{display:none;background:#fff;padding:12px 16px;align-items:center;gap:12px;border-top:1px solid var(--line);font-size:15px}
 #recBar .pulse{width:12px;height:12px;border-radius:50%;background:var(--red);animation:pl 1s infinite}
 @keyframes pl{50%{opacity:.25}}
@@ -181,7 +204,7 @@ body.dark .row:active{background:#1b2733}
 body.dark .searchbar,body.dark .idbox,body.dark .menu,body.dark .wcard,body.dark .uploadbar,body.dark #chatHead,body.dark #composer,body.dark #recBar,body.dark .modal .sheet,body.dark nav{background:#1a242e;color:var(--txt)}
 body.dark .msg.them{background:#22303d;color:var(--txt)}
 body.dark #chatWin{background:#0d1512}
-body.dark #msgInput{background:#24313d;color:var(--txt)}
+body.dark #msgInput{background:transparent;color:var(--txt)}
 body.dark .modal input[type=text],body.dark .modal input[type=tel]{background:#1a242e;color:var(--txt)}
 body.dark .seg{background:#24313d}
 body.dark .seg button.act{background:#10161d}
@@ -243,141 +266,6 @@ body.dark .quizopt{background:#24313d}
 .guide li{margin:0 0 9px 18px;font-size:14px;line-height:1.65}
 select.langsel{padding:9px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;font-size:14px}
 </style>
-<style id="v7Design">
-/* ===== v7 — premium UI/UX upgrade (design-only layer; no JS logic, IDs or hooks changed) ===== */
-:root{--glass-brd:1px solid rgba(255,255,255,.08);--glass-bg:rgba(255,255,255,.08);--ease:all .2s ease}
-button,.row,.icobtn,.hbtn,.cbtn,.cbtn2,.ib,.btn-main,.btn-sm,.btn-ghost,.seg button,.menu button,.grid button,.chk,.st{transition:all .2s ease}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-/* slim scrollbars */
-main::-webkit-scrollbar,#msgs::-webkit-scrollbar,.modal .sheet::-webkit-scrollbar,#statusStrip::-webkit-scrollbar{width:5px;height:5px}
-main::-webkit-scrollbar-thumb,#msgs::-webkit-scrollbar-thumb,.modal .sheet::-webkit-scrollbar-thumb{background:rgba(120,130,160,.4);border-radius:4px}
-main,#msgs,.modal .sheet{scrollbar-width:thin;scrollbar-color:rgba(120,130,160,.4) transparent}
-/* --- shell / desktop frame --- */
-#shell{box-shadow:0 0 60px rgba(2,6,20,.65)}
-@media(min-width:900px){
-  #shell{max-width:1180px;height:96dvh;margin-top:2dvh;border-radius:28px}
-  #chatWin.open{left:400px;border-left:1px solid var(--line);box-shadow:-18px 0 44px rgba(2,6,20,.28)}
-  .modal .sheet{max-width:560px;border-radius:22px;margin-bottom:4dvh}
-  .modal{align-items:center}
-}
-/* --- header + bottom nav: glass --- */
-header{background:linear-gradient(120deg,rgba(99,102,241,.96),rgba(139,92,246,.96));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.14);padding-top:14px}
-.hbtn{width:44px;height:44px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.16)}
-.hbtn:hover{background:rgba(255,255,255,.3)}
-#connBadge{border:1px solid rgba(255,255,255,.22)}
-nav{background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-body.dark nav{background:rgba(18,24,34,.88)}
-nav button{min-height:48px}
-nav button.act{background:rgba(99,102,241,.12)}
-/* --- chat list rows --- */
-.searchbar{border:1px solid var(--line);border-radius:16px}
-.searchbar:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(99,102,241,.16)}
-.row{border-radius:14px;margin:1px 6px;padding-left:10px;padding-right:10px}
-.row:hover{background:rgba(99,102,241,.07)}
-body.dark .row:hover{background:rgba(255,255,255,.05)}
-.row .nm{letter-spacing:.1px}
-.icobtn{width:44px;height:44px;background:rgba(99,102,241,.1);color:var(--blue)}
-.icobtn.vid{background:rgba(16,185,129,.12);color:#0a9d58}
-.icobtn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,40,90,.14)}
-.tag.grp{background:rgba(139,92,246,.16);color:#7c5cd6}
-.st .ring{background:var(--grad)}
-/* --- empty states --- */
-.empty{margin:22px 18px;padding:38px 26px;border:1.5px dashed rgba(120,130,160,.35);border-radius:20px;background:rgba(255,255,255,.45)}
-body.dark .empty{background:rgba(255,255,255,.04)}
-/* --- onboarding / login-register gate: dark glass card --- */
-#onboard{background:radial-gradient(1100px 520px at 85% -10%,rgba(139,92,246,.5),transparent 60%),radial-gradient(800px 480px at -10% 110%,rgba(99,102,241,.45),transparent 55%),linear-gradient(165deg,#0b1020,#171233 60%,#1d1440)}
-#onboard .logo{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22);border-radius:30px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
-#onboard .card{--txt:#f2f4ff;--mut:#a7b0d4;--line:rgba(255,255,255,.16);background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:24px;color:#f2f4ff;box-shadow:0 24px 50px rgba(0,0,0,.45)}
-#onboard input{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);color:#f2f4ff;border-radius:14px;min-height:48px;transition:all .2s ease}
-#onboard input::placeholder{color:#8b94bb}
-#onboard input:focus{border-color:#818cf8;box-shadow:0 0 0 4px rgba(99,102,241,.28);background:rgba(255,255,255,.1)}
-#onboard label{color:#c3c9e8}
-#onboard .hint{color:#98a1c6}
-#gateMsg{font-weight:600}
-#gateMsg:empty{min-height:0}
-.btn-main{background:var(--grad);border-radius:14px;min-height:50px;box-shadow:0 10px 24px rgba(99,102,241,.35)}
-.btn-main:hover{filter:brightness(1.08)}
-.btn-main:active{transform:scale(.985)}
-.btn-main.is-loading{opacity:.72;pointer-events:none}
-.btn-main.is-loading::after{content:'';display:inline-block;width:16px;height:16px;margin-left:9px;vertical-align:-3px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:v7spin .7s linear infinite}
-@keyframes v7spin{to{transform:rotate(360deg)}}
-.pwWrap{position:relative}
-.pwWrap input{padding-right:52px}
-.pwEye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#c3c9e8;background:rgba(255,255,255,.06)}
-.pwEye:hover{background:rgba(255,255,255,.14)}
-#v7HeadAv{width:40px;height:40px;font-size:15px;flex:0 0 auto;border:2px solid rgba(255,255,255,.5);cursor:pointer;position:relative}
-#v7HeadAv::after{content:'';position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid rgba(20,16,60,.9)}
-#srvGate{border-top:1px solid rgba(255,255,255,.14) !important}
-#gateTabLogin,#gateTabReg{background:rgba(255,255,255,.1);color:#e6e9ff;min-height:44px}
-.btn-sm{background:var(--grad)}
-/* --- chat window --- */
-#chatHead{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#msgs{scroll-behavior:smooth}
-.msg{border-radius:18px;padding:10px 13px 7px;box-shadow:0 2px 8px rgba(15,25,50,.08);animation:v7msg .18s ease}
-@keyframes v7msg{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.msg.me{background:var(--grad);border-bottom-right-radius:6px}
-.msg.them{border:1px solid var(--line);border-bottom-left-radius:6px}
-.msg .mt{font-size:10px;letter-spacing:.2px}
-.daysep{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(120,130,160,.18)}
-#composer{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#composer .cbtn{width:44px;height:44px;background:rgba(99,102,241,.09)}
-#msgInput{border:1.5px solid transparent;transition:all .2s ease}
-#msgInput:focus{border-color:rgba(99,102,241,.45);background:#fff}
-body.dark #msgInput:focus{background:#2a3644}
-#sendBtn{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(99,102,241,.35)}
-#fab{background:var(--grad);box-shadow:0 10px 24px rgba(99,102,241,.45);width:56px;height:56px}
-#fab:hover{transform:translateY(-2px)}
-/* --- incoming call: blurred overlay + pulsing ring --- */
-#incoming{background:linear-gradient(175deg,rgba(10,12,30,.88),rgba(30,20,70,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#incoming .av{box-shadow:0 0 0 0 rgba(99,102,241,.55);animation:v7ring 1.6s ease-out infinite}
-@keyframes v7ring{0%{box-shadow:0 0 0 0 rgba(99,102,241,.55)}100%{box-shadow:0 0 0 34px rgba(99,102,241,0)}}
-#incoming .ib{width:72px;height:72px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
-#incoming .ib:active{transform:scale(.94)}
-#incoming .acc{background:var(--green);animation:v7bounce 1.1s ease-in-out infinite}
-#incoming .dec{background:var(--red)}
-@keyframes v7bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-/* --- active call: dark glass, status pill, PiP, floating control bar --- */
-#callScr{background:radial-gradient(900px 480px at 80% -10%,rgba(139,92,246,.35),transparent 60%),linear-gradient(175deg,#070a18,#141033)}
-#callInfo{margin:14px auto 4px;padding:8px 20px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);width:fit-content;max-width:92%;box-shadow:0 10px 26px rgba(0,0,0,.35)}
-#callName{font-size:20px}
-#callState{font-size:13px;color:#c9cdf5}
-#tileGrid{position:relative;gap:8px;padding:12px}
-.tile{border-radius:20px;background:#1b2140;border:1px solid rgba(255,255,255,.07);min-height:170px}
-.tile.me{border:2px solid rgba(139,92,246,.75)}
-.tile .tname{background:rgba(5,8,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1)}
-.tile .tav{width:92px;height:92px;border-radius:50%;background:rgba(99,102,241,.22);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;animation:v7wave 1.8s ease-in-out infinite}
-@keyframes v7wave{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.4);transform:scale(1)}50%{box-shadow:0 0 0 18px rgba(99,102,241,0);transform:scale(1.045)}}
-@media(min-width:640px){#tileGrid.many{grid-template-columns:1fr 1fr}}
-/* 1-to-1: local video becomes a floating PiP over the full-screen remote tile */
-#tileGrid:has(>.tile:nth-child(2):last-child){grid-template-columns:1fr}
-#tileGrid:has(>.tile:nth-child(2):last-child)>.tile{grid-column:1/-1;min-height:0}
-#tileGrid:has(>.tile.me:nth-child(2):last-child)>.tile.me,#tileGrid:has(>.tile.me:first-child):has(>.tile:nth-child(2):last-child)>.tile.me{position:absolute;right:16px;bottom:16px;width:31%;max-width:190px;aspect-ratio:3/4;min-height:0;z-index:4;box-shadow:0 14px 34px rgba(0,0,0,.5)}
-#callBtns{gap:16px;margin:0 auto 18px;padding:12px 18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);width:fit-content;max-width:94%;box-shadow:0 16px 36px rgba(0,0,0,.4)}
-.cbtn2{width:56px;height:56px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12)}
-.cbtn2:hover{background:rgba(255,255,255,.22)}
-.cbtn2:active{transform:scale(.93)}
-.cbtn2.off{background:var(--amber);color:#231600;border-color:rgba(0,0,0,.08)}
-.cbtn2.end{background:var(--red);width:64px;height:64px;box-shadow:0 10px 24px rgba(239,68,68,.45)}
-/* --- modals, cards, menus, toast --- */
-.modal{background:rgba(5,8,20,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.modal .sheet{border-radius:24px 24px 0 0;box-shadow:0 -14px 44px rgba(2,6,20,.35)}
-.modal input[type=text],.modal input[type=tel]{border:1.5px solid var(--line);border-radius:14px;min-height:48px;transition:all .2s ease}
-.modal input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(99,102,241,.16)}
-.btn-ghost{border-radius:14px;min-height:48px}
-.seg{border-radius:14px}
-.seg button{min-height:42px}
-.card,.idbox,.menu,.wcard,.uploadbar{border:1px solid var(--line);border-radius:18px}
-.menu button{min-height:50px}
-.menu button:hover{background:rgba(99,102,241,.06)}
-.grid button{border:1px solid var(--line);border-radius:18px}
-.grid button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(30,40,90,.1)}
-.switch .tg{transition:all .2s ease}
-#toast{background:rgba(13,17,32,.92);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:11px 20px;box-shadow:0 14px 34px rgba(0,0,0,.4);font-weight:600}
-.unread{background:var(--green)}
-#connBadge.on{background:var(--green)}
-.msg .who{color:#8b5cf6}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
-</style>
 </head>
 <body>
 <div id="shell">
@@ -396,28 +284,6 @@ body.dark #msgInput:focus{background:#2a3644}
       <input id="phoneInput" type="tel" maxlength="15" placeholder="01XXXXXXXXX">
       <div class="hint" data-i="phoneHint">নম্বর দিলে বন্ধুরা নম্বর দিয়েও আপনাকে অ্যাড করতে পারবে।</div>
       <button class="btn-main" id="startBtn" data-i="start">শুরু করুন</button>
-      <div id="srvGate" style="display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <button type="button" id="gateTabLogin" class="btn-sm" style="flex:1">লগইন</button>
-          <button type="button" id="gateTabReg" class="btn-sm" style="flex:1">নতুন অ্যাকাউন্ট</button>
-        </div>
-        <div id="gateLoginBox">
-          <label>ইউজারনেম / জিমেইল / নম্বর</label>
-          <input id="gateId" type="text" autocapitalize="none" placeholder="@username, email বা 01XXXXXXXXX">
-          <label>পাসওয়ার্ড</label>
-          <input id="gatePass" type="password" placeholder="পাসওয়ার্ড">
-          <button type="button" class="btn-main" id="gateLoginBtn">লগইন করুন</button>
-        </div>
-        <div id="gateRegBox" style="display:none">
-          <label>ইউজারনেম / জিমেইল / নম্বর (যেকোনো একটা)</label>
-          <input id="gateRegId" type="text" autocapitalize="none" placeholder="@username, email বা 01XXXXXXXXX">
-          <label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
-          <input id="gateRegPass" type="password" placeholder="পাসওয়ার্ড">
-          <button type="button" class="btn-main" id="gateRegBtn">অ্যাকাউন্ট খুলুন</button>
-          <div class="hint">উপরে নাম লিখে তারপর অ্যাকাউন্ট খুলুন। অ্যাকাউন্ট থাকলে যেকোনো ডিভাইস থেকে একই নামে লগইন করে একই চ্যাট পাবেন।</div>
-        </div>
-        <div id="gateMsg" style="font-size:12.5px;color:var(--red);min-height:16px;margin-top:6px"></div>
-      </div>
     </div>
     <small data-i="onboardNote">শুরু করলেই আপনার CC-আইডিও তৈরি হবে — তিনভাবেই (ইউজারনেম / নম্বর / আইডি) অ্যাড করা যাবে।</small>
   </div>
@@ -461,7 +327,6 @@ body.dark #msgInput:focus{background:#2a3644}
         <button id="howBtn">❓ <span data-i="how">কীভাবে বন্ধু অ্যাড করব?</span></button>
         <button id="langMenuBtn">🌐 <span data-i="langMenu">ভাষা / Language</span></button>
         <button id="resetBtn" style="color:var(--red)">🗑️ <span data-i="reset">সব ডেটা মুছে নতুন শুরু</span></button>
-        <button id="srvLogoutBtn" style="display:none">↩️ <span>সার্ভার অ্যাকাউন্ট থেকে লগআউট</span></button>
       </div>
       <p style="text-align:center;color:var(--mut);font-size:12px;padding:6px 30px;line-height:1.6" data-i="footNote">v2 MVP — কল/চ্যাট ডিভাইস-টু-ডিভাইস (P2P) চলে; আপলোড করা শর্টস/ভিডিও এই ডিভাইসেই থাকে। সবার ফোনে ভিডিও পৌঁছানো, অফলাইন মেসেজ আর বড় গ্রুপ কলের জন্য পরের ধাপে নিজস্ব সার্ভার যোগ হবে।</p>
     </section>
@@ -650,12 +515,17 @@ body.dark #msgInput:focus{background:#2a3644}
     <div id="typingRow"></div>
     <div id="recBar"><span class="pulse"></span><span id="recTime">0:00</span><span style="flex:1;color:var(--mut)" data-i="recording">রেকর্ড হচ্ছে…</span><button class="icobtn" id="recCancel">✖️</button><button class="icobtn vid" id="recSend">✔️</button></div>
     <div id="composer">
-      <button class="cbtn" id="emojiBtn">😊</button>
-      <textarea id="msgInput" rows="1" data-i-ph="typeMsg" placeholder="মেসেজ লিখুন…"></textarea>
-      <button class="cbtn" id="imgBtn">🖼️</button>
-      <button class="cbtn" id="micBtn">🎤</button>
-      <button class="cbtn" id="sendBtn">➤</button>
+      <div id="composerPill60">
+        <button class="cbtn" id="emojiBtn" title="ইমোজি">😊</button>
+        <textarea id="msgInput" rows="1" data-i-ph="typeMsg" placeholder="মেসেজ লিখুন…"></textarea>
+        <button class="cbtn" id="imgBtn" title="ছবি পাঠান">🖼️</button>
+        <button class="cbtn" id="attachBtn60" title="আরও অপশন যোগ করুন"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+      </div>
+      <button class="cbtn" id="micBtn" title="ভয়েস মেসেজ">🎤</button>
+      <button class="cbtn" id="sendBtn" title="পাঠান">➤</button>
       <input type="file" id="imgFile" accept="image/*" hidden>
+      <input type="file" id="camFile60" accept="image/*" capture="environment" hidden>
+      <input type="file" id="docFile60" hidden>
     </div>
   </div>
 
@@ -749,6 +619,20 @@ body.dark #msgInput:focus{background:#2a3644}
     <button class="btn-ghost" data-imgq="std">🖼️ স্ট্যান্ডার্ড</button>
     <button class="btn-ghost" data-imgq="small">⚡ ছোট</button>
     <button class="btn-ghost" data-close>বাতিল</button>
+  </div></div>
+
+  <div class="attachModal60" id="attachModal60"><div class="attachSheet60">
+    <div style="font-weight:700;font-size:15.5px;margin:0 2px 10px">যোগ করুন</div>
+    <div class="attachGrid60">
+      <button class="attachItem60" data-att60="photo"><span class="attachIco60" style="background:#ac44cf"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></span>ছবি</button>
+      <button class="attachItem60" data-att60="camera"><span class="attachIco60" style="background:#d3396d"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2L7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></span>ক্যামেরা</button>
+      <button class="attachItem60" data-att60="file"><span class="attachIco60" style="background:#5f66cd"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></span>ফাইল</button>
+      <button class="attachItem60" data-att60="voice"><span class="attachIco60" style="background:#00a884"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></span>ভয়েস মেসেজ</button>
+      <button class="attachItem60" data-att60="location"><span class="attachIco60" style="background:#15a36b"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>লোকেশন</button>
+      <button class="attachItem60" data-att60="contact"><span class="attachIco60" style="background:#0096e6"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.31 0-8 1.67-8 5v3h16v-3c0-3.33-4.69-5-8-5z"/></svg></span>কন্ট্যাক্ট</button>
+      <button class="attachItem60" data-att60="poll"><span class="attachIco60" style="background:#e09a00"><svg viewBox="0 0 24 24"><path d="M3 20h3V10H3v10zm7 0h3V4h-3v16zm7 0h3v-8h-3v8z"/></svg></span>পোল</button>
+    </div>
+    <button class="btn-ghost" id="attachClose60" style="width:100%;margin-top:10px">বাতিল</button>
   </div></div>
 
   <div class="modal" id="qrModal"><div class="sheet">
@@ -900,7 +784,6 @@ function sendMsg(kind,text){
   pushMsg(activeChat,m); renderMsgs(); renderChatList();
   const c=contactByKey(activeChat); if(!c) return;
   if(c.demo){ demoReply(c); return; }
-  if(window.__srv && window.__srv.sendMsg(activeChat,kind,text,m.ts)) return;
   if(kind==='image'||kind==='audio'){ toast(t('peerOffline')); return; }
   if(!sendTo(activeChat,{type:'msg',kind,text,ts:m.ts,from:myInfo()})) toast(t('peerOffline'));
 }
@@ -1409,7 +1292,7 @@ if(!S.seededV3){ S.seededV3=true;
   S.pages.push({id:'PG-funsbd',name:'FULL FUNS BD',cat:'ভিডিও চ্যানেল',followers:0,followed:false,posts:[{text:'স্বাগতম! এখানে আমাদের নতুন ভিডিওর খবর পাবেন।',ts:Date.now()}],seed:true});
   save();
 }
-const THEMES=[['#6366f1','#8b5cf6'],['#0aa15f','#37d67a'],['#7c4dff','#b388ff'],['#e91e63','#ff7eb6'],['#fb8c00','#ffc46b'],['#00897b','#4db6ac']];
+const THEMES=[['#0096e6','#00c6ff'],['#0aa15f','#37d67a'],['#7c4dff','#b388ff'],['#e91e63','#ff7eb6'],['#fb8c00','#ffc46b'],['#00897b','#4db6ac']];
 function applyTheme(){ const th=THEMES[S.settings.theme||0]||THEMES[0]; document.documentElement.style.setProperty('--blue',th[0]); document.documentElement.style.setProperty('--grad','linear-gradient(135deg,'+th[0]+','+th[1]+')'); }
 function applyDark(){ document.body.classList.toggle('dark',!!S.settings.dark); }
 function notify(title,body){ if(S.settings.notif&&'Notification' in window&&Notification.permission==='granted'){ try{ new Notification(title,{body,icon:'💬'}); }catch(e){} } }
@@ -1918,7 +1801,8 @@ const ICE_CFG={iceServers:[
 function callEnvProblem(){
   if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function') return 'noapi';
   const ua=navigator.userAgent||'';
-  if(/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(ua)) return 'inapp';
+  if(ua.indexOf('CallChatApp')!==-1) return ''; /* নিজের CallChat APK — কোনো সতর্কতা নয় */
+  if(/FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Line\//.test(ua)) return 'inapp';
   return '';
 }
 window.__callEnv=callEnvProblem();
@@ -5204,463 +5088,1335 @@ window.__v54={hasAll54:hasAll54,isGroupAdmin54:isGroupAdmin54,pageDm54:pageDm54,
 
 
 <script>
-/* ================= v6: server accounts + own WebSocket =================
-   Active only when this page is served by the CallChat server (same origin
-   /api/health answers). On any other host the gate stays hidden and the app
-   behaves exactly like v5.4 (local profile + PeerJS P2P). */
-(function(){
-  var TOK='callchat_token';
-  var srv={ ws:null, user:null, online:{}, contacts:{}, ready:false };
-  window.__srv=null;
-
-  function api(path, opts){
-    opts=opts||{}; var h={'Content-Type':'application/json'};
-    var tok=localStorage.getItem(TOK); if(tok) h.Authorization='Bearer '+tok;
-    return fetch(path, {method:opts.method||'GET', headers:h,
-      body:opts.body?JSON.stringify(opts.body):undefined})
-      .then(function(r){ return r.json().then(function(j){ return {status:r.status, body:j}; }); });
-  }
-  function $(id){ return document.getElementById(id); }
-  function gateMsg(m){ var e=$('gateMsg'); if(e) e.textContent=m||''; }
-
-  function setProfileFromServer(u){
-    S.profile={ name:u.name, id:u.ccid, username:u.username||'', phone:'',
-      serverId:u.id, email:u.email||'' };
-    save(); renderAll();
-  }
-  function enterApp(u){
-    setProfileFromServer(u);
-    $('onboard').style.display='none';
-    var lb=$('srvLogoutBtn'); if(lb) lb.style.display='';
-    connectWs();
-  }
-  function connectWs(){
-    var tok=localStorage.getItem(TOK); if(!tok) return;
-    var proto=location.protocol==='https:'?'wss:':'ws:';
-    try{ srv.ws=new WebSocket(proto+'//'+location.host+'/ws?token='+encodeURIComponent(tok)); }
-    catch(e){ return; }
-    srv.ws.onopen=function(){ srv.ready=true; setConn(true); };
-    srv.ws.onclose=function(){ srv.ready=false; if(!peers.length) setConn(false);
-      setTimeout(function(){ if(localStorage.getItem(TOK)&&S.profile&&S.profile.serverId) connectWs(); },4000); };
-    srv.ws.onmessage=function(ev){ var d; try{ d=JSON.parse(ev.data); }catch(e){ return; } onWs(d); };
-    window.__srv={ sendMsg:sendMsgSrv, user:function(){ return srv.user; } };
-  }
-  function keyForUser(u){ return 'u:'+((u.contact&&u.contact.username)||u.username||(u.ccid||'').toLowerCase()); }
-  function rememberContact(u){
-    var info=(u.contact)||{key:keyForUser(u), name:u.name, username:u.username||'', ccid:u.ccid};
-    srv.contacts[info.key]=info;
-    var ex=S.contacts.find(function(c){ return c.key===info.key; });
-    if(!ex){ S.contacts.push({key:info.key,name:info.name,username:info.username||'',ccid:info.ccid,real:true,online:!!u.online,server:true}); }
-    else { ex.online=!!u.online; ex.server=true; }
-    save();
-  }
-  function onWs(d){
-    if(d.type==='welcome'){ srv.user=d.user; return; }
-    if(d.type==='presence'){
-      srv.online[d.user.id]=d.user.online;
-      var k='u:'+(d.user.username||(d.user.ccid||'').toLowerCase());
-      var c=S.contacts.find(function(x){ return x.key===k; });
-      if(c){ c.online=!!d.user.online; save(); renderAll(); }
-      return;
+/* ================= v5.5 — continuous build batch: hidden chats with secret phrase (#81) ================= */
+/* ---- #81: গোপন বাক্যাংশে লুকানো চ্যাট (Telegram macOS 13.2 beta, durovscode, ১৮ নভেম্বর ২০২৬) ----
+   কমপক্ষে ৮ অক্ষরের গোপন বাক্যাংশ সেট করে চ্যাট লুকানো যায়; সার্চবারে বাক্যাংশ লিখলেই গোপন
+   চ্যাটের আলাদা জায়গা খুলবে; গোপন চ্যাট তালিকা/ফোল্ডার/সার্চ/নোটিফিকেশন ও অপঠিত-গণনা থেকে
+   মিলিয়ে যাবে; ৫ মিনিট নিষ্ক্রিয় থাকলে গোপন জায়গা নিজে বন্ধ হবে। সৎ সীমা: এটা শুধু
+   লুকানো-দেখানো, এনক্রিপশন নয় — বাক্যাংশ এই ফোনের localStorage-এই থাকে। ঝাঁকিয়ে লুকানো
+   (#55, S.hiddenChats) থেকে আলাদা: গোপন চ্যাট সবসময় লুকানো থাকে, গোপন মোডের ওপর নির্ভর করে না। */
+if(!S.vaultChats) S.vaultChats={};
+if(typeof S.secretPhrase==='undefined') S.secretPhrase=null;
+var VAULT_TIMEOUT55=5*60*1000;
+var vaultOpen55=false, vaultLast55=0, vaultTimer55=null;
+function vaultId55(cid,isGroup){ return isGroup?('grp:'+cid):cid; }
+function isVault55(cid){ return !!(S.vaultChats&&S.vaultChats[cid]); }
+function vaultCount55(){ return Object.keys(S.vaultChats||{}).length; }
+function vaultUnread55(){ var n=0; Object.keys(S.vaultChats||{}).forEach(function(cid){ n+=(S.unread[cid]||0); }); return n; }
+function vaultChatName55(cid){
+  if(cid.indexOf('grp:')===0){ var g=groupById(cid.slice(4)); return g?g.name:'গ্রুপ'; }
+  var c=contactByKey(cid); return c?c.name:cid;
+}
+function setSecretPhrase55(p){
+  p=(p||'').trim();
+  if(p.length<8){ toast('🔐 গোপন বাক্যাংশ কমপক্ষে ৮ অক্ষরের হতে হবে'); return false; }
+  S.secretPhrase=p; save(); refreshVaultCard55(); toast('🔐 গোপন বাক্যাংশ সেভ হয়েছে'); return true;
+}
+function clearSecretPhrase55(){
+  S.secretPhrase=null;
+  var n=vaultCount55(); S.vaultChats={}; save();
+  refreshVaultCard55(); renderChatList(); renderBadge();
+  toast(n?('🔐 বাক্যাংশ মোছা হয়েছে — '+n+'টি গোপন চ্যাট আবার তালিকায় দেখা যাবে'):'🔐 গোপন বাক্যাংশ মোছা হয়েছে');
+}
+function refreshVaultBtn55(){
+  try{
+    var b=document.getElementById('xtVault55');
+    if(b){ var cid=currentChatId(); b.textContent=cid&&isVault55(cid)?'👁️ গোপন থেকে দেখান':'🔐 গোপনে লুকান'; }
+  }catch(e){}
+}
+function hideInVault55(cid){
+  if(!cid){ toast('আগে একটা চ্যাট খুলুন'); return false; }
+  if(!S.secretPhrase){ toast('🔐 আগে সেটিংসে গোপন বাক্যাংশ সেট করুন'); showPage('settings'); return false; }
+  if(isVault55(cid)){ toast('এই চ্যাট আগেই গোপনে লুকানো আছে'); return false; }
+  S.vaultChats[cid]=true; save();
+  if(currentChatId()===cid){ var b=document.getElementById('backBtn'); if(b) b.click(); }
+  renderChatList(); renderBadge(); refreshVaultBtn55();
+  toast('🔐 চ্যাট গোপনে লুকানো হয়েছে — সার্চবারে বাক্যাংশ লিখলেই দেখা যাবে');
+  return true;
+}
+function unhideFromVault55(cid){
+  if(!S.vaultChats[cid]) return;
+  delete S.vaultChats[cid]; save(); renderVaultList55(); renderChatList(); renderBadge(); refreshVaultBtn55();
+  toast('👁️ চ্যাট আর গোপন নয় — তালিকায় দেখা যাবে');
+}
+function renderVaultList55(){
+  var box=document.getElementById('vaultList55'); if(!box) return;
+  var ids=Object.keys(S.vaultChats||{});
+  if(!ids.length){ box.innerHTML='<p style="color:var(--mut);text-align:center;padding:18px 0">কোনো গোপন চ্যাট নেই — চ্যাটের প্রিভিউ বা চ্যাটের ভেতর থেকে 🔐 গোপনে লুকান চাপুন।</p>'; return; }
+  box.innerHTML=ids.map(function(cid){
+    var lm=lastMsg(cid); var un=S.unread[cid]||0;
+    return '<div class="row" style="cursor:default"><div class="av" style="width:46px;height:46px;font-size:18px;background:'+colorFor(cid)+'">'+esc(initials(vaultChatName55(cid)))+'</div><div class="mid"><div class="nm">'+esc(vaultChatName55(cid))+(un?' <span class="unread">'+un+'</span>':'')+'</div><div class="sub">'+esc(msgPreview(lm)||'—')+'</div></div><div style="display:flex;gap:6px"><button class="btn-sm" data-vopen="'+esc(cid)+'">খুলুন</button><button class="btn-sm ghost" data-vunhide="'+esc(cid)+'">👁️ দেখান</button></div></div>';
+  }).join('');
+  box.querySelectorAll('[data-vopen]').forEach(function(b){ b.onclick=function(){ var cid=b.dataset.vopen; closeVault55(); if(cid.indexOf('grp:')===0) openGroup(cid.slice(4)); else openChat(cid); }; });
+  box.querySelectorAll('[data-vunhide]').forEach(function(b){ b.onclick=function(){ unhideFromVault55(b.dataset.vunhide); }; });
+}
+function openVault55(){
+  if(!S.secretPhrase){ toast('🔐 আগে সেটিংসে গোপন বাক্যাংশ সেট করুন'); showPage('settings'); return false; }
+  var ov=document.getElementById('vault55'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='vault55'; ov.className='modal open';
+  ov.innerHTML='<div class="sheet"><h3 style="margin-bottom:4px">🔐 গোপন চ্যাট</h3><p style="color:var(--mut);font-size:13px;line-height:1.6;margin:0 0 10px">এই চ্যাটগুলো তালিকা, ফোল্ডার, সার্চ ও নোটিফিকেশন থেকে লুকানো আছে। ৫ মিনিট কিছু না করলে এই জায়গা নিজে বন্ধ হয়ে যাবে।</p><div id="vaultList55"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn-main" id="vaultClose55" style="flex:1">🔒 বন্ধ করুন</button></div></div>';
+  document.body.appendChild(ov);
+  vaultOpen55=true; vaultLast55=Date.now();
+  ov.addEventListener('pointerdown',function(){ vaultLast55=Date.now(); });
+  ov.querySelector('#vaultClose55').onclick=function(){ closeVault55(); };
+  renderVaultList55();
+  return true;
+}
+function closeVault55(silent){
+  var ov=document.getElementById('vault55'); if(ov) ov.remove();
+  vaultOpen55=false;
+  if(silent) toast('🔐 ৫ মিনিট নিষ্ক্রিয় থাকায় গোপন জায়গা বন্ধ হয়ে গেছে');
+}
+function checkVaultTimeout55(now){
+  if(vaultOpen55 && (now||Date.now())-vaultLast55>VAULT_TIMEOUT55) closeVault55(true);
+}
+/* ---- তালিকা থেকে গোপন চ্যাট সরানো + সার্চবারে বাক্যাংশ লিখলে ভল্ট খোলা ---- */
+const __rcl55=renderChatList;
+renderChatList=function(){
+  try{
+    var si=document.getElementById('chatSearch');
+    if(si && S.secretPhrase && si.value.trim()===S.secretPhrase){
+      si.value=''; openVault55(); __rcl55(); return;
     }
-    if(d.type==='offline'&&Array.isArray(d.messages)){ d.messages.forEach(deliverMsg); return; }
-    if(d.type==='msg'&&d.msg){ deliverMsg(d.msg, d.from); return; }
-    if(d.type==='typing'&&d.from){ if(activeChat===d.from.key) showTyping(contactByKey(d.from.key)||d.from); return; }
-    if(d.type==='signal'){ onSignal(d); return; }
-  }
-  function deliverMsg(m, fromInfo){
-    var otherId=(m.fromId===(srv.user&&srv.user.id))?m.toId:m.fromId;
-    var info=fromInfo||m.from||srv.contacts[Object.keys(srv.contacts).find(function(k){ return srv.contacts[k].userId===otherId; })];
-    if(!info&&m.fromId!==(srv.user&&srv.user.id)) return; /* unknown sender: needs search-add first */
-    if(m.fromId===(srv.user&&srv.user.id)) return; /* own echo: already rendered locally */
-    var key=info.key;
-    if(!S.contacts.find(function(c){ return c.key===key; })){
-      S.contacts.push({key:key,name:info.name,username:info.username||'',ccid:info.ccid,real:true,online:true,server:true}); save();
+  }catch(e){}
+  __rcl55();
+  try{
+    var el=document.getElementById('chatList'); if(!el) return;
+    el.querySelectorAll('[data-open]').forEach(function(b){ if(isVault55(b.dataset.open)) b.remove(); });
+    el.querySelectorAll('[data-group]').forEach(function(b){ if(isVault55('grp:'+b.dataset.group)) b.remove(); });
+  }catch(e){}
+};
+/* ---- অপঠিত-গণনা (ব্যাজ) থেকে গোপন চ্যাটের সংখ্যা বাদ ---- */
+const __rb55=renderBadge;
+renderBadge=function(){
+  __rb55();
+  try{
+    var vu=vaultUnread55(); if(!vu) return;
+    var total=Object.values(S.unread).reduce(function(a,b){ return a+b; },0)-vu;
+    var b=document.getElementById('chatBadge'); if(!b) return;
+    b.textContent=total; b.style.display=total?'inline-flex':'none';
+  }catch(e){}
+};
+/* ---- গোপন চ্যাটের মেসেজে নোটিফিকেশন বন্ধ (নাম ফাঁস হবে না) ---- */
+var __suppressNotify55=false;
+const __notify55=notify;
+notify=function(title,body){ if(__suppressNotify55) return; __notify55(title,body); };
+const __rm55=receiveMsg;
+receiveMsg=function(key,d){
+  __suppressNotify55=isVault55(key)&&document.hidden;
+  try{ __rm55(key,d); }finally{ __suppressNotify55=false; }
+};
+const __rgm55=receiveGroupMsg;
+receiveGroupMsg=function(d){
+  var cid=d&&d.group?('grp:'+d.group.id):null;
+  __suppressNotify55=!!(cid&&isVault55(cid))&&document.hidden;
+  try{ __rgm55(d); }finally{ __suppressNotify55=false; }
+};
+/* ---- গ্লোবাল সার্চ: বাক্যাংশ লিখলে ভল্ট খোলা, গোপন চ্যাটের ফল মুছে ফেলা ---- */
+function pruneGlobalSearch55(){
+  try{
+    var q=document.getElementById('globalQ'); if(!q) return;
+    if(S.secretPhrase && q.value.trim()===S.secretPhrase){
+      q.value=''; document.getElementById('searchOverlay').classList.remove('open');
+      document.getElementById('searchResults').innerHTML='';
+      openVault55(); return;
     }
-    receiveMsg(key,{kind:m.kind,text:m.text,ts:m.ts,from:info});
+    var box=document.getElementById('searchResults'); if(!box) return;
+    box.querySelectorAll('[data-schat]').forEach(function(b){ if(isVault55(b.dataset.schat)) b.remove(); });
+    box.querySelectorAll('[data-sgrp]').forEach(function(b){ if(isVault55('grp:'+b.dataset.sgrp)) b.remove(); });
+    box.querySelectorAll('[data-smsg]').forEach(function(b){ if(isVault55(b.dataset.smsg)) b.remove(); });
+  }catch(e){}
+}
+/* ---- চ্যাট প্রিভিউতে "গোপনে লুকান" বোতাম ---- */
+const __ocp55=openChatPreview42;
+openChatPreview42=function(cid,isGroup){
+  __ocp55(cid,isGroup);
+  try{
+    var ov=document.getElementById('prev42'); if(!ov) return;
+    var hid=vaultId55(cid,isGroup);
+    if(isVault55(hid)) return;
+    var btn=document.createElement('button'); btn.className='btn-ghost'; btn.id='vaultHide55'; btn.style.cssText='flex:1';
+    btn.textContent='🔐 গোপনে লুকান';
+    btn.onclick=function(){ ov.remove(); hideInVault55(hid); };
+    var row=ov.querySelector('.sheet>div:last-child');
+    if(row) row.appendChild(btn); else ov.querySelector('.sheet').appendChild(btn);
+  }catch(e){}
+};
+/* ---- খোলা চ্যাটের টুলবারে গোপন-লুকান/দেখান টগল ---- */
+function buildV55Tools(){
+  var bar=document.getElementById('extraTools'); if(!bar) return;
+  if(!document.getElementById('xtVault55')){
+    var b=document.createElement('button'); b.className='mact'; b.id='xtVault55'; b.textContent='🔐 গোপনে লুকান';
+    b.title='এই চ্যাট গোপন জায়গায় লুকান — সার্চবারে বাক্যাংশ লিখলেই দেখা যাবে';
+    b.onclick=function(){ var cid=currentChatId(); if(!cid){ toast('আগে একটা চ্যাট খুলুন'); return; } if(isVault55(cid)) unhideFromVault55(cid); else hideInVault55(cid); };
+    bar.appendChild(b);
   }
-  function sendMsgSrv(key, kind, text, ts){
-    var c=contactByKey(key); if(!c||!c.server||!srv.ws||srv.ws.readyState!==1) return false;
-    var to=c.username?('@'+c.username):(c.ccid||'');
-    if(!to) return false;
-    try{ srv.ws.send(JSON.stringify({type:'msg',to:to,kind:kind,text:text,ts:ts})); return true; }
-    catch(e){ return false; }
-  }
-  /* Server-relayed WebRTC signaling: exposed for the v6.1 native call layer
-     (own RTCPeerConnection calls over this WebSocket). The v5.4 PeerJS call
-     path stays as the fallback when the app is not in server mode. */
-  function onSignal(d){ if(window.__srvOnSignal) window.__srvOnSignal(d); }
-  window.__srvSendSignal=function(to, signalType, data, video, extra){
-    if(!srv.ws||srv.ws.readyState!==1) return false;
-    try{ var m={type:'signal',to:to,signalType:signalType,data:data||null,video:!!video};
-      if(extra){ if(extra.group) m.group=extra.group; if(extra.kind) m.kind=extra.kind; }
-      srv.ws.send(JSON.stringify(m)); return true; }
-    catch(e){ return false; }
-  };
-  /* Server user search: replaces the "add friend" lookup for server contacts. */
-  window.__srvSearch=function(q){
-    return api('/api/search?q='+encodeURIComponent(q)).then(function(r){
-      if(r.status!==200) return [];
-      r.body.users.forEach(rememberContact);
-      renderAll();
-      return r.body.users;
-    });
-  };
-
-  function doLogin(){
-    gateMsg('');
-    var id=$('gateId').value.trim(), pw=$('gatePass').value;
-    if(!id||!pw){ gateMsg('আইডি আর পাসওয়ার্ড দুটোই লাগবে'); return; }
-    api('/api/login',{method:'POST',body:{identifier:id,password:pw}}).then(function(r){
-      if(r.status!==200){ gateMsg(r.body.message||'লগইন হয়নি'); return; }
-      localStorage.setItem(TOK, r.body.token); enterApp(r.body.user);
-      toast('লগইন হয়েছে ✓');
-    }).catch(function(){ gateMsg('সার্ভারে পৌঁছানো যাচ্ছে না'); });
-  }
-  function doRegister(){
-    gateMsg('');
-    var name=$('nameInput').value.trim();
-    var id=$('gateRegId').value.trim(), pw=$('gateRegPass').value;
-    if(!name){ gateMsg('আগে উপরে আপনার নাম লিখুন'); return; }
-    if(!id||!pw){ gateMsg('আইডি আর পাসওয়ার্ড দুটোই লাগবে'); return; }
-    if(pw.length<6){ gateMsg('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে'); return; }
-    api('/api/register',{method:'POST',body:{name:name,identifier:id,password:pw}}).then(function(r){
-      if(r.status!==201){ gateMsg(r.body.message||'অ্যাকাউন্ট খোলা যায়নি'); return; }
-      localStorage.setItem(TOK, r.body.token); enterApp(r.body.user);
-      toast('অ্যাকাউন্ট তৈরি হয়েছে ✓');
-    }).catch(function(){ gateMsg('সার্ভারে পৌঁছানো যাচ্ছে না'); });
-  }
-
-  function initGate(){
-    if(typeof fetch==='undefined'||typeof WebSocket==='undefined') return; /* very old browser: stay in local mode */
-    fetch('/api/health').then(function(r){ return r.json(); }).then(function(h){
-      if(!h||!h.ok) return; /* not the CallChat server: stay in v5.4 local mode */
-      var g=$('srvGate'); if(g) g.style.display='';
-      $('gateTabLogin').onclick=function(){ $('gateLoginBox').style.display=''; $('gateRegBox').style.display='none'; };
-      $('gateTabReg').onclick=function(){ $('gateLoginBox').style.display='none'; $('gateRegBox').style.display=''; };
-      $('gateLoginBtn').onclick=doLogin;
-      $('gateRegBtn').onclick=doRegister;
-      $('gatePass').addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
-      $('gateRegPass').addEventListener('keydown',function(e){ if(e.key==='Enter') doRegister(); });
-      var lb=$('srvLogoutBtn');
-      if(lb) lb.onclick=function(){
-        api('/api/logout',{method:'POST'}).catch(function(){});
-        localStorage.removeItem(TOK);
-        if(srv.ws){ try{ srv.ws.close(); }catch(e){} }
-        window.__srv=null; location.reload();
-      };
-      var tok=localStorage.getItem(TOK);
-      if(tok){
-        api('/api/me').then(function(r){
-          if(r.status===200){ enterApp(r.body.user); }
-          else { localStorage.removeItem(TOK); }
-        }).catch(function(){});
+}
+const __rm55b=renderMsgs;
+renderMsgs=function(){
+  __rm55b();
+  refreshVaultBtn55();
+};
+/* ---- সেটিংসে গোপন বাক্যাংশের কার্ড ---- */
+function refreshVaultCard55(){
+  var st=document.getElementById('vaultStatus55');
+  if(st) st.textContent=S.secretPhrase?('গোপন বাক্যাংশ সেট করা আছে • গোপন চ্যাট: '+vaultCount55()+'টি'):'গোপন বাক্যাংশ সেট করা হয়নি';
+}
+function buildVaultCard55(){
+  var anchor=document.getElementById('privCard37');
+  var parent=anchor?anchor.parentNode:((document.getElementById('avatarBtn')||{}).parentNode);
+  if(!parent||document.getElementById('vaultCard55')) return;
+  var card=document.createElement('div'); card.id='vaultCard55'; card.style.cssText='margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px';
+  card.innerHTML='<div style="font-weight:700;margin-bottom:6px">🔐 গোপন চ্যাট (Hidden Chats)</div>'+
+   '<p id="vaultStatus55" style="color:var(--mut);font-size:13px;margin:0 0 8px"></p>'+
+   '<input type="password" id="vaultPhrase55" placeholder="গোপন বাক্যাংশ — কমপক্ষে ৮ অক্ষর" style="width:100%;padding:9px;border:1px solid rgba(0,0,0,.2);border-radius:10px;font-size:14px" autocomplete="off">'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" id="vaultSave55" style="flex:1">💾 বাক্যাংশ সেভ করুন</button><button class="btn-sm ghost" id="vaultOpen55" style="flex:1">🔓 গোপন চ্যাট খুলুন</button></div>'+
+   '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm ghost" id="vaultClear55" style="flex:1">🗑️ বাক্যাংশ মুছুন</button></div>'+
+   '<p style="color:var(--mut);font-size:12px;line-height:1.6;margin:8px 0 0">সার্চবারে বাক্যাংশ লিখলেই গোপন চ্যাটের জায়গা খুলবে। ৫ মিনিট কিছু না করলে সেটা নিজে বন্ধ হয়ে যাবে। সত্যি কথা: এটা শুধু লুকানো-দেখানো — এনক্রিপশন নয়; বাক্যাংশ এই ফোনেই সেভ থাকে।</p>';
+  if(anchor) parent.insertBefore(card,anchor.nextSibling); else parent.appendChild(card);
+  card.querySelector('#vaultSave55').onclick=function(){ setSecretPhrase55(card.querySelector('#vaultPhrase55').value); card.querySelector('#vaultPhrase55').value=''; };
+  card.querySelector('#vaultOpen55').onclick=function(){ var v=card.querySelector('#vaultPhrase55').value.trim(); if(!S.secretPhrase){ toast('🔐 আগে বাক্যাংশ সেভ করুন'); return; } if(v!==S.secretPhrase){ toast('🔐 বাক্যাংশ মেলেনি'); return; } card.querySelector('#vaultPhrase55').value=''; openVault55(); };
+  card.querySelector('#vaultClear55').onclick=function(){ if(!S.secretPhrase){ toast('কোনো বাক্যাংশ সেট করা নেই'); return; } if(confirm('গোপন বাক্যাংশ মুছবেন? গোপন চ্যাটগুলো আবার তালিকায় দেখা যাবে।')) clearSecretPhrase55(); };
+  refreshVaultCard55();
+}
+try{
+  buildVaultCard55(); buildV55Tools();
+  var gq=document.getElementById('globalQ'); if(gq) gq.addEventListener('input',pruneGlobalSearch55);
+  /* নোট: chatSearch-এর 'input' লিসনার মূল renderChatList-এর পুরনো রেফারেন্স ধরে আছে,
+     তাই wrap করা renderChatList টাইপের সময় চলে না — বাক্যাংশ ধরতে আলাদা লিসনার লাগে। */
+  var cs55=document.getElementById('chatSearch');
+  if(cs55) cs55.addEventListener('input',function(){
+    try{
+      if(S.secretPhrase && cs55.value.trim()===S.secretPhrase){
+        cs55.value=''; openVault55(); renderChatList();
       }
-    }).catch(function(){ /* local mode */ });
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initGate);
-  else initGate();
-})();
+    }catch(e){}
+  });
+  vaultTimer55=setInterval(function(){ checkVaultTimeout55(); },20000);
+}catch(e){}
+window.__v55={isVault55:isVault55,vaultId55:vaultId55,setSecretPhrase55:setSecretPhrase55,clearSecretPhrase55:clearSecretPhrase55,hideInVault55:hideInVault55,unhideFromVault55:unhideFromVault55,openVault55:openVault55,closeVault55:closeVault55,checkVaultTimeout55:checkVaultTimeout55,vaultCount55:vaultCount55,vaultUnread55:vaultUnread55,VAULT_TIMEOUT55:VAULT_TIMEOUT55,get vaultOpen55(){ return vaultOpen55; },set vaultLast55(v){ vaultLast55=v; },get vaultLast55(){ return vaultLast55; }};
 </script>
 <script>
-/* ================= v6.1 — native WebRTC calls over own server signaling =================
-   Server mode only: 1-1 and group (mesh) voice/video calls run on a direct
-   RTCPeerConnection, signaled through the CallChat server WebSocket:
-   call-invite -> call-accept -> sdp (offer/answer) -> ice -> call-end.
-   ICE uses Google public STUN only — there is no TURN in this path (README).
-   When the app is NOT in server mode, or the contact is not a server
-   contact, every entry point delegates to the captured v5.4 PeerJS version,
-   so local-mode behaviour stays exactly as before. Call UI, tiles, mute /
-   camera toggles, pre-call chips and call screening are reused unchanged:
-   each native peer is wrapped in an object exposing .peerConnection and
-   .close(), which is what the older call features already work with. */
-(function(){
-  if(typeof startCall!=='function'||typeof endCallUI!=='function') return;
-  var FB={ startCall:startCall, startGroupCall:startGroupCall, acceptIncoming:acceptIncoming, declineIncoming:declineIncoming, endCallUI:endCallUI };
-  var RTC_CFG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
-  var rtc={};   /* contact key -> {pc, target, name, pendingIce[], wrapper} */
-  var iceQ={};  /* contact key -> candidates that arrived before its pc existed */
+/* ================= v5.6 — continuous build batch: username key (#83), advanced polls (#84), message edit (#85) ================= */
 
-  function srvOn(){ try{ return !!(window.__srv&&window.__srv.user&&window.__srv.user()); }catch(e){ return false; } }
-  function targetForContact(c){ if(!c) return ''; return c.username?('@'+c.username):(c.ccid||''); }
-  function targetForInfo(info){ if(!info) return ''; return info.username?('@'+info.username):(info.ccid||''); }
-  function targetForKey(key){ if(!key) return ''; if(key.indexOf('u:')===0) return '@'+key.slice(2); if(key.indexOf('c:')===0) return key.slice(2); if(key.indexOf('p:')===0) return key.slice(2); return ''; }
-  function memberTarget(mb){ var c=null; try{ c=contactByKey(mb.key); }catch(e){} if(c&&c.server) return targetForContact(c); return targetForKey(mb.key); }
-  function sendSig(to, type, data, video, extra){ if(!to||typeof window.__srvSendSignal!=='function') return false; return window.__srvSendSignal(to, type, data||null, !!video, extra||null); }
-  function ensureSrvContact(info){
-    if(!info||!info.key) return;
-    var ex=null; try{ ex=contactByKey(info.key); }catch(e){}
-    if(ex){ ex.server=true; }
-    else { S.contacts.push({key:info.key,name:info.name||info.key,username:info.username||'',ccid:info.ccid||'',real:true,online:true,server:true}); }
-    try{ save(); }catch(e){}
+/* ---- নিরাপদ prompt/confirm (jsdom-এ prompt undefined ফেরায়, throw করে না) ---- */
+function prompt56(msg,def){ try{ var r=prompt(msg,def); return (r===undefined||r===null)?null:r; }catch(e){ return null; } }
+function confirm56(msg){ try{ var r=confirm(msg); return !!r; }catch(e){ return false; } }
+
+/* ---- #83: ইউজারনেম কী (WhatsApp username key, beta 2.26.47.7, 1 Dec 2026) ----
+   ৬ অক্ষরের কী (সংখ্যা-শুধু বা অক্ষর+সংখ্যা; I/O/U বাদ)। কী সেট থাকলে ইউজারনেম দিয়ে
+   অ্যাড করতে হলে কী জানতে হবে; P2P হ্যান্ডশেকে (keyhello) যাচাই হয় — ভুল কীতে
+   ওই পক্ষের মেসেজ উপেক্ষা করা হয়। সৎ সীমা: পুরনো সংস্করণের ক্লায়েন্ট keyhello
+   পাঠায় না, তাই তাদের মেসেজ আটকানো যায় না — এটা বাধা, নিখুঁত তালা নয়। */
+var keyBad56={};
+function genUKey56(mode){
+  var set=(mode==='alpha')?'ABCDEFGHJKLMNPQRSTUVWXYZ23456789':'0123456789', out='';
+  for(var i=0;i<6;i++) out+=set.charAt(Math.floor(Math.random()*set.length));
+  return out;
+}
+function uKeyMode56(){ try{ return (S.profile&&S.profile.uKeyMode)||'num'; }catch(e){ return 'num'; } }
+function setUKey56(mode){
+  try{
+    if(!S.profile){ toast('আগে প্রোফাইল সেট করুন'); return false; }
+    S.profile.uKeyMode=(mode==='alpha')?'alpha':'num';
+    S.profile.uKey=genUKey56(S.profile.uKeyMode);
+    save(); refreshKeyCard56();
+    toast('🔑 নতুন ইউজারনেম কী বানানো হয়েছে: '+S.profile.uKey);
+    return true;
+  }catch(e){ return false; }
+}
+function clearUKey56(){
+  try{
+    if(!S.profile||!S.profile.uKey){ toast('কোনো ইউজারনেম কী সেট করা নেই'); return false; }
+    if(!confirm56('ইউজারনেম কী মুছবেন? এরপর ইউজারনেম দিয়ে যে কেউ অ্যাড করতে পারবে।')) return false;
+    delete S.profile.uKey; keyBad56={}; save(); refreshKeyCard56();
+    toast('🔑 ইউজারনেম কী মোছা হয়েছে'); return true;
+  }catch(e){ return false; }
+}
+function refreshKeyCard56(){
+  var st=document.getElementById('uKeyStatus56');
+  if(st){
+    var k=null; try{ k=S.profile&&S.profile.uKey; }catch(e){}
+    st.textContent=k?('আপনার কী: '+k+' • '+(uKeyMode56()==='alpha'?'অক্ষর+সংখ্যা':'সংখ্যা-শুধু')):'ইউজারনেম কী সেট করা হয়নি — কী ছাড়া ইউজারনেম দিয়ে যে কেউ অ্যাড করতে পারে।';
   }
-  function groupPayload(gid, gname, members, room, video){ return {room:room, gid:gid, gname:gname, video:!!video, members:members||[]}; }
-
-  function makePc(key, name, target){
-    var pc=new RTCPeerConnection(RTC_CFG);
-    var rp={pc:pc, target:target, name:name||'', pendingIce:(iceQ[key]||[]).slice(), wrapper:null};
-    delete iceQ[key];
-    if(localStream){ localStream.getTracks().forEach(function(tr){ try{ pc.addTrack(tr, localStream); }catch(e){} }); }
-    pc.onicecandidate=function(ev){ if(ev.candidate) sendSig(target,'ice',{candidate:ev.candidate}, !!(callCtx&&callCtx.video)); };
-    pc.ontrack=function(ev){ var st=ev.streams&&ev.streams[0]; if(!st) return; if(rp.wrapper) rp.wrapper._answered=true;
-      try{ addTile(key, name, st, !!(callCtx&&callCtx.video)); setCallState(t('inCall')); startCallTimer(); }catch(e){} };
-    pc.onconnectionstatechange=function(){ if(!callCtx) return;
-      if(pc.connectionState==='failed'){ try{ setCallState(t('callIceFail')); }catch(e){} }
-      else if(pc.connectionState==='disconnected'){ try{ setCallState(t('connecting')); }catch(e){} }
-      else if(pc.connectionState==='connected'&&rp.wrapper){ rp.wrapper._answered=true; } };
-    var wrapper={ peerConnection:pc, _answered:false,
-      close:function(){ try{ pc.close(); }catch(e){} },
-      on:function(){ return wrapper; } };
-    rp.wrapper=wrapper;
-    rtc[key]=rp;
-    return rp;
-  }
-  function flushIce(rp){ if(!rp.pc.remoteDescription) return; var q=rp.pendingIce.splice(0); q.forEach(function(c){ try{ rp.pc.addIceCandidate(c); }catch(e){} }); }
-  function closeRp(key){ var rp=rtc[key]; if(!rp) return; delete rtc[key]; try{ rp.pc.close(); }catch(e){}
-    if(callCtx&&callCtx.peers) delete callCtx.peers[key]; try{ removeTile(key); }catch(e){} }
-  function applyPreCall(){ try{
-      if(window.__preCall&&window.__preCall.cam&&callCtx) callCtx.video=false;
-      if(window.__preCall&&window.__preCall.mute&&localStream){ localStream.getAudioTracks().forEach(function(tr){ tr.enabled=false; }); var mb=document.getElementById('muteBtn'); if(mb) mb.classList.add('off'); muted=true; }
-    }catch(e){} window.__preCall={mute:false,cam:false}; }
-
-  /* ---------- outgoing 1-1 ---------- */
-  startCall=async function(key, video){
-    var c=null; try{ c=contactByKey(key); }catch(e){}
-    if(!c||c.demo||!srvOn()||!c.server) return FB.startCall(key, video);
-    if(callCtx) return;
-    if(!(await getMedia(video))) return;
-    callCtx={kind:'single', title:c.name, video:video, peers:{}, srv:true};
-    openCallScreen(c.name, video); setCallState(t('calling'));
-    var rp=makePc(key, c.name, targetForContact(c));
-    callCtx.peers[key]=rp.wrapper;
-    sendSig(rp.target,'call-invite',{kind:'single'}, video);
-    logCall(c.name,'out');
-    setTimeout(function(){ if(callCtx&&callCtx.peers[key]===rp.wrapper&&!rp.wrapper._answered) setCallState(t('peerOffline')); },15000);
+  var m=document.getElementById('uKeyMode56');
+  if(m) m.textContent=(uKeyMode56()==='alpha')?'অক্ষর+সংখ্যা':'সংখ্যা-শুধু';
+}
+function buildKeyCard56(){
+  var anchor=document.getElementById('vaultCard55')||document.getElementById('privCard37');
+  var parent=anchor?anchor.parentNode:((document.getElementById('avatarBtn')||{}).parentNode);
+  if(!parent||document.getElementById('uKeyCard56')) return;
+  var card=document.createElement('div'); card.id='uKeyCard56'; card.style.cssText='margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px';
+  card.innerHTML='<div style="font-weight:700;margin-bottom:6px">🔑 ইউজারনেম কী (Username Key)</div>'
+   +'<p id="uKeyStatus56" style="color:var(--mut);font-size:13px;margin:0 0 8px"></p>'
+   +'<div style="display:flex;gap:8px"><button class="btn-sm" id="uKeyGen56" style="flex:1">🎲 নতুন কী বানান</button><button class="btn-sm ghost" id="uKeyModeBtn56" style="flex:1">ধরন: <span id="uKeyMode56"></span></button><button class="btn-sm ghost" id="uKeyClear56" style="flex:1">🗑️ কী মুছুন</button></div>'
+   +'<p style="color:var(--mut);font-size:12px;line-height:1.6;margin:8px 0 0">কী সেট থাকলে ইউজারনেম দিয়ে আপনাকে অ্যাড করতে হলে এই কী জানতে হবে — কীটি বন্ধুকে মুখে বা অন্য মাধ্যমে জানিয়ে দিন। ভুল কীতে ওই পক্ষের মেসেজ উপেক্ষা করা হবে। সত্যি কথা: এটা P2P হ্যান্ডশেক-যাচাই — অ্যাপের পুরনো সংস্করণ keyhello পাঠায় না, তাই তাদের মেসেজ আটকানো যায় না।</p>';
+  if(anchor) parent.insertBefore(card,anchor.nextSibling); else parent.appendChild(card);
+  card.querySelector('#uKeyGen56').onclick=function(){ setUKey56(uKeyMode56()); };
+  card.querySelector('#uKeyModeBtn56').onclick=function(){ setUKey56(uKeyMode56()==='alpha'?'num':'alpha'); };
+  card.querySelector('#uKeyClear56').onclick=function(){ clearUKey56(); };
+  refreshKeyCard56();
+}
+/* কানেকশন খুললেই নিজের জমানো কী-চেষ্টা (keyhello) পাঠানো — প্রতি কানেকশনে একবারই */
+var __gc56=getConn;
+getConn=function(key){
+  var conn=null;
+  try{ conn=__gc56(key); }catch(e){ return null; }
+  try{
+    if(conn&&!conn.__kh56){
+      conn.__kh56=true;
+      var c=null; try{ c=contactByKey(key); }catch(e){}
+      var attempt=(c&&c.uKey)?String(c.uKey).toUpperCase():'';
+      var sendKH=function(){ try{ if(conn.open) conn.send({type:'keyhello',attempt:attempt,from:myInfo()}); }catch(e){} };
+      if(conn.open) sendKH(); else conn.on('open',sendKH);
+    }
+  }catch(e){}
+  return conn;
+};
+/* অ্যাড-কন্ট্যাক্টে ইউজারনেম-মোডে কী চাওয়া (v3.3-এর হ্যান্ডলারের হুবহু কপি + কী) */
+function rebindAddSave56(){
+  var btn=document.getElementById('addSave'); if(!btn||btn.dataset.v56) return;
+  btn.dataset.v56='1';
+  btn.onclick=function(){
+    var raw=document.getElementById('addId').value.trim();
+    var name=document.getElementById('addName').value.trim();
+    var key='', uKey='';
+    if(addMode==='user'){ var u=raw.replace(/^@/,'').toLowerCase(); if(!validUser(u)){ toast(t('badUser')); return; } if(S.profile.username===u){ toast(t('selfAdd')); return; } key='u:'+u;
+      var k=prompt56('🔑 বন্ধুর ইউজারনেম কী বসান (যদি সে কী সেট করে থাকে):\nখালি রাখলে কী ছাড়াই অ্যাড হবে — তবে বন্ধু কী সেট করে থাকলে ভুল/খালি কীতে মেসেজ যাবে না।')||'';
+      uKey=k.trim().toUpperCase();
+    }
+    else if(addMode==='phone'){ var d=digits(raw); if(d.length<10){ toast(t('badPhone')); return; } if(digits(S.profile.phone)===d){ toast(t('selfAdd')); return; } key='p:'+d; }
+    else { var id=raw.toUpperCase(); if(!/^CC-\d{6}$/.test(id)){ toast(t('badId')); return; } if(S.profile.id===id){ toast(t('selfAdd')); return; } key='c:'+id; }
+    var c=S.contacts.find(function(x){ return x.key===key; });
+    if(!c){ c={key:key,name:name||prettyName(key),real:true}; if(addMode==='user') c.username=key.slice(2); if(addMode==='phone') c.phone=key.slice(2); if(addMode==='ccid') c.ccid=key.slice(2); S.contacts.push(c); }
+    else if(name) c.name=name;
+    if(addMode==='user'&&uKey) c.uKey=uKey;
+    save(); renderAll();
+    document.getElementById('addModal').classList.remove('open');
+    document.getElementById('addId').value=''; document.getElementById('addName').value='';
+    toast(t('added')); showPage('contacts'); getConn(key);
   };
+}
 
-  /* ---------- outgoing group: mesh, server members native, others keep PeerJS ---------- */
-  startGroupCall=async function(g, video){
-    if(!g||!srvOn()) return FB.startGroupCall(g, video);
-    var hasSrv=(g.members||[]).some(function(mb){ if(mb.key===myKey()) return false; var c=contactByKey(mb.key); return c&&!c.demo&&!!memberTarget(mb); });
-    if(!hasSrv) return FB.startGroupCall(g, video);
-    if(!(await getMedia(video))) return;
-    var room='room-'+g.id;
-    gcall={room:room, members:g.members};
-    callCtx={kind:'group', title:g.name, video:video, peers:{}, room:room, srv:true};
-    openCallScreen('👨‍👩‍👧‍👦 '+g.name, video); setCallState(t('groupCall')+' • '+t('calling'));
-    g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&c.demo) return;
-      var tgt=memberTarget(mb);
-      if(tgt){ var rp=makePc(mb.key, mb.name, tgt); callCtx.peers[mb.key]=rp.wrapper;
-        sendSig(tgt,'call-invite',{kind:'group'}, video, {group:groupPayload(g.id, g.name, g.members, room, video), kind:'group'}); }
-      else { try{ sendTo(mb.key,{type:'gcall-invite',room:room,gid:g.id,gname:g.name,video:video,members:g.members,from:myInfo()});
-        if(mainPeer()&&peerReady){ var call=mainPeer().call(peerIdFor(mb.key),localStream,{metadata:{from:myInfo(),video:video,kind:'group',room:room}}); callCtx.peers[mb.key]=call; wireMediaCall(call, mb.key, mb.name); } }catch(e){} }
+/* ---- #84: উন্নত পোল (Telegram advanced polls) ----
+   সময়সীমা, ফলাফল লুকানো, পুনঃভোট বন্ধ, নতুন অপশন সাজেস্ট, ভোটারের নাম। */
+function parsePollDur56(s){
+  if(!s) return 0; var m=String(s).trim().match(/^(\d+)\s*(m|min|h|d)?$/i); if(!m) return 0;
+  var n=parseInt(m[1],10); var u=(m[2]||'h').toLowerCase();
+  if(u==='m'||u==='min') return n*60000;
+  if(u==='d') return n*24*3600000;
+  return n*3600000;
+}
+function pollEnded56(p){ return !!(p&&p.endsAt&&Date.now()>p.endsAt); }
+function voterName56(k){
+  if(!k) return '';
+  if(k===myKey()) return 'আমি';
+  try{ var c=contactByKey(k); if(c&&c.name) return c.name; }catch(e){}
+  return prettyName(k);
+}
+function pollDurText56(p){
+  if(!p||!p.endsAt) return '';
+  if(pollEnded56(p)) return ' • ⏰ পোল শেষ';
+  var left=p.endsAt-Date.now(); var mins=Math.round(left/60000);
+  if(mins<60) return ' • ⏰ '+mins+' মিনিট বাকি';
+  var hrs=Math.round(mins/60); if(hrs<24) return ' • ⏰ '+hrs+' ঘণ্টা বাকি';
+  return ' • ⏰ '+Math.round(hrs/24)+' দিন বাকি';
+}
+var __rpm56=renderPollMsg;
+renderPollMsg=function(el,m,cid,i){
+  var p=m.poll; if(!p) return __rpm56(el,m,cid,i);
+  try{
+    var ended=pollEnded56(p);
+    var total=p.opts.reduce(function(s,o){ return s+(o.v?o.v.length:0); },0);
+    var iVoted=p.opts.some(function(o){ return o.v&&o.v.indexOf(myKey())>=0; });
+    var showRes=!p.hide||ended||iVoted;
+    var html='<div style="font-weight:700">📊 '+esc(m.text)+'</div>';
+    html+=p.opts.map(function(o,oi){
+      var cnt=o.v?o.v.length:0; var pct=total?Math.round(cnt*100/total):0;
+      var mine=o.v&&o.v.indexOf(myKey())>=0;
+      var label=esc(o.t)+' — '+(showRes?cnt+(total?' ('+pct+'%)':''):'?');
+      var names=(showRes&&o.v&&o.v.length)?'<div style="font-size:11px;opacity:.7;margin-top:2px">'+o.v.map(voterName56).map(esc).join(', ')+'</div>':'';
+      return '<button class="pollOpt'+(mine?' mine':'')+'" data-poll="'+oi+'"'+(ended?' disabled style="opacity:.6;cursor:default"':'')+'>'+label+'</button>'+names;
+    }).join('');
+    html+='<div class="mt">'+total+' ভোট'+(p.hide?' • 🙈 ফলাফল লুকানো':'')+(p.noRevote?' • 🔒 পুনঃভোট বন্ধ':'')+pollDurText56(p)+' • '+fmtTime(m.ts)+(m.from==='me'?' ✓✓':'')+'</div>';
+    if(p.suggest&&!ended) html+='<button class="mact" data-pollsug="1" style="margin-top:6px">＋ অপশন সাজেস্ট করুন</button>';
+    html+='<button class="del" data-del="'+i+'">✕</button>';
+    el.innerHTML=html;
+    el.querySelectorAll('[data-poll]').forEach(function(b){
+      b.onclick=function(){
+        if(ended){ toast('⏰ পোল শেষ হয়ে গেছে'); return; }
+        var oi=+b.dataset.poll;
+        var already=p.opts.some(function(o){ return o.v&&o.v.indexOf(myKey())>=0; });
+        var same=p.opts[oi]&&p.opts[oi].v&&p.opts[oi].v.indexOf(myKey())>=0;
+        if(p.noRevote&&already&&!same){ toast('🔒 এই পোলে পুনঃভোট বন্ধ — একবার ভোট দিলে বদলানো যাবে না'); return; }
+        p.opts.forEach(function(o){ o.v=(o.v||[]).filter(function(x){ return x!==myKey(); }); });
+        p.opts[oi].v.push(myKey()); save(); renderMsgs(); broadcastAct(cid,m.ts,'poll',{idx:oi});
+      };
     });
-    logCall(g.name,'out');
-  };
+    var sg=el.querySelector('[data-pollsug]');
+    if(sg) sg.onclick=function(){
+      var nt=prompt56(lang==='bn'?'নতুন অপশনের লেখা:':'New option text:');
+      if(nt===null) return; nt=(nt||'').trim(); if(!nt) return;
+      if(p.opts.some(function(o){ return o.t===nt; })){ toast('এই অপশন আগেই আছে'); return; }
+      if(p.opts.length>=6){ toast('সর্বোচ্চ ৬টি অপশন'); return; }
+      p.opts.push({t:nt,v:[]}); save(); renderMsgs(); broadcastAct(cid,m.ts,'pollsuggest',{opt:nt});
+    };
+    rebindDel(el,cid,i);
+  }catch(e){ return __rpm56(el,m,cid,i); }
+};
+function createPoll56(){
+  var q=prompt56(lang==='bn'?'পোলের প্রশ্ন লিখুন:':'Poll question:'); if(!q) return;
+  var o=prompt56(lang==='bn'?'অপশনগুলো কমা দিয়ে লিখুন (২–৬টা):':'Options, comma separated (2-6):'); if(!o) return;
+  var opts=o.split(',').map(function(s){ return s.trim(); }).filter(Boolean).slice(0,6);
+  if(opts.length<2){ toast('কমপক্ষে ২টা অপশন লাগবে'); return; }
+  var tl=prompt56(lang==='bn'?'সময়সীমা? (খালি = সীমা নেই; যেমন 30m / 1h / 1d)':'Time limit? (blank = none; e.g. 30m / 1h / 1d)','')||'';
+  var dur=parsePollDur56(tl);
+  var endsAt=dur?Date.now()+dur:0;
+  var hide=confirm56('ভোট শেষ না হওয়া পর্যন্ত ফলাফল লুকিয়ে রাখবেন?');
+  var noRevote=confirm56('পুনঃভোট বন্ধ রাখবেন? (OK = একবার ভোট দিলে বদলানো যাবে না)');
+  var suggest=confirm56('সবাই নতুন অপশন সাজেস্ট করতে পারবে?');
+  sendKind('poll',q,{poll:{opts:opts.map(function(t){ return {t:t,v:[]}; }),endsAt:endsAt,hide:!!hide,noRevote:!!noRevote,suggest:!!suggest}});
+}
+function ensurePollBtn56(){
+  var b=document.getElementById('xtPoll'); if(!b||b.dataset.v56) return;
+  b.dataset.v56='1'; b.onclick=function(){ createPoll56(); };
+}
 
-  /* ---------- accept (single + group) ---------- */
-  acceptIncoming=async function(){
-    var inc=incomingCtx;
-    if(inc&&inc.call&&inc.call.__srvInvite){ inc={kind:'single', srv:true, from:inc.call.__srvInvite.from, video:inc.call.__srvInvite.video}; incomingCtx=inc; }
-    if(!inc||!inc.srv) return FB.acceptIncoming();
-    stopRing(); incomingCtx=null;
-    document.getElementById('incoming').classList.remove('open');
-    window.__inAccept=true;
-    if(inc.kind==='group'){
-      var okG=await getMedia(inc.video); window.__inAccept=false;
-      if(!okG){ if(inc.from) sendSig(targetForInfo(inc.from),'call-reject',{kind:'group'}, inc.video); return; }
-      gcall={room:inc.room, members:inc.members};
-      callCtx={kind:'group', title:inc.gname, video:inc.video, peers:{}, room:inc.room, srv:true};
-      openCallScreen('👨‍👩‍👧‍👦 '+inc.gname, inc.video); setCallState(t('groupCall')+' • '+t('inCall'));
-      (inc.members||[]).forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&c.demo) return;
-        var isHost=!!(inc.from&&mb.key===inc.from.key);
-        var tgt=isHost?targetForInfo(inc.from):memberTarget(mb);
-        if(tgt){ var rp=makePc(mb.key, mb.name, tgt); callCtx.peers[mb.key]=rp.wrapper;
-          if(isHost) sendSig(tgt,'call-accept',{kind:'group'}, inc.video);
-          else sendSig(tgt,'call-invite',{kind:'group'}, inc.video, {group:groupPayload(inc.gid, inc.gname, inc.members, inc.room, inc.video), kind:'group'}); }
-        else if(!isHost){ try{ if(mainPeer()&&peerReady){ var call=mainPeer().call(peerIdFor(mb.key),localStream,{metadata:{from:myInfo(),video:inc.video,kind:'group',room:inc.room}}); callCtx.peers[mb.key]=call; wireMediaCall(call, mb.key, mb.name); } }catch(e){} }
+/* ---- #85: পাঠানো মেসেজ এডিট — ১৫ মিনিট, "এডিট করা হয়েছে" চিহ্ন (Instagram DM edit) ----
+   ডিলিট-ফর-এভরিওয়ানের মতোই এডিট-বার্তায় P2P-তে সিঙ্ক হয়। */
+var EDIT_WINDOW56=15*60*1000;
+function editMsg56(cid,idx){
+  var a=S.chats[cid]||[]; var m=a[idx]; if(!m) return false;
+  if(m.from!=='me'||(m.kind&&m.kind!=='text')||m.deleted) return false;
+  if(Date.now()-m.ts>=EDIT_WINDOW56){ toast('⏰ ১৫ মিনিট পার হয়ে গেছে — আর এডিট করা যাবে না'); return false; }
+  var nv=prompt56(lang==='bn'?'মেসেজের নতুন লেখা:':'New message text:',m.text);
+  if(nv===null) return false;
+  var v=(nv||'').trim(); if(!v||v===m.text) return false;
+  m.text=v; m.edited=true; save(); renderMsgs(); renderChatList();
+  try{
+    if(cid.indexOf('grp:')===0){
+      var g=groupById(cid.slice(4));
+      if(g) g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsgedit',gid:g.id,mid:m.ts,text:v,from:myInfo()}); });
+    } else {
+      var c=contactByKey(cid); if(c&&!c.demo) sendTo(cid,{type:'msgedit',mid:m.ts,text:v,from:myInfo()});
+    }
+  }catch(e){}
+  toast('✏️ মেসেজ এডিট হয়েছে'); return true;
+}
+function enhanceEdit56(){
+  var box=document.getElementById('msgs'); if(!box) return;
+  var cid=currentChatId(); if(!cid) return;
+  var a=S.chats[cid]||[];
+  box.querySelectorAll('.msg').forEach(function(el,i){
+    var m=a[i]; if(!m) return;
+    if(m.edited&&!el.querySelector('.editedTag56')){
+      var tg=document.createElement('span'); tg.className='editedTag56';
+      tg.style.cssText='color:var(--mut);font-size:11px'; tg.textContent=' • ✏️ এডিট করা হয়েছে';
+      var mt=el.querySelector('.mt'); if(mt) mt.appendChild(tg); else el.appendChild(tg);
+    }
+    if(m.from==='me'&&(!m.kind||m.kind==='text')&&!m.deleted&&!el.querySelector('.editb56')){
+      if(Date.now()-m.ts<EDIT_WINDOW56){
+        var b=document.createElement('button'); b.className='editb56'; b.textContent='✏️'; b.title='এডিট করুন (১৫ মিনিটের মধ্যে)';
+        b.style.cssText='background:none;border:none;cursor:pointer;font-size:12px;opacity:.7;float:right';
+        b.onclick=function(ev){ ev.stopPropagation(); editMsg56(cid,i); };
+        el.appendChild(b);
+      }
+    }
+  });
+}
+var __rm56=renderMsgs;
+renderMsgs=function(){ __rm56(); try{ enhanceEdit56(); ensurePollBtn56(); }catch(e){} };
+
+/* ---- #83/#84/#85: P2P সিঙ্ক — keyhello/keyreject, msgedit, pollsuggest, noRevote বাধা ---- */
+var __hd56=handleData;
+handleData=function(key,d){
+  try{
+    if(d&&keyBad56[key]&&d.type!=='keyhello'&&d.type!=='keyreject') return;
+    if(d&&d.type==='keyhello'){
+      var myK=null; try{ myK=S.profile&&S.profile.uKey; }catch(e){}
+      if(myK){
+        if(d.attempt&&String(d.attempt).toUpperCase()===String(myK).toUpperCase()){
+          delete keyBad56[key];
+        } else {
+          keyBad56[key]=true;
+          try{ var cc0=conns[key]; if(cc0&&cc0.open) cc0.send({type:'keyreject',from:myInfo()}); }catch(e){}
+          toast('🔑 ভুল ইউজারনেম কীতে কেউ মেসেজ পাঠাতে চাইছে — উপেক্ষা করা হচ্ছে');
+        }
+      } else { delete keyBad56[key]; }
+    }
+    else if(d&&d.type==='keyreject'){
+      keyBad56[key]=true;
+      toast('🔑 ইউজারনেম কী মেলেনি — এই বন্ধুর কাছে মেসেজ যাবে না। সঠিক কী বসিয়ে আবার অ্যাড করুন।');
+      try{ var cc=conns[key]; if(cc&&cc.close) cc.close(); }catch(e){}
+    }
+    else if(d&&d.type==='msgedit'){
+      var arr=S.chats[key]||[]; var mm=null;
+      for(var i=0;i<arr.length;i++){ if(arr[i].ts===d.mid){ mm=arr[i]; break; } }
+      if(mm&&mm.from==='them'&&(!mm.kind||mm.kind==='text')&&!mm.deleted){ mm.text=d.text||mm.text; mm.edited=true; save(); if(currentChatId()===key) renderMsgs(); renderChatList(); }
+    }
+    else if(d&&d.type==='gmsgedit'){
+      var garr=S.chats['grp:'+d.gid]||[]; var gm=null;
+      for(var j=0;j<garr.length;j++){ if(garr[j].ts===d.mid){ gm=garr[j]; break; } }
+      if(gm&&gm.from==='them'&&(!gm.kind||gm.kind==='text')&&!gm.deleted){ gm.text=d.text||gm.text; gm.edited=true; save(); if(activeGroup&&activeGroup.id===d.gid) renderMsgs(); renderChatList(); }
+    }
+    else if(d&&d.type==='msgact'&&d.act==='pollsuggest'){
+      var cid2=d.gid?('grp:'+d.gid):key; var arr2=S.chats[cid2]||[]; var m2=null;
+      for(var k2=0;k2<arr2.length;k2++){ if(arr2[k2].ts===d.mts){ m2=arr2[k2]; break; } }
+      if(m2&&m2.poll&&d.opt){
+        if(!m2.poll.opts.some(function(o){ return o.t===d.opt; })&&m2.poll.opts.length<6){ m2.poll.opts.push({t:String(d.opt).slice(0,60),v:[]}); save(); if(currentChatId()===cid2) renderMsgs(); }
+      }
+    }
+    else if(d&&d.type==='msgact'&&d.act==='poll'){
+      var cid3=d.gid?('grp:'+d.gid):key; var arr3=S.chats[cid3]||[]; var m3=null;
+      for(var k3=0;k3<arr3.length;k3++){ if(arr3[k3].ts===d.mts){ m3=arr3[k3]; break; } }
+      if(m3&&m3.poll&&m3.poll.noRevote){
+        var voted=m3.poll.opts.some(function(o){ return o.v&&o.v.indexOf(d.voter)>=0; });
+        var same=m3.poll.opts[d.idx]&&m3.poll.opts[d.idx].v&&m3.poll.opts[d.idx].v.indexOf(d.voter)>=0;
+        if(voted&&!same) return; /* পুনঃভোট বন্ধ — ভেতরের হ্যান্ডলার চালানো হবে না */
+      }
+    }
+  }catch(e){}
+  return __hd56(key,d);
+};
+
+try{
+  buildKeyCard56();
+  rebindAddSave56();
+  ensurePollBtn56();
+}catch(e){}
+window.__v56={genUKey56:genUKey56,setUKey56:setUKey56,clearUKey56:clearUKey56,uKeyMode56:uKeyMode56,refreshKeyCard56:refreshKeyCard56,buildKeyCard56:buildKeyCard56,parsePollDur56:parsePollDur56,pollEnded56:pollEnded56,voterName56:voterName56,createPoll56:createPoll56,editMsg56:editMsg56,EDIT_WINDOW56:EDIT_WINDOW56,keyBad56:keyBad56};
+</script>
+<script>
+/* ================= v5.7 — continuous build batch: voice command agent (#88), 1-1 call live captions (#89), driving mode (#91) ================= */
+
+/* ---- shared: speak aloud (speechSynthesis) — #88 confirmations + #91 read-aloud ---- */
+function speak57(text){
+  try{
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance||!text) return false;
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(text).slice(0,280));
+    u.lang=(typeof lang==='string'&&lang==='en')?'en-US':'bn-BD';
+    window.speechSynthesis.speak(u); return true;
+  }catch(e){ return false; }
+}
+function srSupported57(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+
+/* ---- #89: 1-1 call live captions (Telegram live subtitles for calls, 2 Dec 2026) ----
+   Same mechanism as group captions (#69): each side transcribes ONLY their own speech
+   with the browser's SpeechRecognition and sends the text over the P2P data channel.
+   The 💬 call button now toggles captions in 1-1 calls too (group path unchanged). */
+var capSingleRec57=null, capSingleOn57=false;
+function capPeerKey57(){
+  try{
+    if(!callCtx||callCtx.kind!=='single') return null;
+    var ks=Object.keys(callCtx.peers||{});
+    return ks.length?ks[0]:null;
+  }catch(e){ return null; }
+}
+function startCapSingle57(){
+  try{
+    var pk=capPeerKey57();
+    if(!pk){ toast('ডেমো কলে লাইভ ক্যাপশন চলে না — আসল বন্ধুর সঙ্গে কলে চেষ্টা করুন'); return false; }
+    if(!srSupported57()){ toast('এই ব্রাউজারে লাইভ ক্যাপশন নেই'); return false; }
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    var rec=new SR(); rec.continuous=true; rec.interimResults=true; rec.lang=(lang==='bn'?'bn-BD':'en-US');
+    rec.onresult=function(ev){
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var r=ev.results[i]; var tx=(r[0]&&r[0].transcript||'').trim(); if(!tx) continue;
+        var nm=(S.profile&&S.profile.name)||'আমি';
+        if(r.isFinal){ showCaption69(nm,tx,false); try{ sendTo(pk,{type:'caption',text:tx,from:myInfo()}); }catch(e){} }
+        else showCaption69(nm,tx,true);
+      }
+    };
+    rec.onerror=function(){};
+    rec.onend=function(){ if(capSingleOn57){ try{ rec.start(); }catch(e){} } };
+    rec.start(); capSingleRec57=rec; capSingleOn57=true;
+    var b=document.getElementById('capBtn69'); if(b) b.classList.add('off');
+    toast('💬 ১-১ কলে লাইভ ক্যাপশন চালু — আপনার কথা লেখা হয়ে দেখাবে');
+    return true;
+  }catch(e){ toast('লাইভ ক্যাপশন চালু হয়নি'); return false; }
+}
+function stopCapSingle57(){
+  capSingleOn57=false;
+  if(capSingleRec57){ try{ capSingleRec57.onend=null; capSingleRec57.stop(); }catch(e){} capSingleRec57=null; }
+  var b=document.getElementById('capBtn69'); if(b) b.classList.remove('off');
+  var bar=document.getElementById('capBar69'); if(bar){ bar.innerHTML=''; bar.style.display='none'; }
+}
+function toggleCaptions57(){
+  if(!callCtx){ toast('💬 আগে কল ধরুন বা করুন'); return; }
+  if(callCtx.kind==='group'){ toggleCaptions69(); return; }
+  if(callCtx.kind==='single'){
+    if(capSingleOn57){ stopCapSingle57(); return; }
+    startCapSingle57(); return;
+  }
+  toast('💬 এই কলে ক্যাপশন চলে না');
+}
+var __ecu57=endCallUI;
+endCallUI=function(){ try{ stopCapSingle57(); }catch(e){} __ecu57(); };
+
+/* ---- #91: driving mode (Messenger CarPlay idea, 2 Dec 2026 — in-app adaptation) ----
+   Big buttons/text, incoming text messages read aloud (speechSynthesis), a big 🎙️
+   dictation button in the composer. Read-aloud pauses during calls. Honest limit:
+   this is not a native CarPlay app — it runs in the phone browser only. */
+function driveOn57(){ try{ return !!(S.settings&&S.settings.driveMode); }catch(e){ return false; } }
+function applyDrive57(){
+  try{
+    document.body.classList.toggle('drive57',driveOn57());
+    var mb=document.getElementById('driveMic57'); if(mb) mb.style.display=driveOn57()?'':'none';
+    var sw=document.getElementById('swDrive57'); if(sw&&sw._sync) sw._sync();
+  }catch(e){}
+}
+function toggleDrive57(){
+  try{
+    S.settings=S.settings||{}; S.settings.driveMode=!driveOn57(); save(); applyDrive57();
+    toast(driveOn57()?'🚗 গাড়ি মোড চালু — আসা মেসেজ পড়ে শোনানো হবে, বোতাম বড় হবে':'🚗 গাড়ি মোড বন্ধ');
+    return driveOn57();
+  }catch(e){ return false; }
+}
+function buildDriveCard57(){
+  var anchor=document.getElementById('uKeyCard56')||document.getElementById('vaultCard55')||document.getElementById('privCard37');
+  var parent=anchor?anchor.parentNode:((document.getElementById('avatarBtn')||{}).parentNode);
+  if(!parent||document.getElementById('driveCard57')) return;
+  var card=document.createElement('div'); card.id='driveCard57'; card.style.cssText='margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px';
+  card.innerHTML='<div style="font-weight:700;margin-bottom:6px">🚗 গাড়ি চালানোর মোড (Driving Mode)</div>'
+   +'<div class="switch" id="swDrive57"><span>🚗 গাড়ি মোড</span><span class="tg"></span></div>'
+   +'<p style="color:var(--mut);font-size:12px;line-height:1.6;margin:8px 0 0">চালু থাকলে আসা মেসেজ আপনাআপনি পড়ে শোনানো হবে, চ্যাটের বোতাম ও লেখা বড় হবে, আর লেখার ঘরে বড় 🎙️ বোতামে ভয়েসে উত্তর দেওয়া যাবে। কল চলার সময় পড়ে শোনানো বন্ধ থাকে। সত্যি কথা: গাড়ির ড্যাশবোর্ডে (CarPlay) চলার মতো নেটিভ অ্যাপ এটা নয় — ফোনের ব্রাউজারেই চলে।</p>';
+  if(anchor) parent.insertBefore(card,anchor.nextSibling); else parent.appendChild(card);
+  if(typeof bindSwitch==='function') bindSwitch('swDrive57',function(){ return driveOn57(); },function(v){ S.settings=S.settings||{}; S.settings.driveMode=v; },function(){ applyDrive57(); });
+}
+function buildDriveMic57(){
+  var comp=document.getElementById('composer'); if(!comp||document.getElementById('driveMic57')) return;
+  var mic=document.getElementById('micBtn');
+  var b=document.createElement('button'); b.className='cbtn'; b.id='driveMic57'; b.textContent='🎙️'; b.title='ভয়েসে উত্তর লিখুন (গাড়ি মোড)';
+  b.style.cssText='display:none;font-size:22px;min-width:52px;min-height:52px';
+  b.onclick=function(){ startDictation(); };
+  if(mic) comp.insertBefore(b,mic); else comp.appendChild(b);
+}
+/* read-aloud guard: speak ONLY if the message was actually stored (accepted peer,
+   not blocked/unknown), only text, only when not in a call. */
+function driveSpoken57(key,d){
+  if(!driveOn57()||callCtx) return false;
+  var txt=null, nm='';
+  try{
+    if(d&&d.type==='msg'&&(!d.kind||d.kind==='text')&&d.text){
+      var arr=S.chats[key]||[]; var last=arr[arr.length-1];
+      if(last&&last.from==='them'&&last.text===d.text&&(Date.now()-last.ts)<5000){ txt=d.text; nm=(d.from&&d.from.name)||''; }
+    } else if(d&&d.type==='gmsg'&&d.msg&&(!d.msg.kind||d.msg.kind==='text')&&d.msg.text){
+      var cid='grp:'+(d.group&&d.group.id); var garr=S.chats[cid]||[]; var glast=garr[garr.length-1];
+      if(glast&&glast.from==='them'&&glast.text===d.msg.text&&(Date.now()-glast.ts)<5000){ txt=d.msg.text; nm=(d.msg.who||(d.from&&d.from.name)||''); }
+    }
+  }catch(e){ return false; }
+  if(!txt) return false;
+  return speak57(nm?nm+': '+txt:txt);
+}
+
+/* ---- #88: voice command agent (Telegram Dictator, 2 Dec 2026 — in-app adaptation) ----
+   Tap the 🎙️ button and speak: "রাফিকে কল করো", "রাফির চ্যাট খোলো", "অপঠিত সারাংশ",
+   "উত্তর সাজাও", "ক্যাপশন চালু করো", "গাড়ি মোড চালু করো", "সেটিংস খোলো".
+   Commands are matched locally (no server); speech recognition is the browser's own.
+   AI is used ONLY for "উত্তর সাজাও" and only with the user's own key (BYO) — no key,
+   no fake suggestion, just an honest notice. */
+var vcRec57=null, vcListening57=false;
+function vcNormName57(q){
+  q=(q||'').trim().toLowerCase();
+  var sufs=['কে','রে','ের','টি','টা','র'];
+  for(var i=0;i<sufs.length;i++){ var s=sufs[i]; if(q.length>2&&q.slice(-s.length)===s){ q=q.slice(0,-s.length); break; } }
+  return q;
+}
+function findContactByName57(q){
+  q=(q||'').trim().toLowerCase(); if(!q) return null;
+  var all=(typeof allContacts==='function')?allContacts():(S.contacts||[]);
+  var list=all.filter(function(c){ return c&&c.name; });
+  var i;
+  for(i=0;i<list.length;i++){ if(list[i].name.toLowerCase()===q) return list[i]; }
+  var nq=vcNormName57(q);
+  if(nq&&nq!==q){ for(i=0;i<list.length;i++){ if(list[i].name.toLowerCase()===nq) return list[i]; } }
+  for(i=0;i<list.length;i++){ if(list[i].name.toLowerCase().indexOf(nq)>=0) return list[i]; }
+  return null;
+}
+function vcName57(t,words){
+  var ws={}; words.forEach(function(w){ ws[w]=true; });
+  var toks=String(t).replace(/[.,!?।]/g,' ').split(/\s+/).filter(Boolean);
+  var kept=toks.filter(function(tk){ return !ws[tk]; });
+  var s=kept.join(' ').trim();
+  s=s.replace(/কে$/,'').replace(/রে$/,'').trim();
+  return s;
+}
+function unreadSummary57(){
+  var total=0, parts=[];
+  Object.keys(S.unread||{}).forEach(function(cid){
+    var n=S.unread[cid]||0; if(!n) return; total+=n;
+    var nm='';
+    if(cid.indexOf('grp:')===0){ var g=groupById(cid.slice(4)); nm=g?g.name:'গ্রুপ'; }
+    else { var c=contactByKey(cid); nm=c?c.name:prettyName(cid); }
+    parts.push(nm+' থেকে '+n+'টি');
+  });
+  if(!total) return 'কোনো অপঠিত মেসেজ নেই';
+  return 'মোট '+total+'টি অপঠিত মেসেজ — '+parts.slice(0,5).join(', ')+(parts.length>5?' আরো '+(parts.length-5)+'টি চ্যাটে':'');
+}
+function buildVcHelp57(){
+  var m=document.getElementById('vcHelp57');
+  if(m) return m;
+  m=document.createElement('div'); m.className='modal'; m.id='vcHelp57';
+  m.innerHTML='<div class="sheet"><h3>🎙️ ভয়েস কমান্ড</h3><p style="font-size:13px;line-height:1.9;color:var(--mut)">মাইকের বোতাম চেপে বলুন:<br>• "রাফিকে কল করো" / "রাফিকে ভিডিও কল করো"<br>• "রাফির চ্যাট খোলো"<br>• "অপঠিত সারাংশ"<br>• "উত্তর সাজাও" (খোলা ১-১ চ্যাটে)<br>• "ক্যাপশন চালু করো" (কলে)<br>• "গাড়ি মোড চালু করো"<br>• "সেটিংস খোলো" / "নতুন চ্যাট"<br><br>কথা শুধু আপনার ব্রাউজারেই চেনা হয়; কমান্ড নিজের ফোনেই চলে। AI দিয়ে উত্তর সাজাতে সেটিংসে নিজের API key লাগবে।</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-main" id="vcHelpClose57" style="flex:1;margin-top:0">বন্ধ করুন</button></div></div>';
+  document.body.appendChild(m);
+  m.querySelector('#vcHelpClose57').onclick=function(){ m.classList.remove('open'); };
+  return m;
+}
+function vcHelp57(){
+  var m=buildVcHelp57();
+  if(m) m.classList.add('open');
+}
+function callByNameVC57(name,video){
+  if(!name) return 'নামটা শুনতে পাইনি — আবার বলুন';
+  var c=findContactByName57(name);
+  if(!c) return 'নামটা মেলেনি — "'+name+'" নামে কেউ নেই';
+  startCall(c.key,!!video); return c.name+'-কে '+(video?'ভিডিও কল করছি':'কল করছি');
+}
+function openByNameVC57(name){
+  if(!name) return 'নামটা শুনতে পাইনি — আবার বলুন';
+  var c=findContactByName57(name);
+  if(!c) return 'নামটা মেলেনি — "'+name+'" নামে কেউ নেই';
+  openChat(c.key); return c.name+'-এর চ্যাট খুলছি';
+}
+function draftReplyVC57(){
+  var cid=currentChatId();
+  if(!cid||activeGroup){ toast('১-১ চ্যাট খুলে "উত্তর সাজাও" বলুন'); return '১-১ চ্যাট খুলে আবার বলুন'; }
+  var arr=S.chats[cid]||[];
+  var last=null; for(var i=arr.length-1;i>=0;i--){ if(arr[i].kind==='text'&&arr[i].from==='them'){ last=arr[i]; break; } }
+  if(!last){ toast('এখনো কোনো মেসেজ আসেনি'); return 'এখনো কোনো মেসেজ আসেনি'; }
+  var key=''; try{ key=(typeof aiKey57==='function')?aiKey57():''; }catch(e){}
+  if(!key){ toast('⚠️ AI উত্তর সাজাতে সেটিংসে নিজের API key বসান'); return 'AI key না থাকলে উত্তর সাজানো যাবে না'; }
+  genSugg52(cid,last.text); return 'উত্তর সাজাচ্ছি…';
+}
+function runVC57(raw){
+  try{
+    if(!raw||!String(raw).trim()) return null;
+    var t=' '+String(raw).trim().toLowerCase()+' ';
+    if(/সাহায্য|help|কমান্ড/.test(t)){ vcHelp57(); return 'কমান্ডের তালিকা দেখাচ্ছি'; }
+    if(/গাড়ি|ড্রাইভ|driving/.test(t)){ var on=toggleDrive57(); return on?'গাড়ি মোড চালু হয়েছে':'গাড়ি মোড বন্ধ হয়েছে'; }
+    if(/অপঠিত|সারাংশ|unread|summary/.test(t)){ return unreadSummary57(); }
+    if(/সেটিংস|settings/.test(t)){ showPage('settings'); return 'সেটিংস খুলছি'; }
+    if(/নতুন চ্যাট|নতুন কন্ট্যাক্ট|নতুন বন্ধু|new chat|add contact/.test(t)){ document.getElementById('addModal').classList.add('open'); return 'নতুন কন্ট্যাক্টের ফর্ম খুলছি'; }
+    if(/ক্যাপশন|caption|সাবটাইটেল|subtitle/.test(t)){ toggleCaptions57(); return 'ক্যাপশন বদলে দিয়েছি'; }
+    if(/উত্তর সাজাও|উত্তর লেখো|উত্তর দাও|draft|suggest/.test(t)){ return draftReplyVC57(); }
+    if(/ভিডিও কল|video call/.test(t)){ return callByNameVC57(vcName57(t,['ভিডিও','কল','video','call','করো','কর','করুন','দাও','দিন']),true); }
+    if(/কল করো|কল কর|কল করুন|কল দাও|call/.test(t)){ return callByNameVC57(vcName57(t,['কল','call','করো','কর','করুন','দাও','দিন']),false); }
+    if(/চ্যাট খোলো|চ্যাট খুলো|খোলো|খুলো|open chat|মেসেজ করো|মেসেজ পাঠাও|message/.test(t)){ return openByNameVC57(vcName57(t,['চ্যাট','খোলো','খুলো','open','chat','মেসেজ','message','করো','কর','করুন','পাঠাও'])); }
+    var c=findContactByName57(String(raw).trim());
+    if(c){ openChat(c.key); return c.name+'-এর চ্যাট খুলছি'; }
+    return null;
+  }catch(e){ return null; }
+}
+function startVC57(){
+  if(vcListening57) return;
+  if(!srSupported57()){ toast('এই ব্রাউজারে ভয়েস কমান্ড নেই — Chrome ব্যবহার করুন'); return; }
+  try{
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    var r=new SR(); r.lang=langCodeFor(S.settings.myLang); r.interimResults=false; r.continuous=false;
+    vcRec57=r; vcListening57=true;
+    var b=document.getElementById('vcFab57'); if(b) b.textContent='🔴';
+    toast('🎙️ শুনছি… বলুন (যেমন: "রাফিকে কল করো")');
+    r.onresult=function(ev){
+      var txt=''; for(var i=0;i<ev.results.length;i++){ txt+=ev.results[i][0].transcript+' '; }
+      txt=txt.trim(); vcListening57=false; var bb=document.getElementById('vcFab57'); if(bb) bb.textContent='🎙️';
+      if(!txt){ toast('শোনা যায়নি — আবার চেষ্টা করুন'); return; }
+      var msg=runVC57(txt);
+      if(msg){ toast(msg); speak57(msg); }
+      else { toast('🤔 বুঝতে পারিনি — "সাহায্য" বললে কমান্ডের তালিকা দেখাবে'); }
+    };
+    r.onerror=function(){ vcListening57=false; var bb2=document.getElementById('vcFab57'); if(bb2) bb2.textContent='🎙️'; toast('শোনা যায়নি — আবার চেষ্টা করুন'); };
+    r.onend=function(){ vcListening57=false; var bb3=document.getElementById('vcFab57'); if(bb3) bb3.textContent='🎙️'; };
+    r.start();
+  }catch(e){ vcListening57=false; toast('ভয়েস কমান্ড শুরু হয়নি'); }
+}
+function buildVcFab57(){
+  var shell=document.getElementById('shell'); if(!shell||document.getElementById('vcFab57')) return;
+  var b=document.createElement('button'); b.id='vcFab57'; b.textContent='🎙️'; b.title='ভয়েস কমান্ড — মুখে বলুন (যেমন: "রাফিকে কল করো", "অপঠিত সারাংশ")';
+  b.style.cssText='position:absolute;right:17px;bottom:160px;width:54px;height:54px;border-radius:50%;background:var(--grad);color:#fff;font-size:25px;box-shadow:0 8px 20px rgba(0,150,230,.45);z-index:6;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer';
+  b.onclick=function(){ startVC57(); };
+  shell.appendChild(b);
+}
+
+/* ---- #89/#91: P2P সিঙ্ক — 1-1 caption প্যাকেট + ড্রাইভিং মোডে পড়ে শোনানো ---- */
+var __hd57=handleData;
+handleData=function(key,d){
+  var r=__hd57(key,d);
+  try{
+    if(d&&d.type==='caption'&&callCtx&&callCtx.kind==='single'){
+      showCaption69(d.from?d.from.name:'',d.text||'',false);
+    }
+    driveSpoken57(key,d);
+  }catch(e){}
+  return r;
+};
+
+try{
+  var __st57=document.createElement('style');
+  __st57.textContent='.drive57 .msg{font-size:17px!important} .drive57 #msgInput{font-size:17px} .drive57 .cbtn,.drive57 .mact,.drive57 .btn-sm,.drive57 .btn-ghost{min-height:44px} .drive57 .row{min-height:66px}';
+  document.head.appendChild(__st57);
+  buildDriveCard57(); buildDriveMic57(); buildVcFab57(); buildVcHelp57();
+  var __cb57=document.getElementById('capBtn69'); if(__cb57) __cb57.onclick=toggleCaptions57;
+  applyDrive57();
+}catch(e){}
+window.__v57={speak57:speak57,srSupported57:srSupported57,capPeerKey57:capPeerKey57,startCapSingle57:startCapSingle57,stopCapSingle57:stopCapSingle57,toggleCaptions57:toggleCaptions57,driveOn57:driveOn57,toggleDrive57:toggleDrive57,applyDrive57:applyDrive57,buildDriveCard57:buildDriveCard57,buildDriveMic57:buildDriveMic57,buildVcFab57:buildVcFab57,buildVcHelp57:buildVcHelp57,findContactByName57:findContactByName57,vcNormName57:vcNormName57,vcName57:vcName57,unreadSummary57:unreadSummary57,runVC57:runVC57,vcHelp57:vcHelp57,driveSpoken57:driveSpoken57,startVC57:startVC57};
+</script>
+<script>
+/* ================= v5.8 — continuous build batch: in-chat location request (#92), AI tone restyle (#93), roll-call video reply (#67) ================= */
+/* ---- #92: ইন-চ্যাট লোকেশন অনুরোধ (WhatsApp, WABetaInfo, 4 Dec 2026, beta 2.26.48.4) ---- */
+function locReqCard58(m){
+  var st=(m.locreq&&m.locreq.status)||'pending';
+  var head='<div>📍 <b>লোকেশন অনুরোধ</b></div>';
+  if(m.from==='me'){
+    return '<div style="background:rgba(11,92,173,.08);border:1px solid rgba(11,92,173,.25);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.5">'+head
+      +'<div style="font-size:13px;color:var(--mut)">'+(st==='answered'?'✅ লোকেশন পাঠানো হয়েছে':'⏳ উত্তরের অপেক্ষায়…')+'</div></div>';
+  }
+  return '<div style="background:rgba(11,92,173,.08);border:1px solid rgba(11,92,173,.25);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.5">'+head
+    +'<div style="font-size:13px;color:var(--mut)">'+(st==='answered'?'✅ লোকেশন পাঠানো হয়েছে':'আপনার লোকেশন চাইছে — পাঠাতে চাইলে নিচের বোতাম চাপুন')+'</div>'
+    +(st==='pending'?'<button class="btn-sm" data-locans="1" style="margin-top:8px">📍 আমার লোকেশন পাঠান</button>':'')+'</div>';
+}
+function locStaticCard58(m){
+  var la=m.loc.lat, lo=m.loc.lon;
+  return '<div style="background:rgba(46,125,50,.08);border:1px solid rgba(46,125,50,.25);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.5">'
+    +'<div>📍 <b>লোকেশন</b></div>'
+    +'<div style="font-size:12px;color:var(--mut)">'+la.toFixed(5)+', '+lo.toFixed(5)+'</div>'
+    +'<div style="margin-top:4px"><a href="https://www.openstreetmap.org/?mlat='+la.toFixed(5)+'&mlon='+lo.toFixed(5)+'#map=16/'+la.toFixed(5)+'/'+lo.toFixed(5)+'" target="_blank" rel="noopener" style="color:#0b5cad">🗺️ ম্যাপে দেখুন</a></div></div>';
+}
+function sendLocDirect58(cid,lat,lon){
+  var m={from:'me',kind:'loc',text:'📍 লোকেশন',ts:Date.now(),loc:{lat:lat,lon:lon}};
+  pushMsg(cid,m);
+  var c=contactByKey(cid);
+  if(c&&!c.demo) sendTo(cid,{type:'msg',kind:'loc',text:'📍 লোকেশন',ts:m.ts,loc:{lat:lat,lon:lon},from:myInfo()});
+  renderMsgs(); renderChatList();
+}
+function answerLocReq58(cid,m){
+  if(!m.locreq||m.locreq.status!=='pending') return;
+  if(!navigator.geolocation){ toast('এই ব্রাউজারে লোকেশন নেই'); return; }
+  toast('📍 লোকেশন নেওয়া হচ্ছে…');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var la=pos.coords.latitude, lo=pos.coords.longitude;
+    m.locreq.status='answered'; save();
+    sendLocDirect58(cid,la,lo);
+    var c=contactByKey(cid);
+    if(c&&!c.demo) sendTo(cid,{type:'locreq-ans',ts:m.ts,from:myInfo()});
+    toast('📍 লোকেশন পাঠানো হয়েছে ✓');
+  },function(){ toast('লোকেশনের অনুমতি পাইনি'); });
+}
+function sendLocReq58(){
+  if(activeGroup){ toast('লোকেশন অনুরোধ ১-১ চ্যাটে পাঠানো যায়'); return; }
+  if(!activeChat){ toast('আগে একটা চ্যাট খুলুন'); return; }
+  var cid=activeChat;
+  sendKind('locreq','📍 লোকেশন চাই',{locreq:{status:'pending'}});
+  toast('📍 লোকেশন অনুরোধ পাঠানো হয়েছে');
+  var c=contactByKey(cid);
+  if(c&&c.demo){
+    setTimeout(function(){
+      var arr=S.chats[cid]||[];
+      var mm=null;
+      for(var i=arr.length-1;i>=0;i--){ if(arr[i].kind==='locreq'){ mm=arr[i]; break; } }
+      if(!mm) return;
+      if(mm.locreq) mm.locreq.status='answered';
+      pushMsg(cid,{from:'them',kind:'loc',text:'📍 লোকেশন',ts:Date.now(),loc:{lat:23.8103,lon:90.4125}});
+      save();
+      if(currentChatId()===cid) renderMsgs();
+      renderChatList();
+    },2500);
+  }
+}
+function buildLocReqBtn58(){
+  var bar=document.getElementById('extraTools'); if(!bar||document.getElementById('xtLocReq58')) return;
+  var b=document.createElement('button'); b.className='mact'; b.id='xtLocReq58'; b.textContent='📍 লোকেশন চান';
+  b.onclick=function(){ sendLocReq58(); };
+  bar.appendChild(b);
+}
+function enhance58(){
+  var box=document.getElementById('msgs'); if(!box) return;
+  var cid=currentChatId(); if(!cid) return;
+  var a=S.chats[cid]||[];
+  box.querySelectorAll('.msg').forEach(function(el,i){
+    var m=a[i]; if(!m||el.querySelector('.card58')) return;
+    if(m.kind==='locreq'){
+      Array.prototype.slice.call(el.childNodes).forEach(function(n){ if(n.nodeType===3&&n.textContent.indexOf('লোকেশন চাই')>=0) n.textContent=''; });
+      var d=document.createElement('div'); d.className='card58 locreq58';
+      d.innerHTML=locReqCard58(m);
+      var mt=el.querySelector('.mt'); if(mt) el.insertBefore(d,mt); else el.appendChild(d);
+      var ab=d.querySelector('[data-locans]');
+      if(ab) ab.onclick=function(){ answerLocReq58(cid,m); };
+    }else if(m.kind==='loc'&&m.loc){
+      Array.prototype.slice.call(el.childNodes).forEach(function(n){ if(n.nodeType===3&&n.textContent.indexOf('📍 লোকেশন')>=0) n.textContent=''; });
+      var d2=document.createElement('div'); d2.className='card58';
+      d2.innerHTML=locStaticCard58(m);
+      var mt2=el.querySelector('.mt'); if(mt2) el.insertBefore(d2,mt2); else el.appendChild(d2);
+    }
+  });
+}
+var __rm58=renderMsgs;
+renderMsgs=function(){ __rm58(); try{ enhance58(); }catch(e){} };
+var __hd58=handleData;
+handleData=function(key,d){
+  var r=__hd58(key,d);
+  try{
+    if(d&&d.type==='msg'&&d.kind==='locreq'&&d.locreq){
+      var arrA=S.chats[key]||[]; var mmA=arrA.filter(function(x){ return x.ts===d.ts&&x.kind==='locreq'; }).pop();
+      if(mmA&&!mmA.locreq){ mmA.locreq=d.locreq; save(); if(currentChatId()===key) renderMsgs(); }
+    }
+    if(d&&d.type==='msg'&&d.kind==='loc'&&d.loc){
+      var arrB=S.chats[key]||[]; var mmB=arrB.filter(function(x){ return x.ts===d.ts&&x.kind==='loc'; }).pop();
+      if(mmB&&!mmB.loc){ mmB.loc=d.loc; save(); if(currentChatId()===key) renderMsgs(); }
+    }
+    if(d&&d.type==='locreq-ans'){
+      var arrC=S.chats[key]||[]; var mmC=arrC.filter(function(x){ return x.ts===d.ts&&x.kind==='locreq'; }).pop();
+      if(mmC){ if(!mmC.locreq) mmC.locreq={}; mmC.locreq.status='answered'; save(); if(currentChatId()===key) renderMsgs(); }
+    }
+    if(d&&d.type==='msgact'&&d.act==='rollcall-video'&&d.vid){
+      var cidV=d.gid?('grp:'+d.gid):key;
+      addRollVid58(cidV,d.mts,d.vid);
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ---- #93: AI সুর বদলানো — tone restyle (Telegram auto-styling, Durov keynote, Blockchain Life, 2 Dec 2026) ---- */
+function aiSysTone58(act){
+  if(act==='tone-calm') return lang==='en'
+    ? 'Rewrite this message in a calm and gentle tone. Keep the meaning and language the same. Return ONLY the rewritten message, no explanation.'
+    : 'এই মেসেজটি শান্ত ও নম্র সুরে আবার লেখো। অর্থ ও ভাষা একই রাখবে। শুধু নতুন লেখাটাই দাও — কোনো ব্যাখ্যা বা অতিরিক্ত কথা নয়।';
+  if(act==='tone-friendly') return lang==='en'
+    ? 'Rewrite this message in a warm and friendly tone. Keep the meaning and language the same. Return ONLY the rewritten message, no explanation.'
+    : 'এই মেসেজটি বন্ধুসুলভ ও উষ্ণ সুরে আবার লেখো। অর্থ ও ভাষা একই রাখবে। শুধু নতুন লেখাটাই দাও — কোনো ব্যাখ্যা বা অতিরিক্ত কথা নয়।';
+  if(act==='tone-formal') return lang==='en'
+    ? 'Rewrite this message in a formal and polite tone. Keep the meaning and language the same. Return ONLY the rewritten message, no explanation.'
+    : 'এই মেসেজটি আনুষ্ঠানিক ও ভদ্র সুরে আবার লেখো। অর্থ ও ভাষা একই রাখবে। শুধু নতুন লেখাটাই দাও — কোনো ব্যাখ্যা বা অতিরিক্ত কথা নয়।';
+  return null;
+}
+var __ase58=aiSysEdit63;
+aiSysEdit63=function(act){
+  var tp=aiSysTone58(act);
+  if(tp) return tp;
+  return __ase58(act);
+};
+var __oae58=openAiEdit63;
+openAiEdit63=function(cid,idx){
+  __oae58(cid,idx);
+  try{
+    var sh=document.getElementById('aiEditSheet63'); if(!sh) return;
+    if(sh.querySelector('[data-ae="tone-calm"]')) return;
+    var btns=sh.querySelectorAll('[data-ae]'); if(!btns.length) return;
+    var col=btns[btns.length-1].parentNode;
+    var lab=document.createElement('div');
+    lab.style.cssText='font-size:12.5px;color:var(--mut);margin-top:4px';
+    lab.textContent='🎭 সুর বদলান:';
+    col.appendChild(lab);
+    [['tone-calm','😌 শান্ত সুরে'],['tone-friendly','😊 বন্ধুসুলভ সুরে'],['tone-formal','🤵 আনুষ্ঠানিক সুরে']].forEach(function(p){
+      var b=document.createElement('button'); b.className='btn-sm'; b.dataset.ae=p[0]; b.style.textAlign='left'; b.textContent=p[1];
+      b.onclick=function(){ runAiEdit63(b.dataset.ae); };
+      col.appendChild(b);
+    });
+  }catch(e){}
+};
+
+/* ---- #67 (বাকি অংশ): রোল কলে ভিডিও-উত্তর — ৫ সেকেন্ডের ছোট ভিডিও দিয়ে উপস্থিতি, রোল কলের মেয়াদ শেষে মুছে যায় ---- */
+function addRollVid58(cid,mts,vid){
+  if(!vid||!vid.data) return false;
+  var arr=S.chats[cid]||[];
+  var m=null;
+  for(var i=0;i<arr.length;i++){ if(arr[i].ts===mts&&arr[i].kind==='rollcall'){ m=arr[i]; break; } }
+  if(!m||!m.roll) return false;
+  if(!m.roll.vids) m.roll.vids=[];
+  var ex=-1;
+  for(var j=0;j<m.roll.vids.length;j++){ if(m.roll.vids[j].by===vid.by){ ex=j; break; } }
+  if(ex>=0) m.roll.vids[ex]=vid; else m.roll.vids.push(vid);
+  if(!m.roll.res) m.roll.res=[];
+  if(m.roll.res.indexOf(vid.by)<0) m.roll.res.push(vid.by);
+  save();
+  if(currentChatId()===cid) renderMsgs();
+  return true;
+}
+function rollVideoRespond58(cid,m){
+  var r=m.roll; if(!r) return;
+  if(Date.now()>r.until){ toast('⌛ রোল কল শেষ হয়ে গেছে'); return; }
+  if(!window.MediaRecorder||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast('এই ব্রাউজারে ভিডিও রেকর্ড নেই'); return; }
+  if((r.vids||[]).some(function(v){ return v.by===myKey(); })){ toast('🎥 ভিডিও-উত্তর আগেই পাঠানো হয়েছে'); return; }
+  navigator.mediaDevices.getUserMedia({video:{width:{ideal:480},height:{ideal:360}},audio:true}).then(function(stream){
+    var chunks=[]; var rec;
+    try{ rec=new MediaRecorder(stream); }catch(e){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e2){} toast('এই ব্রাউজারে ভিডিও রেকর্ড নেই'); return; }
+    rec.ondataavailable=function(e){ if(e.data) chunks.push(e.data); };
+    rec.onstop=function(){
+      try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e){}
+      var blob=new Blob(chunks,{type:'video/webm'});
+      var fr=new FileReader();
+      fr.onload=function(){
+        var data=fr.result||'';
+        if(!data||data.length>1500000){ toast('🎥 ভিডিওটা বড় হয়ে গেছে — আবার চেষ্টা করুন'); return; }
+        var vid={by:myKey(),byName:(S.profile?S.profile.name:''),data:data,ts:Date.now()};
+        addRollVid58(cid,m.ts,vid);
+        try{ broadcastAct(cid,m.ts,'rollcall-video',{vid:vid}); }catch(e){}
+        toast('🎥 ভিডিও-উত্তর পাঠানো হয়েছে ✓');
+      };
+      fr.readAsDataURL(blob);
+    };
+    try{ rec.start(); }catch(e){ toast('রেকর্ড শুরু হয়নি'); return; }
+    toast('⏺️ ৫ সেকেন্ডের ভিডিও রেকর্ড হচ্ছে…');
+    setTimeout(function(){ try{ if(rec.state!=='inactive') rec.stop(); }catch(e){} },5000);
+  }).catch(function(){ toast(t('micDenied')); });
+}
+var __rrm58=renderRollMsg67;
+renderRollMsg67=function(el,m,cid,i){
+  __rrm58(el,m,cid,i);
+  try{
+    var r=m.roll; if(!r) return;
+    var expired=Date.now()>r.until;
+    if(expired&&r.vids&&r.vids.length){ r.vids=[]; save(); }
+    if(!expired){
+      var mineVid=(r.vids||[]).some(function(v){ return v.by===myKey(); });
+      if(!mineVid){
+        var vb=document.createElement('button'); vb.className='pollOpt'; vb.style.marginTop='6px'; vb.textContent='🎥 ভিডিও দিয়ে সাড়া দিন (৫ সে)';
+        vb.onclick=function(){ rollVideoRespond58(cid,m); };
+        el.appendChild(vb);
+      }
+    }
+    var vids=r.vids||[];
+    if(vids.length&&!expired){
+      var wrap=document.createElement('div'); wrap.className='rollvids58'; wrap.style.cssText='margin-top:8px;display:flex;flex-direction:column;gap:6px';
+      vids.forEach(function(v){
+        var nm=v.by===myKey()?(S.profile?S.profile.name:'আমি'):(v.byName||'');
+        var d=document.createElement('div');
+        d.innerHTML='<div style="font-size:12.5px">🎥 '+esc(nm||'')+'</div>';
+        var vv=document.createElement('video');
+        vv.src=v.data; vv.controls=true; vv.muted=true; vv.playsInline=true;
+        vv.style.cssText='width:100%;max-height:220px;border-radius:10px;background:#000';
+        d.appendChild(vv); wrap.appendChild(d);
       });
-      logCall(inc.gname,'in'); applyPreCall(); return;
+      el.appendChild(wrap);
     }
-    var info=inc.from||null;
-    var cc=info?contactByKey(info.key):null;
-    var name=cc?cc.name:(info?info.name:'Unknown');
-    var ok=await getMedia(inc.video); window.__inAccept=false;
-    if(!ok){ if(info) sendSig(targetForInfo(info),'call-reject',{kind:'single'}, inc.video); return; }
-    callCtx={kind:'single', title:name, video:inc.video, peers:{}, srv:true};
-    openCallScreen(name, inc.video);
-    if(info){ var rp2=makePc(info.key, name, targetForInfo(info)); callCtx.peers[info.key]=rp2.wrapper;
-      sendSig(rp2.target,'call-accept',{kind:'single'}, inc.video); }
-    logCall(name,'in'); applyPreCall();
-  };
+  }catch(e){}
+};
 
-  /* ---------- decline ---------- */
-  declineIncoming=function(){
-    var inc=incomingCtx;
-    if(inc&&inc.srv&&inc.from){
-      sendSig(targetForInfo(inc.from),'call-reject',{kind:inc.kind||'single'}, inc.video);
-      if(inc.kind==='single'){ var cc=contactByKey(inc.from.key); logCall(cc?cc.name:(inc.from.name||'?'),'missed'); }
+try{ buildLocReqBtn58(); }catch(e){}
+window.__v58={sendLocReq58:sendLocReq58,answerLocReq58:answerLocReq58,locReqCard58:locReqCard58,locStaticCard58:locStaticCard58,sendLocDirect58:sendLocDirect58,buildLocReqBtn58:buildLocReqBtn58,aiSysTone58:aiSysTone58,addRollVid58:addRollVid58,rollVideoRespond58:rollVideoRespond58};
+</script>
+
+<script>
+/* ================= v5.9 — continuous build batch: rich group description (#94) ================= */
+/* ---- #94: গ্রুপের বিবরণ — রিচ টেক্সটসহ (WhatsApp beta Android 2.26.48.5, WABetaInfo, 5 Dec 2026) ----
+   গ্রুপে আগে বিবরণের ক্ষেত্রই ছিল না। এখন: চ্যাট হেডারের ℹ️ বোতামে গ্রুপ তথ্য শিট খোলে —
+   নাম, সদস্য, অ্যাডমিন ও বিবরণ দেখা যায়; বিবরণে বোল্ড/ইটালিক/কোড/উদ্ধৃতি/বুলেট/সংখ্যা-তালিকা/
+   লিংক (নিজের লেখাসহ) চলে। শুধু অ্যাডমিন (সদস্য-তালিকার প্রথমজন = গ্রুপ-বানানো ব্যক্তি)
+   বদলাতে পারে; বদল P2P-তে gdesc প্যাকেটে সদস্যদের কাছে যায়। গ্রুপ-মেসেজের সাথে যাওয়া
+   group অবজেক্ট থেকেও বিবরণ মেলে — তবে শুধু অ্যাডমিনের পাঠানো বিবরণই নেওয়া হয়, অন্য
+   সদস্যের পুরনো কপি যাতে নতুন বিবরণ মুছে না দেয়। সৎ সীমা: অফলাইন সদস্য পরের মেসেজ বা
+   gdesc পাওয়া পর্যন্ত পুরনো বিবরণই দেখবে। */
+function fmtDesc59(raw){
+  var s=esc(raw||'');
+  var ph=[];
+  function hold(html){ ph.push(html); return '\x01'+(ph.length-1)+'\x01'; }
+  s=s.replace(/`([^`]+)`/g,function(m,c){ return hold('<code>'+c+'</code>'); });
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,function(m,t,u){ return hold('<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>'); });
+  s=s.replace(/(https?:\/\/[^\s<]+)/g,function(m,u){ return hold('<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'); });
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  s=s.replace(/\*([^*]+)\*/g,'<i>$1</i>');
+  var lines=s.split('\n'), out=[], i=0;
+  while(i<lines.length){
+    var ln=lines[i];
+    if(/^-\s/.test(ln)){ var items=[]; while(i<lines.length&&/^-\s/.test(lines[i])){ items.push('<li>'+lines[i].replace(/^-\s+/,'')+'</li>'); i++; } out.push('<ul style="margin:4px 0;padding-left:18px">'+items.join('')+'</ul>'); continue; }
+    if(/^\d+\.\s/.test(ln)){ var items2=[]; while(i<lines.length&&/^\d+\.\s/.test(lines[i])){ items2.push('<li>'+lines[i].replace(/^\d+\.\s+/,'')+'</li>'); i++; } out.push('<ol style="margin:4px 0;padding-left:18px">'+items2.join('')+'</ol>'); continue; }
+    var q=false; if(ln.indexOf('&gt; ')===0){ q=true; ln=ln.slice(5); }
+    out.push(q?'<div class="q40">'+ln+'</div>':ln); i++;
+  }
+  var html=out.join('<br>');
+  html=html.replace(/\x01(\d+)\x01/g,function(m,n){ return ph[+n]||''; });
+  return html;
+}
+function isGrpAdmin59(g){ try{ return !!(g&&g.members&&g.members[0]&&g.members[0].key===myKey()); }catch(e){ return false; } }
+function buildGrpInfoBtn59(){
+  var head=document.getElementById('chatHead'); if(!head||document.getElementById('grpInfoBtn59')) return;
+  var b=document.createElement('button'); b.className='icobtn'; b.id='grpInfoBtn59'; b.textContent='ℹ️'; b.title='গ্রুপের তথ্য';
+  b.style.display='none';
+  b.onclick=function(){ openGrpInfo59(); };
+  head.insertBefore(b,document.getElementById('voiceBtn'));
+}
+function syncGrpInfoBtn59(){
+  var b=document.getElementById('grpInfoBtn59'); if(!b) return;
+  b.style.display=activeGroup?'':'none';
+  try{
+    var st=document.getElementById('chStatus');
+    if(st&&activeGroup&&activeGroup.desc&&st.textContent.indexOf('📝')<0) st.textContent+=' • 📝 বিবরণ';
+  }catch(e){}
+}
+var __sch59=setChatHead;
+setChatHead=function(name,sub,color,ini,online){ __sch59(name,sub,color,ini,online); try{ syncGrpInfoBtn59(); }catch(e){} };
+function buildGrpInfoModal59(){
+  if(document.getElementById('grpInfoModal59')) return;
+  var m=document.createElement('div'); m.className='modal'; m.id='grpInfoModal59';
+  m.innerHTML='<div class="sheet" id="grpInfoSheet59"></div>';
+  m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('open'); });
+  document.body.appendChild(m);
+}
+function grpDescWrap59(ta,kind){
+  if(!ta) return;
+  var s=ta.selectionStart||0, e=ta.selectionEnd||0, v=ta.value||'';
+  var sel=v.slice(s,e), ins='';
+  if(kind==='b'||kind==='i'){ var mark=kind==='b'?'**':'*'; ins=mark+(sel||'লেখা')+mark; }
+  else if(kind==='ul'||kind==='ol'){
+    var lines=(sel||'প্রথম পয়েন্ট').split('\n');
+    ins=lines.map(function(ln,i){ return kind==='ul'?'- '+ln:(i+1)+'. '+ln; }).join('\n');
+  }
+  else if(kind==='link'){
+    var url=null; try{ url=prompt56('লিংকের ঠিকানা দিন (https:// সহ):','https://'); }catch(err){}
+    if(!url) return;
+    ins='['+(sel||'লিংক')+']('+url.trim()+')';
+  }
+  else return;
+  ta.value=v.slice(0,s)+ins+v.slice(e);
+  ta.focus(); try{ ta.setSelectionRange(s+ins.length,s+ins.length); }catch(err){}
+}
+function renderGrpInfo59(){
+  var g=activeGroup; var sh=document.getElementById('grpInfoSheet59'); if(!g||!sh) return;
+  var admin=isGrpAdmin59(g);
+  var descHtml=(g.desc&&String(g.desc).trim())?fmtDesc59(g.desc):'<span style="color:var(--mut)">কোনো বিবরণ নেই — অ্যাডমিন চাইলে গ্রুপের নিয়ম/পরিচয় লিখে দিতে পারে।</span>';
+  var byLine=(g.desc&&g.descBy)?'<div style="font-size:12px;color:var(--mut);margin-top:6px">✏️ '+esc(g.descBy)+' লিখেছেন</div>':'';
+  var membersHtml=g.members.map(function(mb){ return '<div style="font-size:13.5px;padding:3px 0">'+esc(mb.name)+(mb.key===myKey()?' (আপনি)':'')+(g.members[0]&&mb.key===g.members[0].key?' 👑 অ্যাডমিন':'')+'</div>'; }).join('');
+  var editHtml='';
+  if(admin){
+    editHtml='<div style="margin-top:12px"><div style="font-weight:700;margin-bottom:6px">✏️ বিবরণ বদলান</div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'
+      +'<button class="btn-sm" data-gdf="b"><b>B</b></button>'
+      +'<button class="btn-sm" data-gdf="i"><i>I</i></button>'
+      +'<button class="btn-sm" data-gdf="ul">• তালিকা</button>'
+      +'<button class="btn-sm" data-gdf="ol">1. তালিকা</button>'
+      +'<button class="btn-sm" data-gdf="link">🔗 লিংক</button></div>'
+      +'<textarea id="grpDescInput59" rows="4" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-size:14.5px;outline:none;resize:vertical" placeholder="গ্রুপের নিয়ম, পরিচয় বা দরকারি লিংক লিখুন… (সর্বোচ্চ ৩০০ অক্ষর)">'+esc(g.desc||'')+'</textarea>'
+      +'<div style="font-size:12px;color:var(--mut);margin:4px 0 8px">**মোটা** *বাঁকা* `কোড` &gt; উদ্ধৃতি • - তালিকা • 1. তালিকা • [লেখা](https://লিংক) — লিংক এমনিই চাপা যায়</div>'
+      +'<button class="btn-main" id="grpDescSave59" style="width:100%">💾 বিবরণ সেভ করুন</button></div>';
+  } else {
+    editHtml='<p style="margin-top:12px">শুধু গ্রুপের অ্যাডমিন বিবরণ বদলাতে পারে।</p>';
+  }
+  sh.innerHTML='<h3>👨‍👩‍👧‍👦 '+esc(g.name)+'</h3>'
+    +'<p>'+g.members.length+' জন সদস্য</p>'
+    +'<div style="font-weight:700;margin:8px 0 4px">📝 গ্রুপের বিবরণ</div>'
+    +'<div id="grpDescView59" style="font-size:14px;line-height:1.6;background:rgba(0,0,0,.04);border-radius:10px;padding:10px 12px">'+descHtml+byLine+'</div>'
+    +'<div style="font-weight:700;margin:14px 0 4px">সদস্য</div>'+membersHtml
+    +editHtml
+    +'<button class="btn-ghost" id="grpInfoClose59" style="width:100%;margin-top:14px">বন্ধ করুন</button>';
+  sh.querySelector('#grpInfoClose59').onclick=function(){ document.getElementById('grpInfoModal59').classList.remove('open'); };
+  if(admin){
+    var ta=sh.querySelector('#grpDescInput59');
+    sh.querySelectorAll('[data-gdf]').forEach(function(b){ b.onclick=function(){ grpDescWrap59(ta,b.dataset.gdf); }; });
+    sh.querySelector('#grpDescSave59').onclick=function(){ saveGrpDesc59(); };
+  }
+}
+function openGrpInfo59(){
+  if(!activeGroup){ toast('আগে একটা গ্রুপ খুলুন'); return; }
+  buildGrpInfoModal59(); renderGrpInfo59();
+  document.getElementById('grpInfoModal59').classList.add('open');
+}
+function saveGrpDesc59(){
+  var g=activeGroup; if(!g) return;
+  if(!isGrpAdmin59(g)){ toast('শুধু অ্যাডমিন বিবরণ বদলাতে পারে'); return; }
+  var ta=document.getElementById('grpDescInput59'); if(!ta) return;
+  var d=(ta.value||'').trim().slice(0,300);
+  g.desc=d; g.descBy=S.profile?S.profile.name:''; save();
+  g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo){ try{ sendTo(mb.key,{type:'gdesc',gid:g.id,desc:d,descBy:g.descBy,from:myInfo()}); }catch(e){} } });
+  renderGrpInfo59(); syncGrpInfoBtn59(); renderChatList();
+  toast('📝 গ্রুপের বিবরণ সেভ হয়েছে ✓');
+}
+/* নতুন গ্রুপে বিবরণের ক্ষেত্র তৈরি; সদস্যের কাছে যাওয়া group অবজেক্ট থেকে বিবরণ মেলানো */
+var __cg59=createGroup;
+createGroup=function(n,mk){ var g=__cg59(n,mk); try{ if(g&&g.desc===undefined){ g.desc=''; save(); } }catch(e){} return g; };
+var __ug59=upsertGroup;
+upsertGroup=function(g,silent){
+  var ex=__ug59(g,silent);
+  try{ if(ex&&g&&typeof g.desc==='string'){ ex.desc=g.desc; if(typeof g.descBy==='string') ex.descBy=g.descBy; save(); } }catch(e){}
+  return ex;
+};
+/* handleData: গ্রুপ-অবজেক্টে বিবরণ থাকলে শুধু অ্যাডমিনের পাঠানোই নেওয়া হবে; gdesc প্যাকেটে বিবরণ বসানো */
+var __hd59=handleData;
+handleData=function(key,d){
+  try{
+    if(d&&d.group&&typeof d.group.desc==='string'){
+      var admKey=d.group.members&&d.group.members[0]?d.group.members[0].key:null;
+      var senderKey=d.from?d.from.key:null;
+      if(senderKey!==admKey){ delete d.group.desc; delete d.group.descBy; }
     }
-    return FB.declineIncoming();
-  };
+  }catch(e){}
+  var r=__hd59(key,d);
+  try{
+    if(d&&d.type==='gdesc'&&d.gid){
+      var g2=groupById(d.gid);
+      if(g2&&typeof d.desc==='string'){
+        g2.desc=d.desc.slice(0,300); g2.descBy=d.descBy||''; save();
+        if(activeGroup&&activeGroup.id===d.gid){ syncGrpInfoBtn59(); renderGrpInfo59(); }
+        renderChatList();
+      }
+    }
+  }catch(e){}
+  return r;
+};
 
-  /* ---------- hang up: notify server peers first, then the usual teardown ---------- */
-  endCallUI=function(){
-    if(callCtx&&callCtx.srv){ Object.keys(rtc).forEach(function(k){ var rp=rtc[k]; if(rp) sendSig(rp.target,'call-end',{kind:callCtx.kind}, callCtx.video); }); }
-    var r=FB.endCallUI();
-    rtc={}; iceQ={};
+try{ buildGrpInfoBtn59(); }catch(e){}
+window.__v59={fmtDesc59:fmtDesc59,isGrpAdmin59:isGrpAdmin59,openGrpInfo59:openGrpInfo59,saveGrpDesc59:saveGrpDesc59,renderGrpInfo59:renderGrpInfo59,buildGrpInfoBtn59:buildGrpInfoBtn59};
+</script>
+<script>
+/* ================= v6.0 — WhatsApp-style composer: big pill, mic/send toggle, attach sheet, file sending =================
+   শুধু কম্পোজার এলাকা বদলেছে; আগের সব বোতামের ID ও হ্যান্ডলার অক্ষত আছে।
+   imgBtn এখনো আগের ছবির কোয়ালিটি ফ্লোই খোলে, micBtn আগের ভয়েস রেকর্ডারই চালায়,
+   sendBtn আগের পাঠানোর লজিকই ব্যবহার করে। বাড়তি টুল বোতামগুলো (কুইক রিপ্লাই, ভয়েস টাইপিং,
+   ড্রাইভ মাইক, @all) extraTools বারে সরানো হয়েছে — হ্যান্ডলারসহ। */
+function fmtSize60(n){ n=+n||0; if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1).replace(/\.0$/,'')+' KB'; return (n/1048576).toFixed(2).replace(/\.?0+$/,'')+' MB'; }
+function closeAttach60(){ var sh=document.getElementById('attachModal60'); if(sh) sh.classList.remove('open'); }
+function openAttach60(){ var sh=document.getElementById('attachModal60'); if(sh) sh.classList.add('open'); }
+function sendLoc60(){
+  if(!currentChatId()){ toast('আগে একটা চ্যাট খুলুন'); return; }
+  if(!navigator.geolocation){ toast('এই ব্রাউজারে লোকেশন নেই'); return; }
+  toast('📍 লোকেশন নেওয়া হচ্ছে…');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var la=pos.coords.latitude, lo=pos.coords.longitude;
+    if(activeGroup){
+      var m={from:'me',kind:'loc',text:'📍 লোকেশন',ts:Date.now(),who:S.profile.name,loc:{lat:la,lon:lo}};
+      pushMsg(groupChatId(activeGroup),m);
+      activeGroup.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:activeGroup,msg:{kind:'loc',text:'📍 লোকেশন',ts:m.ts,who:S.profile.name,loc:{lat:la,lon:lo}},from:myInfo()}); });
+      renderMsgs(); renderChatList();
+    } else if(activeChat){ sendLocDirect58(activeChat,la,lo); }
+    toast('📍 লোকেশন পাঠানো হয়েছে ✓');
+  },function(){ toast('লোকেশনের অনুমতি পাইনি'); });
+}
+function sendFile60(fobj){
+  var cid=currentChatId(); if(!cid){ toast('আগে একটা চ্যাট খুলুন'); return; }
+  var small=fobj.data.length<=1200000; /* সরাসরি পিয়ার পাঠানোর নিরাপদ সীমা (~৯০০KB ফাইল) */
+  if(activeGroup){
+    var m={from:'me',kind:'file',text:fobj.name,ts:Date.now(),who:S.profile.name,file:fobj};
+    pushMsg(cid,m);
+    if(small){ activeGroup.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:activeGroup,msg:{kind:'file',text:fobj.name,ts:m.ts,who:S.profile.name,file:fobj},from:myInfo()}); }); }
+    else toast('ফাইলটা এই চ্যাটে সেভ হয়েছে — বড় ফাইল সরাসরি পিয়ারে পাঠানো যায় না');
+    renderMsgs(); renderChatList(); return;
+  }
+  if(!activeChat) return;
+  var m2={from:'me',kind:'file',text:fobj.name,ts:Date.now(),file:fobj};
+  pushMsg(activeChat,m2); renderMsgs(); renderChatList();
+  var c=contactByKey(activeChat); if(!c) return;
+  if(c.demo){ demoReply(c); return; }
+  if(small){ if(!sendTo(activeChat,{type:'msg',kind:'file',text:fobj.name,ts:m2.ts,file:fobj,from:myInfo()})) toast(t('peerOffline')); }
+  else toast('ফাইলটা এই চ্যাটে সেভ হয়েছে — বড় ফাইল সরাসরি পিয়ারে পাঠানো যায় না');
+}
+function enhanceFile60(){
+  var box=document.getElementById('msgs'); if(!box) return;
+  var cid=currentChatId(); if(!cid) return; var a=S.chats[cid]||[];
+  box.querySelectorAll('.msg').forEach(function(el,i){
+    var m=a[i]; if(!m||m.kind!=='file'||!m.file||el.querySelector('.fileCard60')) return;
+    var who=el.querySelector('.who'); var whoH=who?who.outerHTML:'';
+    var name=m.file.name||m.text||'ফাইল';
+    var dl=m.file.data?'<a class="fileDl60" href="'+m.file.data+'" download="'+esc(name)+'">ডাউনলোড</a>':'<span style="font-size:12px;opacity:.75">ডেটা আসেনি</span>';
+    el.innerHTML=whoH+'<div class="fileCard60"><div class="fileIco60"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div><div style="flex:1;min-width:0"><div class="fileNm60">'+esc(name)+'</div><div style="font-size:11.5px;opacity:.75">'+fmtSize60(m.file.size)+'</div>'+dl+'</div></div><div class="mt">'+fmtTime(m.ts)+(m.from==='me'?' ✓✓':'')+'</div><button class="del" data-del60="'+i+'">✕</button>';
+    var db=el.querySelector('[data-del60]'); if(db) db.onclick=function(){ a.splice(i,1); save(); renderMsgs(); renderChatList(); };
+  });
+}
+try{
+  /* renderMsgs: ফাইল কার্ড */
+  var __rm60=renderMsgs;
+  renderMsgs=function(){ var r=__rm60(); try{ enhanceFile60(); }catch(e){} return r; };
+  /* msgPreview: চ্যাট লিস্টে [ফাইল] নাম */
+  var __mp60=msgPreview;
+  msgPreview=function(m){ if(m&&m.kind==='file') return (m.from==='me'?'✓✓ ':'')+'📄 '+(m.file?m.file.name:(m.text||'ফাইল')); return __mp60(m); };
+  /* receiveMsg: আসা প্যাকেটের অতিরিক্ত ফিল্ড (file/loc/card/poll/event/locreq) সংরক্ষণ */
+  var __rc60=receiveMsg;
+  receiveMsg=function(key,d){
+    var r=__rc60(key,d);
+    try{
+      if(d&&(d.file||d.loc||d.card||d.poll||d.event||d.locreq)){
+        var arr=S.chats[key]||[];
+        for(var i=arr.length-1;i>=0;i--){ var m=arr[i];
+          if(m.from==='them'&&m.kind===(d.kind||'text')&&(!d.ts||m.ts===d.ts)){
+            if(d.file) m.file=d.file; if(d.loc) m.loc=d.loc; if(d.card) m.card=d.card;
+            if(d.poll) m.poll=d.poll; if(d.event) m.event=d.event; if(d.locreq) m.locreq=d.locreq;
+            save(); if(activeChat===key&&!activeGroup) renderMsgs(); break;
+          }
+        }
+      }
+    }catch(e){}
     return r;
   };
-
-  /* ---------- incoming signaling ---------- */
-  function showSrvIncoming(inc, info){
-    incomingCtx=inc;
-    window.__preCall={mute:false,cam:false};
-    if(inc.kind==='group'){
-      document.getElementById('incAv').outerHTML='<div class="av" id="incAv" style="width:100px;height:100px;font-size:38px;background:'+colorFor(inc.gid)+'">👨‍👩‍👧‍👦</div>';
-      document.getElementById('incName').textContent=inc.gname;
-      document.getElementById('incType').textContent=t('groupCall')+' • '+(inc.video?t('videoCall'):t('voiceCall'))+' • '+t('incomingCall');
-    } else {
-      var nm=info?info.name:'Unknown';
-      document.getElementById('incAv').outerHTML='<div class="av" id="incAv" style="width:100px;height:100px;font-size:38px;background:'+colorFor(info?info.key:nm)+'">'+esc(initials(nm))+'</div>';
-      document.getElementById('incName').textContent=nm;
-      document.getElementById('incType').textContent=(inc.video?t('videoCall'):t('voiceCall'))+' • '+t('incomingCall');
-    }
-    document.getElementById('incoming').classList.add('open'); startRing();
-    try{ decorateIncoming(); refreshPreCall(); }catch(e){}
-    if(document.hidden&&info){ try{ notify('📞 '+t('incomingCall'), info.name); }catch(e){} }
-  }
-
-  window.__srvOnSignal=function(d){
-    if(!d) return;
-    var info=d.from||null;
-    var st=d.signalType||'';
-    if(st==='call-offline'){ if(callCtx&&callCtx.srv) setCallState(t('peerOffline')); return; }
-    if(!info||!info.key) return;
-    ensureSrvContact(info);
-    if(st==='call-invite'){
-      var grp=d.group||(d.data&&d.data.group)||null;
-      var kind=d.kind||(d.data&&d.data.kind)||(grp?'group':'single');
-      if(typeof isBlocked==='function'&&isBlocked(info.key)){ sendSig(targetForInfo(info),'call-reject',{kind:kind}, d.video); return; }
-      if(kind==='group'&&grp){
-        if(callCtx&&callCtx.srv&&callCtx.kind==='group'&&callCtx.room===grp.room){
-          /* mesh: a fellow member is calling us inside the running group call */
-          if(!rtc[info.key]&&localStream){ var rpM=makePc(info.key, info.name, targetForInfo(info)); callCtx.peers[info.key]=rpM.wrapper; sendSig(rpM.target,'call-accept',{kind:'group'}, callCtx.video); }
-          return;
+  /* receiveGroupMsg: গ্রুপ প্যাকেটের অতিরিক্ত ফিল্ড সংরক্ষণ */
+  var __rg60=receiveGroupMsg;
+  receiveGroupMsg=function(d){
+    var r=__rg60(d);
+    try{
+      var dm=d&&d.msg;
+      if(dm&&(dm.file||dm.loc||dm.card||dm.poll||dm.event)){
+        var cid='grp:'+(d.group&&d.group.id); var arr=S.chats[cid]||[];
+        for(var i=arr.length-1;i>=0;i--){ var m=arr[i];
+          if(m.from==='them'&&m.kind===(dm.kind||'text')&&(!dm.ts||m.ts===dm.ts)){
+            if(dm.file) m.file=dm.file; if(dm.loc) m.loc=dm.loc; if(dm.card) m.card=dm.card;
+            if(dm.poll) m.poll=dm.poll; if(dm.event) m.event=dm.event;
+            save(); if(activeGroup&&d.group&&activeGroup.id===d.group.id) renderMsgs(); break;
+          }
         }
-        if(callCtx){ sendSig(targetForInfo(info),'call-reject',{kind:'group'}, d.video); return; }
-        showSrvIncoming({kind:'group', srv:true, room:grp.room, gid:grp.gid, gname:grp.gname, video:!!grp.video, members:grp.members||[], from:info}, info);
-        return;
       }
-      if(callCtx){ sendSig(targetForInfo(info),'call-reject',{kind:'single'}, d.video); return; }
-      /* call screening for unknown server callers, mirroring the PeerJS path */
-      if(S.settings&&S.settings.screenCalls&&!contactByKey(info.key)){
-        var fake={ __srvInvite:{from:info, video:!!d.video},
-          close:function(){ sendSig(targetForInfo(info),'call-reject',{kind:'single'}, d.video); },
-          on:function(){ return fake; } };
-        window.__screened={call:fake, info:info, video:!!d.video};
-        try{ sendTo(info.key,{type:'screennote',from:myInfo()}); }catch(e){}
-        try{ showScreenBar(info); }catch(e){ showSrvIncoming({kind:'single', srv:true, from:info, video:!!d.video}, info); }
-        return;
-      }
-      showSrvIncoming({kind:'single', srv:true, from:info, video:!!d.video}, info);
-      return;
-    }
-    if(st==='call-accept'){
-      var rpA=rtc[info.key]; if(!rpA||!callCtx) return;
-      try{ setCallState(t('connecting')); }catch(e){}
-      rpA.pc.createOffer().then(function(off){ return rpA.pc.setLocalDescription(off); })
-        .then(function(){ sendSig(rpA.target,'sdp',{desc:rpA.pc.localDescription}, callCtx.video); }).catch(function(){});
-      return;
-    }
-    if(st==='sdp'){
-      var rpS=rtc[info.key]; if(!rpS||!d.data||!d.data.desc) return;
-      var desc=d.data.desc;
-      if(desc.type==='offer'){
-        rpS.pc.setRemoteDescription(desc).then(function(){ flushIce(rpS); return rpS.pc.createAnswer(); })
-          .then(function(ans){ return rpS.pc.setLocalDescription(ans); })
-          .then(function(){ sendSig(rpS.target,'sdp',{desc:rpS.pc.localDescription}, callCtx?callCtx.video:false); }).catch(function(){});
-      } else if(desc.type==='answer'){
-        rpS.pc.setRemoteDescription(desc).then(function(){ flushIce(rpS); }).catch(function(){});
-      }
-      return;
-    }
-    if(st==='ice'){
-      var cand=d.data&&d.data.candidate; if(!cand) return;
-      var rpI=rtc[info.key];
-      if(rpI){ if(rpI.pc.remoteDescription){ try{ rpI.pc.addIceCandidate(cand); }catch(e){} } else rpI.pendingIce.push(cand); }
-      else { (iceQ[info.key]=iceQ[info.key]||[]).push(cand); }
-      return;
-    }
-    if(st==='call-reject'){
-      if(!rtc[info.key]) return;
-      var wasSingle=!!(callCtx&&callCtx.kind==='single');
-      closeRp(info.key);
-      if(wasSingle){ try{ setCallState(t('callEnded')); }catch(e){}
-        setTimeout(function(){ if(callCtx&&callCtx.srv&&callCtx.kind==='single') endCallUI(); },600); }
-      return;
-    }
-    if(st==='call-end'){
-      var wasSingle2=!!(callCtx&&callCtx.kind==='single');
-      if(rtc[info.key]) closeRp(info.key);
-      if(wasSingle2){ endCallUI(); }
-      else if(callCtx&&callCtx.kind==='group'){ try{ toast((info.name||'')+' '+t('left')); }catch(e){} }
-      return;
-    }
+    }catch(e){}
+    return r;
   };
-  window.__srvCalls={ cfg:RTC_CFG, peers:function(){ return rtc; } };
-})();
+  /* বাড়তি টুল বোতামগুলো extraTools বারে সরানো (হ্যান্ডলার অক্ষত) */
+  var __xt60=document.getElementById('extraTools');
+  var __comp60=document.getElementById('composer');
+  if(__xt60&&__comp60){
+    Array.prototype.slice.call(__comp60.children).forEach(function(el){
+      if(el.classList&&el.classList.contains('cbtn')&&['emojiBtn','imgBtn','micBtn','sendBtn','attachBtn60'].indexOf(el.id)===-1) __xt60.appendChild(el);
+    });
+  }
+  /* mic/send টগল: খালি ইনপুটে মাইক, লেখা থাকলে পাঠান বোতাম */
+  var __inp60=document.getElementById('msgInput'), __mic60=document.getElementById('micBtn'), __send60=document.getElementById('sendBtn');
+  function syncComposer60(){
+    if(!__inp60||!__mic60||!__send60) return;
+    var has=(__inp60.value||'').trim().length>0;
+    __mic60.style.display=has?'none':'flex';
+    __send60.style.display=has?'flex':'none';
+    __inp60.style.height='auto';
+    __inp60.style.height=Math.min(__inp60.scrollHeight,120)+'px';
+  }
+  if(__inp60&&!__inp60.__v60){
+    __inp60.__v60=true;
+    __inp60.addEventListener('input',syncComposer60);
+    __inp60.addEventListener('keyup',syncComposer60);
+    var __last60=null;
+    setInterval(function(){ if(__inp60.value!==__last60){ __last60=__inp60.value; syncComposer60(); } },500);
+    syncComposer60();
+  }
+  if(__send60&&!__send60.__v60){ __send60.__v60=true; __send60.addEventListener('click',function(){ setTimeout(syncComposer60,0); }); }
+  /* অ্যাটাচ শিট */
+  var __ab60=document.getElementById('attachBtn60'), __sh60=document.getElementById('attachModal60');
+  if(__ab60) __ab60.onclick=function(){ openAttach60(); };
+  if(__sh60){
+    __sh60.addEventListener('click',function(e){ if(e.target===__sh60) closeAttach60(); });
+    var __ac60=document.getElementById('attachClose60'); if(__ac60) __ac60.onclick=function(){ closeAttach60(); };
+    __sh60.querySelectorAll('[data-att60]').forEach(function(b){
+      b.onclick=function(){
+        var k=b.dataset.att60; closeAttach60();
+        if(k==='photo'){ var ib=document.getElementById('imgBtn'); if(ib) ib.click(); }
+        else if(k==='camera'){ var cf=document.getElementById('camFile60'); if(cf) cf.click(); }
+        else if(k==='file'){ var df=document.getElementById('docFile60'); if(df) df.click(); }
+        else if(k==='voice'){ var mb=document.getElementById('micBtn'); if(mb) mb.click(); }
+        else if(k==='location'){ sendLoc60(); }
+        else if(k==='contact'){ if(activeGroup){ toast('কন্ট্যাক্ট কার্ড ১-১ চ্যাটে পাঠানো যায়'); return; } openContactPicker(); }
+        else if(k==='poll'){ if(typeof createPoll56==='function') createPoll56(); else { var xp=document.getElementById('xtPoll'); if(xp) xp.click(); } }
+      };
+    });
+  }
+  /* ক্যামেরা: তোলা ছবি আগের ছবি পাঠানোর পথেই যাবে */
+  var __cf60=document.getElementById('camFile60');
+  if(__cf60) __cf60.addEventListener('change',function(){
+    var f=this.files[0]; this.value=''; if(!f) return;
+    var r=new FileReader(); r.onload=function(){ deliverImage(r.result); }; r.readAsDataURL(f);
+  });
+  /* ফাইল/ডকুমেন্ট: সর্বোচ্চ ২MB */
+  var __df60=document.getElementById('docFile60');
+  if(__df60) __df60.addEventListener('change',function(){
+    var f=this.files[0]; this.value=''; if(!f) return;
+    if(f.size>2*1024*1024){ toast('ফাইলটা ২MB-এর বেশি — এত বড় ফাইল এই অ্যাপে পাঠানো যায় না'); return; }
+    var r=new FileReader(); r.onload=function(){ sendFile60({name:f.name,size:f.size,data:r.result}); }; r.readAsDataURL(f);
+  });
+}catch(e){}
+window.__v60={fmtSize60:fmtSize60,sendFile60:sendFile60,sendLoc60:sendLoc60,openAttach60:openAttach60,closeAttach60:closeAttach60,enhanceFile60:enhanceFile60};
+
 </script>
-<script>
-/* ===== v7 design extras (UI only): password visibility toggles + submit spinner state.
-   Adds no endpoints and changes no auth/signaling logic — it only toggles the
-   password fields' type attribute and a cosmetic .is-loading class. ===== */
-(function(){
-  try{
-    function addEye(input){
-      if(!input||input.dataset.pwEye) return; input.dataset.pwEye='1';
-      var wrap=document.createElement('div'); wrap.className='pwWrap';
-      input.parentNode.insertBefore(wrap,input); wrap.appendChild(input);
-      var b=document.createElement('button'); b.type='button'; b.className='pwEye'; b.textContent='👁️'; b.setAttribute('aria-label','Show/hide password');
-      b.onclick=function(){ var show=input.type==='password'; input.type=show?'text':'password'; b.textContent=show?'🙈':'👁️'; input.focus(); };
-      wrap.appendChild(b);
-    }
-    function loading(btn){
-      if(!btn) return;
-      btn.addEventListener('click',function(){
-        btn.classList.add('is-loading');
-        setTimeout(function(){ btn.classList.remove('is-loading'); },6000);
-      });
-    }
-    function headAvatar(){
-      var header=document.querySelector('header'), ttl=header&&header.querySelector('.ttl');
-      var prof=document.getElementById('profAv');
-      if(!header||!ttl||!prof||document.getElementById('v7HeadAv')) return;
-      var av=document.createElement('div'); av.className='av'; av.id='v7HeadAv'; av.title='Profile';
-      header.insertBefore(av,ttl);
-      function sync(){ av.innerHTML=prof.innerHTML; av.style.background=prof.style.background||''; }
-      sync();
-      if(window.MutationObserver) new MutationObserver(sync).observe(prof,{childList:true,attributes:true,attributeFilter:['style']});
-      setInterval(sync,3000);
-      av.onclick=function(){ var g=document.querySelector('[data-go="profile"]'); if(g) g.click(); };
-    }
-    function init(){
-      headAvatar();
-      addEye(document.getElementById('gatePass'));
-      addEye(document.getElementById('gateRegPass'));
-      loading(document.getElementById('gateLoginBtn'));
-      loading(document.getElementById('gateRegBtn'));
-      loading(document.getElementById('startBtn'));
-      var msg=document.getElementById('gateMsg');
-      if(msg&&window.MutationObserver){
-        new MutationObserver(function(){
-          ['gateLoginBtn','gateRegBtn'].forEach(function(id){ var b=document.getElementById(id); if(b) b.classList.remove('is-loading'); });
-        }).observe(msg,{childList:true,characterData:true,subtree:true});
-      }
-    }
-    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
-  }catch(e){ /* design extras must never break the app */ }
-})();
-</script>
+
 </body>
 </html>
