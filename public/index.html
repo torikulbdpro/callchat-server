@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>কলচ্যাট — CallChat | ফ্রি কল, মেসেজ, শর্টস ও ভিডিও</title>
+<title>কল অল — Call All | ফ্রি কল, মেসেজ, শর্টস ও ভিডিও</title>
 <meta name="theme-color" content="#0096e6">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -272,7 +272,7 @@ select.langsel{padding:9px;border-radius:10px;border:2px solid var(--line);backg
 
   <div id="onboard">
     <div class="logo">💬</div>
-    <h1 data-i="welcome">কলচ্যাটে স্বাগতম</h1>
+    <h1 data-i="welcome">কল অলে স্বাগতম</h1>
     <p data-i="welcomeSub">ফ্রি মেসেজ, ভয়েস ও ভিডিও কল, গ্রুপ কল,<br>শর্টস আর ভিডিও — সব এক অ্যাপে।</p>
     <div class="card">
       <label data-i="yourNameL">আপনার নাম</label>
@@ -289,7 +289,7 @@ select.langsel{padding:9px;border-radius:10px;border:2px solid var(--line);backg
   </div>
 
   <header>
-    <div class="ttl">💬 <span data-i="appName">কলচ্যাট</span><small data-i="appTag">ফ্রি কল, মেসেজ, শর্টস ও ভিডিও</small></div>
+    <div class="ttl">💬 <span data-i="appName">কল অল</span><small data-i="appTag">ফ্রি কল, মেসেজ, শর্টস ও ভিডিও</small></div>
     <span id="connBadge" data-i="connecting">কানেক্ট হচ্ছে…</span>
     <button class="hbtn" id="langBtn">EN</button>
     <button class="hbtn" id="contactsBtn">👥</button>
@@ -647,8 +647,8 @@ select.langsel{padding:9px;border-radius:10px;border:2px solid var(--line);backg
 'use strict';
 /* ================= i18n ================= */
 const I={
-bn:{welcome:'কলচ্যাটে স্বাগতম',welcomeSub:'ফ্রি মেসেজ, ভয়েস ও ভিডিও কল, গ্রুপ কল,\nশর্টস আর ভিডিও — সব এক অ্যাপে।',yourNameL:'আপনার নাম',yourName:'আপনার নাম লিখুন',usernameL:'ইউজারনেম (ইউনিক)',usernameHint:'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর _ — ৪ থেকে ২০ অক্ষর। এই ইউজারনেম দিয়েই বন্ধুরা আপনাকে খুঁজে পাবে। অন্য কেউ অনলাইনে একই ইউজারনেমে থাকলে সার্ভার নেবে না — তখন আরেকটা বেছে নিতে হবে।',phoneL:'মোবাইল নম্বর (ঐচ্ছিক)',phoneHint:'নম্বর দিলে বন্ধুরা নম্বর দিয়েও আপনাকে অ্যাড করতে পারবে।',start:'শুরু করুন',onboardNote:'শুরু করলেই আপনার CC-আইডিও তৈরি হবে — তিনভাবেই (ইউজারনেম / নম্বর / আইডি) অ্যাড করা যাবে।',appName:'কলচ্যাট',appTag:'ফ্রি কল, মেসেজ, শর্টস ও ভিডিও',connecting:'কানেক্ট হচ্ছে…',online:'অনলাইন',offline:'লোকাল মোড',search:'খুঁজুন…',navChats:'চ্যাট',navShorts:'শর্টস',navWatch:'ওয়াচ',navCalls:'কল',navProfile:'প্রোফাইল',watchHint:'নিজের ভিডিও আপলোড করুন — এই ডিভাইসে সেভ থাকবে, ওয়াচ ও শর্টসে দেখা যাবে।',upVideo:'🎬 ভিডিও আপলোড',upShort:'⚡ শর্ট আপলোড',usernameL2:'ইউজারনেম',phoneL2:'মোবাইল নম্বর',myIdIs:'আমার CC-আইডি',editName:'নাম বদলান',newGroup:'নতুন গ্রুপ বানান',how:'কীভাবে বন্ধু অ্যাড করব?',langMenu:'ভাষা / Language',reset:'সব ডেটা মুছে নতুন শুরু',footNote:'v2 MVP — কল/চ্যাট ডিভাইস-টু-ডিভাইস (P2P) চলে; আপলোড করা শর্টস/ভিডিও এই ডিভাইসেই থাকে। সবার ফোনে ভিডিও পৌঁছানো, অফলাইন মেসেজ আর বড় গ্রুপ কলের জন্য পরের ধাপে নিজস্ব সার্ভার যোগ হবে।',share:'শেয়ার',cmtPh:'মন্তব্য লিখুন…',send:'পাঠান',typeMsg:'মেসেজ লিখুন…',recording:'রেকর্ড হচ্ছে…',addTitle:'বন্ধু অ্যাড করুন',byUser:'ইউজারনেম',byPhone:'নম্বর',byId:'CC-আইডি',friendName:'বন্ধুর নাম (ঐচ্ছিক)',addSave:'অ্যাড করুন',cancel:'বাতিল',groupTitle:'নতুন গ্রুপ',groupHelp:'গ্রুপের নাম দিন আর সদস্য বেছে নিন (কমপক্ষে ১ জন)। গ্রুপে মেসেজ সবার কাছে যাবে, আর গ্রুপ ভয়েস/ভিডিও কলও হবে (ছোট গ্রুপে সবচেয়ে ভালো চলে)।',groupNamePh:'গ্রুপের নাম',groupCreate:'গ্রুপ বানান',statusTitle:'স্ট্যাটাস দিন',statusHelp:'ছোট এক লাইন লিখুন — ২৪ ঘণ্টা আপনার স্ট্যাটাসে দেখা যাবে (এই ডিভাইসে)।',statusPh:'আজকের মনের কথা…',post:'পোস্ট করুন',howBody:'তিনভাবে অ্যাড করা যায় — ➕ চাপ দিয়ে বেছে নিন: ১) ইউজারনেম (@name) ২) মোবাইল নম্বর ৩) CC-আইডি। বন্ধুর তথ্য তার প্রোফাইল ট্যাবে পাবেন। দুজনেই অনলাইনে থাকলে মেসেজ/কল সরাসরি যাবে। গ্রুপ বানাতে প্রোফাইল বা চ্যাট পেজের 👨‍👩‍👧‍👦 বাটন ব্যবহার করুন।',ok:'বুঝেছি',needUserTitle:'ইউজারনেম সেট করুন',needUserBody:'নতুন সুবিধা (নম্বর/ইউজারনেম দিয়ে অ্যাড, গ্রুপ) পেতে একটা ইউনিক ইউজারনেম লাগবে। আপনার আগের চ্যাট-কন্ট্যাক্ট সব ঠিক থাকবে।',save:'সেভ করুন',later:'পরে',noChats:'এখনো কোনো চ্যাট নেই',noChatsSub:'➕ চাপ দিয়ে বন্ধু অ্যাড করুন, অথবা ডেমো বন্ধুদের সাথে কথা বলে টেস্ট করুন।',noCalls:'কোনো কল হিস্ট্রি নেই',noContacts:'কোনো কন্ট্যাক্ট নেই — ➕ দিয়ে অ্যাড করুন',typing:'টাইপ করছে…',today:'আজ',demo:'ডেমো',real:'রিয়েল',grp:'গ্রুপ',myStatus:'আমার স্ট্যাটাস',copied:'কপি হয়েছে ✓',calling:'কল যাচ্ছে…',ringing:'রিং হচ্ছে…',inCall:'কল চলছে',callEnded:'কল শেষ',incomingCall:'ইনকামিং কল',videoCall:'ভিডিও কল',voiceCall:'ভয়েস কল',groupCall:'গ্রুপ কল',peerOffline:'বন্ধু এখন অফলাইনে — অনলাইনে এলে কল/মেসেজ যাবে',nameNeeded:'আগে আপনার নাম লিখুন',badUser:'সঠিক ইউজারনেম দিন (৪–২০ অক্ষর, a-z 0-9 _)',badPhone:'সঠিক মোবাইল নম্বর দিন (কমপক্ষে ১০ ডিজিট)',badId:'সঠিক আইডি দিন (CC-xxxxxx)',added:'কন্ট্যাক্ট অ্যাড হয়েছে ✓',selfAdd:'এটা আপনার নিজের তথ্য!',confirmReset:'সব চ্যাট, কন্ট্যাক্ট, গ্রুপ আর আইডি মুছে যাবে। নিশ্চিত?',missed:'মিসড কল',outgoing:'আউটগোয়িং',incoming:'ইনকামিং',micDenied:'মাইক/ক্যামেরার অনুমতি লাগবে — ব্রাউজারে Allow দিন',peerFail:'কানেকশন হয়নি — দুজনেই অনলাইনে আছেন তো? আবার চেষ্টা করুন',newName:'নতুন নাম লিখুন',newPhone:'মোবাইল নম্বর লিখুন (খালি রাখলে মুছে যাবে)',statusPosted:'স্ট্যাটাস পোস্ট হয়েছে ✓',voiceMsg:'🎤 ভয়েস মেসেজ',photo:'📷 ছবি',userTaken:'এই ইউজারনেমে এখন অন্য কেউ অনলাইনে আছে — আরেকটা বেছে নিন',userSet:'ইউজারনেম সেট হয়েছে ✓',groupNeed:'গ্রুপের নাম আর কমপক্ষে ১ জন সদস্য লাগবে',groupMade:'গ্রুপ তৈরি হয়েছে ✓',members:'জন সদস্য',uploaded:'আপলোড হয়েছে ✓ (এই ডিভাইসে)',views:'ভিউ',noVideo:'এখনো কোনো ভিডিও নেই — আপলোড করুন অথবা ডেমো ভিডিও দেখুন',titlePrompt:'ভিডিওর টাইটেল লিখুন',myVideo:'আমার ভিডিও',joined:'কলে যোগ দিয়েছে',left:'কল ছেড়েছে'},
-en:{welcome:'Welcome to CallChat',welcomeSub:'Free messages, voice & video calls, group calls,\nshorts & videos — all in one app.',yourNameL:'Your name',yourName:'Enter your name',usernameL:'Username (unique)',usernameHint:'Lowercase letters, numbers and _ — 4 to 20 characters. Friends find you by this username. If someone else is online with the same username, the server will refuse it — pick another.',phoneL:'Mobile number (optional)',phoneHint:'With a number, friends can also add you by number.',start:'Get Started',onboardNote:'You also get a CC-ID — friends can add you by username, number or ID.',appName:'CallChat',appTag:'Free calls, messages, shorts & videos',connecting:'Connecting…',online:'Online',offline:'Local mode',search:'Search…',navChats:'Chats',navShorts:'Shorts',navWatch:'Watch',navCalls:'Calls',navProfile:'Profile',watchHint:'Upload your own videos — saved on this device, watchable in Watch & Shorts.',upVideo:'🎬 Upload video',upShort:'⚡ Upload short',usernameL2:'Username',phoneL2:'Mobile number',myIdIs:'My CC-ID',editName:'Change name',newGroup:'Create new group',how:'How do I add a friend?',langMenu:'Language / ভাষা',reset:'Erase all data & start over',footNote:'v2 MVP — calls/chats run device-to-device (P2P); uploaded shorts/videos stay on this device. A server comes later for public video feeds, offline messages & large group calls.',share:'Share',cmtPh:'Write a comment…',send:'Send',typeMsg:'Type a message…',recording:'Recording…',addTitle:'Add a friend',byUser:'Username',byPhone:'Number',byId:'CC-ID',friendName:"Friend's name (optional)",addSave:'Add',cancel:'Cancel',groupTitle:'New group',groupHelp:'Give a group name and pick members (at least 1). Group messages go to everyone, and group voice/video calls work too (best in small groups).',groupNamePh:'Group name',groupCreate:'Create group',statusTitle:'Post a status',statusHelp:'Write one short line — visible as your status for 24h (on this device).',statusPh:'How is your day…',post:'Post',howBody:'Three ways to add: tap ➕ and choose 1) Username (@name) 2) Mobile number 3) CC-ID. Find a friend\u2019s details in their Profile tab. When both are online, messages/calls go directly. Use the 👨‍👩‍👧‍👦 button to create a group.',ok:'Got it',needUserTitle:'Set a username',needUserBody:'New features (add by number/username, groups) need a unique username. Your old chats & contacts stay as they are.',save:'Save',later:'Later',noChats:'No chats yet',noChatsSub:'Tap ➕ to add a friend, or test with the demo friends.',noCalls:'No call history',noContacts:'No contacts — tap ➕ to add',typing:'typing…',today:'Today',demo:'DEMO',real:'REAL',grp:'GROUP',myStatus:'My status',copied:'Copied ✓',calling:'Calling…',ringing:'Ringing…',inCall:'On call',callEnded:'Call ended',incomingCall:'Incoming call',videoCall:'Video call',voiceCall:'Voice call',groupCall:'Group call',peerOffline:'Friend is offline — will connect when they are online',nameNeeded:'Please enter your name first',badUser:'Enter a valid username (4–20 chars, a-z 0-9 _)',badPhone:'Enter a valid mobile number (at least 10 digits)',badId:'Enter a valid ID (CC-xxxxxx)',added:'Contact added ✓',selfAdd:'That is your own info!',confirmReset:'All chats, contacts, groups and your ID will be erased. Sure?',missed:'Missed call',outgoing:'Outgoing',incoming:'Incoming',micDenied:'Microphone/camera permission needed — tap Allow',peerFail:'Could not connect — are you both online? Try again',newName:'Enter new name',newPhone:'Enter mobile number (leave empty to remove)',statusPosted:'Status posted ✓',voiceMsg:'🎤 Voice message',photo:'📷 Photo',userTaken:'Someone online is using this username now — pick another',userSet:'Username set ✓',groupNeed:'Group needs a name and at least 1 member',groupMade:'Group created ✓',members:'members',uploaded:'Uploaded ✓ (on this device)',views:'views',noVideo:'No videos yet — upload one or watch the demo videos',titlePrompt:'Enter a title for the video',myVideo:'My video',joined:'joined the call',left:'left the call'}
+bn:{welcome:'কল অলে স্বাগতম',welcomeSub:'ফ্রি মেসেজ, ভয়েস ও ভিডিও কল, গ্রুপ কল,\nশর্টস আর ভিডিও — সব এক অ্যাপে।',yourNameL:'আপনার নাম',yourName:'আপনার নাম লিখুন',usernameL:'ইউজারনেম (ইউনিক)',usernameHint:'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর _ — ৪ থেকে ২০ অক্ষর। এই ইউজারনেম দিয়েই বন্ধুরা আপনাকে খুঁজে পাবে। অন্য কেউ অনলাইনে একই ইউজারনেমে থাকলে সার্ভার নেবে না — তখন আরেকটা বেছে নিতে হবে।',phoneL:'মোবাইল নম্বর (ঐচ্ছিক)',phoneHint:'নম্বর দিলে বন্ধুরা নম্বর দিয়েও আপনাকে অ্যাড করতে পারবে।',start:'শুরু করুন',onboardNote:'শুরু করলেই আপনার CC-আইডিও তৈরি হবে — তিনভাবেই (ইউজারনেম / নম্বর / আইডি) অ্যাড করা যাবে।',appName:'কল অল',appTag:'ফ্রি কল, মেসেজ, শর্টস ও ভিডিও',connecting:'কানেক্ট হচ্ছে…',online:'অনলাইন',offline:'লোকাল মোড',search:'খুঁজুন…',navChats:'চ্যাট',navShorts:'শর্টস',navWatch:'ওয়াচ',navCalls:'কল',navProfile:'প্রোফাইল',watchHint:'নিজের ভিডিও আপলোড করুন — এই ডিভাইসে সেভ থাকবে, ওয়াচ ও শর্টসে দেখা যাবে।',upVideo:'🎬 ভিডিও আপলোড',upShort:'⚡ শর্ট আপলোড',usernameL2:'ইউজারনেম',phoneL2:'মোবাইল নম্বর',myIdIs:'আমার CC-আইডি',editName:'নাম বদলান',newGroup:'নতুন গ্রুপ বানান',how:'কীভাবে বন্ধু অ্যাড করব?',langMenu:'ভাষা / Language',reset:'সব ডেটা মুছে নতুন শুরু',footNote:'v2 MVP — কল/চ্যাট ডিভাইস-টু-ডিভাইস (P2P) চলে; আপলোড করা শর্টস/ভিডিও এই ডিভাইসেই থাকে। সবার ফোনে ভিডিও পৌঁছানো, অফলাইন মেসেজ আর বড় গ্রুপ কলের জন্য পরের ধাপে নিজস্ব সার্ভার যোগ হবে।',share:'শেয়ার',cmtPh:'মন্তব্য লিখুন…',send:'পাঠান',typeMsg:'মেসেজ লিখুন…',recording:'রেকর্ড হচ্ছে…',addTitle:'বন্ধু অ্যাড করুন',byUser:'ইউজারনেম',byPhone:'নম্বর',byId:'CC-আইডি',friendName:'বন্ধুর নাম (ঐচ্ছিক)',addSave:'অ্যাড করুন',cancel:'বাতিল',groupTitle:'নতুন গ্রুপ',groupHelp:'গ্রুপের নাম দিন আর সদস্য বেছে নিন (কমপক্ষে ১ জন)। গ্রুপে মেসেজ সবার কাছে যাবে, আর গ্রুপ ভয়েস/ভিডিও কলও হবে (ছোট গ্রুপে সবচেয়ে ভালো চলে)।',groupNamePh:'গ্রুপের নাম',groupCreate:'গ্রুপ বানান',statusTitle:'স্ট্যাটাস দিন',statusHelp:'ছোট এক লাইন লিখুন — ২৪ ঘণ্টা আপনার স্ট্যাটাসে দেখা যাবে (এই ডিভাইসে)।',statusPh:'আজকের মনের কথা…',post:'পোস্ট করুন',howBody:'তিনভাবে অ্যাড করা যায় — ➕ চাপ দিয়ে বেছে নিন: ১) ইউজারনেম (@name) ২) মোবাইল নম্বর ৩) CC-আইডি। বন্ধুর তথ্য তার প্রোফাইল ট্যাবে পাবেন। দুজনেই অনলাইনে থাকলে মেসেজ/কল সরাসরি যাবে। গ্রুপ বানাতে প্রোফাইল বা চ্যাট পেজের 👨‍👩‍👧‍👦 বাটন ব্যবহার করুন।',ok:'বুঝেছি',needUserTitle:'ইউজারনেম সেট করুন',needUserBody:'নতুন সুবিধা (নম্বর/ইউজারনেম দিয়ে অ্যাড, গ্রুপ) পেতে একটা ইউনিক ইউজারনেম লাগবে। আপনার আগের চ্যাট-কন্ট্যাক্ট সব ঠিক থাকবে।',save:'সেভ করুন',later:'পরে',noChats:'এখনো কোনো চ্যাট নেই',noChatsSub:'➕ চাপ দিয়ে বন্ধু অ্যাড করুন, অথবা ডেমো বন্ধুদের সাথে কথা বলে টেস্ট করুন।',noCalls:'কোনো কল হিস্ট্রি নেই',noContacts:'কোনো কন্ট্যাক্ট নেই — ➕ দিয়ে অ্যাড করুন',typing:'টাইপ করছে…',today:'আজ',demo:'ডেমো',real:'রিয়েল',grp:'গ্রুপ',myStatus:'আমার স্ট্যাটাস',copied:'কপি হয়েছে ✓',calling:'কল যাচ্ছে…',ringing:'রিং হচ্ছে…',inCall:'কল চলছে',callEnded:'কল শেষ',incomingCall:'ইনকামিং কল',videoCall:'ভিডিও কল',voiceCall:'ভয়েস কল',groupCall:'গ্রুপ কল',peerOffline:'বন্ধু এখন অফলাইনে — অনলাইনে এলে কল/মেসেজ যাবে',nameNeeded:'আগে আপনার নাম লিখুন',badUser:'সঠিক ইউজারনেম দিন (৪–২০ অক্ষর, a-z 0-9 _)',badPhone:'সঠিক মোবাইল নম্বর দিন (কমপক্ষে ১০ ডিজিট)',badId:'সঠিক আইডি দিন (CC-xxxxxx)',added:'কন্ট্যাক্ট অ্যাড হয়েছে ✓',selfAdd:'এটা আপনার নিজের তথ্য!',confirmReset:'সব চ্যাট, কন্ট্যাক্ট, গ্রুপ আর আইডি মুছে যাবে। নিশ্চিত?',missed:'মিসড কল',outgoing:'আউটগোয়িং',incoming:'ইনকামিং',micDenied:'মাইক/ক্যামেরার অনুমতি লাগবে — ব্রাউজারে Allow দিন',peerFail:'কানেকশন হয়নি — দুজনেই অনলাইনে আছেন তো? আবার চেষ্টা করুন',newName:'নতুন নাম লিখুন',newPhone:'মোবাইল নম্বর লিখুন (খালি রাখলে মুছে যাবে)',statusPosted:'স্ট্যাটাস পোস্ট হয়েছে ✓',voiceMsg:'🎤 ভয়েস মেসেজ',photo:'📷 ছবি',userTaken:'এই ইউজারনেমে এখন অন্য কেউ অনলাইনে আছে — আরেকটা বেছে নিন',userSet:'ইউজারনেম সেট হয়েছে ✓',groupNeed:'গ্রুপের নাম আর কমপক্ষে ১ জন সদস্য লাগবে',groupMade:'গ্রুপ তৈরি হয়েছে ✓',members:'জন সদস্য',uploaded:'আপলোড হয়েছে ✓ (এই ডিভাইসে)',views:'ভিউ',noVideo:'এখনো কোনো ভিডিও নেই — আপলোড করুন অথবা ডেমো ভিডিও দেখুন',titlePrompt:'ভিডিওর টাইটেল লিখুন',myVideo:'আমার ভিডিও',joined:'কলে যোগ দিয়েছে',left:'কল ছেড়েছে'},
+en:{welcome:'Welcome to Call All',welcomeSub:'Free messages, voice & video calls, group calls,\nshorts & videos — all in one app.',yourNameL:'Your name',yourName:'Enter your name',usernameL:'Username (unique)',usernameHint:'Lowercase letters, numbers and _ — 4 to 20 characters. Friends find you by this username. If someone else is online with the same username, the server will refuse it — pick another.',phoneL:'Mobile number (optional)',phoneHint:'With a number, friends can also add you by number.',start:'Get Started',onboardNote:'You also get a CC-ID — friends can add you by username, number or ID.',appName:'Call All',appTag:'Free calls, messages, shorts & videos',connecting:'Connecting…',online:'Online',offline:'Local mode',search:'Search…',navChats:'Chats',navShorts:'Shorts',navWatch:'Watch',navCalls:'Calls',navProfile:'Profile',watchHint:'Upload your own videos — saved on this device, watchable in Watch & Shorts.',upVideo:'🎬 Upload video',upShort:'⚡ Upload short',usernameL2:'Username',phoneL2:'Mobile number',myIdIs:'My CC-ID',editName:'Change name',newGroup:'Create new group',how:'How do I add a friend?',langMenu:'Language / ভাষা',reset:'Erase all data & start over',footNote:'v2 MVP — calls/chats run device-to-device (P2P); uploaded shorts/videos stay on this device. A server comes later for public video feeds, offline messages & large group calls.',share:'Share',cmtPh:'Write a comment…',send:'Send',typeMsg:'Type a message…',recording:'Recording…',addTitle:'Add a friend',byUser:'Username',byPhone:'Number',byId:'CC-ID',friendName:"Friend's name (optional)",addSave:'Add',cancel:'Cancel',groupTitle:'New group',groupHelp:'Give a group name and pick members (at least 1). Group messages go to everyone, and group voice/video calls work too (best in small groups).',groupNamePh:'Group name',groupCreate:'Create group',statusTitle:'Post a status',statusHelp:'Write one short line — visible as your status for 24h (on this device).',statusPh:'How is your day…',post:'Post',howBody:'Three ways to add: tap ➕ and choose 1) Username (@name) 2) Mobile number 3) CC-ID. Find a friend\u2019s details in their Profile tab. When both are online, messages/calls go directly. Use the 👨‍👩‍👧‍👦 button to create a group.',ok:'Got it',needUserTitle:'Set a username',needUserBody:'New features (add by number/username, groups) need a unique username. Your old chats & contacts stay as they are.',save:'Save',later:'Later',noChats:'No chats yet',noChatsSub:'Tap ➕ to add a friend, or test with the demo friends.',noCalls:'No call history',noContacts:'No contacts — tap ➕ to add',typing:'typing…',today:'Today',demo:'DEMO',real:'REAL',grp:'GROUP',myStatus:'My status',copied:'Copied ✓',calling:'Calling…',ringing:'Ringing…',inCall:'On call',callEnded:'Call ended',incomingCall:'Incoming call',videoCall:'Video call',voiceCall:'Voice call',groupCall:'Group call',peerOffline:'Friend is offline — will connect when they are online',nameNeeded:'Please enter your name first',badUser:'Enter a valid username (4–20 chars, a-z 0-9 _)',badPhone:'Enter a valid mobile number (at least 10 digits)',badId:'Enter a valid ID (CC-xxxxxx)',added:'Contact added ✓',selfAdd:'That is your own info!',confirmReset:'All chats, contacts, groups and your ID will be erased. Sure?',missed:'Missed call',outgoing:'Outgoing',incoming:'Incoming',micDenied:'Microphone/camera permission needed — tap Allow',peerFail:'Could not connect — are you both online? Try again',newName:'Enter new name',newPhone:'Enter mobile number (leave empty to remove)',statusPosted:'Status posted ✓',voiceMsg:'🎤 Voice message',photo:'📷 Photo',userTaken:'Someone online is using this username now — pick another',userSet:'Username set ✓',groupNeed:'Group needs a name and at least 1 member',groupMade:'Group created ✓',members:'members',uploaded:'Uploaded ✓ (on this device)',views:'views',noVideo:'No videos yet — upload one or watch the demo videos',titlePrompt:'Enter a title for the video',myVideo:'My video',joined:'joined the call',left:'left the call'}
 };
 let lang=localStorage.getItem('callchat_lang')||'bn';
 const t=k=>(I[lang]&&I[lang][k])||I.bn[k]||k;
@@ -695,15 +695,15 @@ async function mediaPut(id,blob){ const db=idb||(idb=await idbOpen()); if(!db){ 
 async function mediaGet(id){ if(memStore[id]) return memStore[id]; const db=idb||(idb=await idbOpen()); if(!db) return null; return new Promise(res=>{ try{ const rq=db.transaction('media').objectStore('media').get(id); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); }catch(e){ res(null); } }); }
 async function mediaDel(id){ delete memStore[id]; const db=idb||(idb=await idbOpen()); if(db){ try{ db.transaction('media','readwrite').objectStore('media').delete(id); }catch(e){} } }
 const DEMO_SHORTS=[
- {id:'DS1',title:'মজার মুহূর্ত #১',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',demo:true,likes:128},
- {id:'DS2',title:'মজার মুহূর্ত #২',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',demo:true,likes:86},
- {id:'DS3',title:'মজার মুহূর্ত #৩',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',demo:true,likes:243}
+ {id:'DS1',title:'মজার মুহূর্ত #১',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',demo:true,likes:128},
+ {id:'DS2',title:'মজার মুহূর্ত #২',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',demo:true,likes:86},
+ {id:'DS3',title:'মজার মুহূর্ত #৩',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',demo:true,likes:243}
 ];
 const DEMO_VIDEOS=[
- {id:'DV1',title:'বিগ বাক বানি — ট্রেলার',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',demo:true,likes:512},
- {id:'DV2',title:'এলিফ্যান্টস ড্রিম — টিজার',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',demo:true,likes:197},
- {id:'DV3',title:'সিনটেল — ট্রেলার',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',demo:true,likes:358},
- {id:'DV4',title:'টির্স অফ স্টিল — ট্রেলার',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',demo:true,likes:264}
+ {id:'DV1',title:'বিগ বাক বানি — ট্রেলার',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',demo:true,likes:512},
+ {id:'DV2',title:'এলিফ্যান্টস ড্রিম — টিজার',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',demo:true,likes:197},
+ {id:'DV3',title:'সিনটেল — ট্রেলার',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',demo:true,likes:358},
+ {id:'DV4',title:'টির্স অফ স্টিল — ট্রেলার',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',demo:true,likes:264}
 ];
 </script>
 <script>
@@ -908,6 +908,7 @@ function onIncomingCall(call,info){
     if(localStream){ try{call.answer(localStream);}catch(e){} const key=info?info.key:'peer'+Math.random(); callCtx.peers[key]=call; wireMediaCall(call,key,info?info.name:''); } return;
   }
   if(callCtx){ try{call.close();}catch(e){} return; }
+  if(md.kind==='group'){ /* v6.1 fix: গ্রুপ mesh কল রিং-অবস্থায় থাকা গ্রুপ ইনকামিংকে overwrite করবে না — সদস্য accept করলে নিজেই সবাইকে কল করবে */ return; }
   incomingCtx={kind:'single',call,from:info,video:!!md.video};
   const nm=info?info.name:'Unknown';
   document.getElementById('incAv').outerHTML=`<div class="av" id="incAv" style="width:100px;height:100px;font-size:38px;background:${colorFor(info?info.key:nm)}">${esc(initials(nm))}</div>`;
@@ -1107,7 +1108,7 @@ function toggleLike(id, from){
   renderShorts(); renderWatch(); if(currentPlayerId===id) syncPlayerMeta();
 }
 async function deleteMedia(id){ S.media=S.media.filter(m=>m.id!==id); delete S.comments[id]; save(); await mediaDel(id); delete urlCache[id]; renderShorts(); renderWatch(); toast('🗑️'); }
-function shareMedia(id){ const m=findMedia(id); const txt=(m?m.title:'CallChat'); if(navigator.share) navigator.share({title:'CallChat',text:txt}).catch(()=>{}); else toast(t('copied')); }
+function shareMedia(id){ const m=findMedia(id); const txt=(m?m.title:'Call All'); if(navigator.share) navigator.share({title:'Call All',text:txt}).catch(()=>{}); else toast(t('copied')); }
 let currentPlayerId=null;
 async function openPlayer(id){
   const m=findMedia(id); if(!m) return;
@@ -1244,7 +1245,7 @@ document.getElementById('cmtSend').onclick=()=>{ const inp=document.getElementBy
 document.getElementById('cmtInput').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('cmtSend').click(); });
 /* profile */
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{ const k=b.dataset.copy; const v=k==='user'?(S.profile.username?'@'+S.profile.username:''):k==='phone'?(S.profile.phone||''):S.profile.id; if(v&&navigator.clipboard) navigator.clipboard.writeText(v).then(()=>toast(t('copied'))); else if(v) toast(v); });
-document.getElementById('shareIdBtn').onclick=()=>{ const txt=(lang==='bn'?'আমার কলচ্যাট: ':'My CallChat: ')+(S.profile.username?'@'+S.profile.username:S.profile.id); if(navigator.share) navigator.share({text:txt}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast(t('copied'))); };
+document.getElementById('shareIdBtn').onclick=()=>{ const txt=(lang==='bn'?'আমার কল অল: ':'My Call All: ')+(S.profile.username?'@'+S.profile.username:S.profile.id); if(navigator.share) navigator.share({text:txt}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast(t('copied'))); };
 document.getElementById('editNameBtn').onclick=()=>{ const n=prompt(t('newName'),S.profile.name); if(n&&n.trim()){ S.profile.name=n.trim(); save(); renderAll(); } };
 document.getElementById('editPhoneBtn').onclick=()=>{ const n=prompt(t('newPhone'),S.profile.phone||''); if(n!==null){ S.profile.phone=n.trim(); save(); renderAll(); initPeers(); } };
 document.getElementById('resetBtn').onclick=()=>{ if(confirm(t('confirmReset'))){ localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); location.reload(); } };
@@ -1617,8 +1618,8 @@ function bindDiscover(){
 /* ================= live & voice rooms ================= */
 let liveFeed=[], viewingLive=null, liveViewers=0;
 const LIVE_DEMOS=[
- {id:'LD1',title:'🔴 ডেমো লাইভ — মজার শো',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',demo:true,likes:88,kind:'video'},
- {id:'LD2',title:'🎙️ ডেমো ভয়েস রুম — গানের আড্ডা',by:'CallChat Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',demo:true,likes:41,kind:'video'}
+ {id:'LD1',title:'🔴 ডেমো লাইভ — মজার শো',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',demo:true,likes:88,kind:'video'},
+ {id:'LD2',title:'🎙️ ডেমো ভয়েস রুম — গানের আড্ডা',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',demo:true,likes:41,kind:'video'}
 ];
 function addLiveFeed(live){ if(!live||liveFeed.find(l=>l.hostKey===live.host)) return; liveFeed.push({hostKey:live.host,name:live.name,title:live.title,video:live.video}); renderLiveList(); toast('🔴 '+live.name+' লাইভে আছেন: '+live.title); notify('🔴 লাইভ', live.name+' — '+live.title); }
 function renderLiveList(){ const el=document.getElementById('liveList'); if(!el) return;
@@ -1652,7 +1653,7 @@ function bindLive(){ document.getElementById('goLiveBtn').onclick=()=>startLive(
 function prodImgHTML(p,h){ if(p.img) return `<img src="${p.img}" style="height:${h}px" alt="">`; return `<div style="height:${h}px;display:flex;align-items:center;justify-content:center;font-size:44px;background:#e8f2f8">${p.emoji||'📦'}</div>`; }
 function renderProducts(){ const el=document.getElementById('prodGrid'); if(!el) return;
   el.innerHTML=S.products.map(p=>`<div class="prod">${prodImgHTML(p,110)}<div class="pm"><div class="pt2">${esc(p.name)}</div><div class="pp">${p.price>0?'৳ '+p.price:'মূল্য জিজ্ঞাসা করুন'}</div><div style="font-size:12px;color:var(--mut)">${esc(p.by||'')}</div><button class="po" data-order="${p.id}">🟢 WhatsApp-এ অর্ডার</button>${p.mine?`<button class="btn-ghost" data-pdel="${p.id}" style="margin-top:6px;padding:8px">🗑️ ডিলিট</button>`:''}</div></div>`).join('')||'<p style="color:var(--mut);padding:6px">কোনো প্রোডাক্ট নেই।</p>';
-  el.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{ const p=S.products.find(x=>x.id===b.dataset.order); if(p) window.open('https://wa.me/'+digits(p.phone)+'?text='+encodeURIComponent('আমি "'+p.name+'" কিনতে চাই — CallChat মার্কেট থেকে'),' _blank'.trim()); });
+  el.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{ const p=S.products.find(x=>x.id===b.dataset.order); if(p) window.open('https://wa.me/'+digits(p.phone)+'?text='+encodeURIComponent('আমি "'+p.name+'" কিনতে চাই — Call All মার্কেট থেকে'),' _blank'.trim()); });
   el.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{ S.products=S.products.filter(x=>x.id!==b.dataset.pdel); save(); renderProducts(); });
 }
 function renderMyAds(){ const el=document.getElementById('myAds'); if(!el) return;
@@ -1765,9 +1766,9 @@ function bindSearchMore(){
     box.querySelectorAll('[data-smsg]').forEach(b=>b.onclick=()=>{ document.getElementById('searchOverlay').classList.remove('open'); const cid=b.dataset.smsg; if(cid.startsWith('grp:')) openGroup(cid.slice(4)); else openChat(cid); });
     box.querySelectorAll('[data-sprod]').forEach(b=>b.onclick=()=>{ document.getElementById('searchOverlay').classList.remove('open'); showPage('market'); });
   });
-  document.querySelectorAll('[data-shareapp]').forEach(b=>b.onclick=()=>{ const url=location.href; const txt='কলচ্যাট — ফ্রি কল, মেসেজ, শর্টস ও ভিডিও! '+url; const k=b.dataset.shareapp;
+  document.querySelectorAll('[data-shareapp]').forEach(b=>b.onclick=()=>{ const url=location.href; const txt='কল অল — ফ্রি কল, মেসেজ, শর্টস ও ভিডিও! '+url; const k=b.dataset.shareapp;
     if(k==='wa') window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
-    else if(k==='tg') window.open('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('কলচ্যাট'),' _blank'.trim());
+    else if(k==='tg') window.open('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('কল অল'),' _blank'.trim());
     else if(k==='fb') window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank');
     else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast(t('copied'))); });
   document.getElementById('fab').onclick=()=>{ if(curPage==='chats') openGroupModal(); else if(curPage==='contacts') document.getElementById('addModal').classList.add('open'); else if(curPage==='watch') document.getElementById('videoFile').click(); else if(curPage==='profile') openStatus(); else showPage('chats'); };
@@ -2117,14 +2118,28 @@ function buildExtraTools(){ const cw=document.getElementById('chatWin'); const c
   strip.addEventListener('click',e=>{ const em=(e.target.textContent||'').trim(); if(em&&em.length<=4){ sendKind('sticker',em); strip.style.display='none'; } });
   document.getElementById('xtSticker').onclick=()=>{ strip.style.display=strip.style.display==='none'?'block':'none'; };
   document.getElementById('xtCard').onclick=()=>{ if(activeGroup){ toast('কন্ট্যাক্ট কার্ড ১-১ চ্যাটে পাঠানো যায়'); return; } openContactPicker(); };
-  document.getElementById('xtPoll').onclick=()=>{ const q=prompt(lang==='bn'?'পোলের প্রশ্ন লিখুন:':'Poll question:'); if(!q) return; const o=prompt(lang==='bn'?'অপশনগুলো কমা দিয়ে লিখুন (২–৪টা):':'Options, comma separated (2-4):'); if(!o) return; const opts=o.split(',').map(s=>s.trim()).filter(Boolean).slice(0,4); if(opts.length<2){ toast('কমপক্ষে ২টা অপশন লাগবে'); return; } sendKind('poll',q,{poll:{opts:opts.map(t=>({t,v:[]}))}}); };
-  document.getElementById('xtEvent').onclick=()=>{ const ti=prompt(lang==='bn'?'ইভেন্টের নাম:':'Event title:'); if(!ti) return; const wh=prompt(lang==='bn'?'কবে / কখন? (যেমন: শুক্রবার সন্ধ্যা ৭টা)':'When?'); if(wh===null) return; sendKind('event',ti,{event:{title:ti,when:wh,yes:[],no:[]}}); };
-  document.getElementById('xtSched').onclick=()=>{ const inp=document.getElementById('msgInput'); const text=(inp.value||'').trim(); if(!text){ toast('আগে মেসেজটা লিখুন, তারপর ⏰ চাপুন'); return; } const w=prompt(lang==='bn'?'কখন পাঠাবেন? যেমন 18:30 (আজ/কাল) অথবা 2026-11-13 09:00':'When? e.g. 18:30 or 2026-11-13 09:00'); if(!w) return; const at=parseSchedTime(w); if(!at){ toast('সময়টা বুঝতে পারিনি — HH:MM আকারে দিন'); return; }
+  document.getElementById('xtPoll').onclick=()=>{ if(typeof createPoll56==='function') createPoll56(); };
+  document.getElementById('xtEvent').onclick=async()=>{ const vals=await sheetInput62({title:lang==='bn'?'📅 ইভেন্ট তৈরি':'📅 Create event',fields:[{label:lang==='bn'?'ইভেন্টের নাম':'Event title'},{label:lang==='bn'?'কবে / কখন? (যেমন: শুক্রবার সন্ধ্যা ৭টা)':'When? (e.g. Friday 7pm)'}],ok:lang==='bn'?'তৈরি করুন':'Create'}); if(!vals) return; const ti=(vals[0]||'').trim(); if(!ti) return; sendKind('event',ti,{event:{title:ti,when:vals[1],yes:[],no:[]}}); };
+  document.getElementById('xtSched').onclick=async()=>{ const inp=document.getElementById('msgInput'); const text=(inp.value||'').trim(); if(!text){ toast('আগে মেসেজটা লিখুন, তারপর ⏰ চাপুন'); return; } const vals=await sheetInput62({title:lang==='bn'?'⏰ কখন পাঠাবেন?':'⏰ Schedule for when?',fields:[{label:lang==='bn'?'সময় — যেমন 18:30 (আজ/কাল) অথবা 2026-11-13 09:00':'Time — e.g. 18:30 or 2026-11-13 09:00',ph:'18:30'}],ok:lang==='bn'?'শিডিউল করুন':'Schedule'}); if(!vals) return; const w=(vals[0]||'').trim(); if(!w) return; const at=parseSchedTime(w); if(!at){ toast('সময়টা বুঝতে পারিনি — HH:MM আকারে দিন'); return; }
     S.sched.push({id:'s'+Date.now(),key:activeGroup?null:activeChat,gid:activeGroup?activeGroup.id:null,text,at,done:false}); save(); inp.value=''; toast('⏰ শিডিউল হয়েছে — '+new Date(at).toLocaleString(lang==='bn'?'bn-BD':'en-GB')); };
   const head=document.getElementById('chatHead'); const vb=document.getElementById('voiceBtn');
   if(head&&vb&&!document.getElementById('muteBtn2')){ const mb=document.createElement('button'); mb.className='icobtn'; mb.id='muteBtn2'; mb.textContent='🔕'; mb.title='মিউট (নির্দিষ্ট সময় পর্যন্ত)';
-    mb.onclick=()=>{ const cid=currentChatId(); if(!cid) return; const ch=prompt(lang==='bn'?'মিউট করবেন? 1=১ ঘণ্টা, 2=আজ রাত পর্যন্ত, 3=সবসময়, 0=মিউট বন্ধ':'Mute? 1=1 hour, 2=tonight, 3=always, 0=off'); if(ch===null) return;
-      if(ch==='1') S.muted[cid]=Date.now()+3600000; else if(ch==='2'){ const d=new Date(); d.setHours(23,59,59); S.muted[cid]=d.getTime(); } else if(ch==='3') S.muted[cid]=9999999999999; else if(ch==='0') delete S.muted[cid]; else return;
+    mb.onclick=async()=>{ const cid=currentChatId(); if(!cid) return;
+      const curM=(S.muted&&S.muted[cid])||0, nowM=Date.now();
+      let actM='0';
+      if(curM===9999999999999) actM='3';
+      else if(curM>nowM){ const df=curM-nowM, tn=new Date(); tn.setHours(23,59,59);
+        if(Math.abs(curM-tn.getTime())<120000) actM='2';
+        else if(df<=5400000) actM='1'; else if(df<=32400000) actM='8'; else actM='7'; }
+      const ch=await sheetChoice62({title:lang==='bn'?'🔕 মিউট করুন':'🔕 Mute',options:[
+        {label:lang==='bn'?'১ ঘণ্টা':'1 hour',value:'1',checked:actM==='1'},
+        {label:lang==='bn'?'৮ ঘণ্টা':'8 hours',value:'8',checked:actM==='8'},
+        {label:lang==='bn'?'আজ রাত পর্যন্ত':'Until tonight',value:'2',checked:actM==='2'},
+        {label:lang==='bn'?'১ সপ্তাহ':'1 week',value:'7',checked:actM==='7'},
+        {label:lang==='bn'?'সবসময়':'Always',value:'3',checked:actM==='3'},
+        {label:lang==='bn'?'মিউট বন্ধ':'Turn off mute',value:'0',checked:actM==='0'}]});
+      if(ch===null||ch===undefined) return;
+      if(ch==='1') S.muted[cid]=Date.now()+3600000; else if(ch==='8') S.muted[cid]=Date.now()+8*3600000; else if(ch==='2'){ const d=new Date(); d.setHours(23,59,59); S.muted[cid]=d.getTime(); } else if(ch==='7') S.muted[cid]=Date.now()+7*24*3600000; else if(ch==='3') S.muted[cid]=9999999999999; else if(ch==='0') delete S.muted[cid]; else return;
       save(); toast(ch==='0'?'🔔 মিউট বন্ধ':'🔕 মিউট হয়েছে'); };
     head.insertBefore(mb,vb); }
 }
@@ -2165,7 +2180,7 @@ function buildChatFilter(){ const el=document.getElementById('chatList'); if(!el
 const __rc35=renderContacts; renderContacts=function(){ __rc35(); try{ const el=document.getElementById('contactList'); if(!el) return;
   el.querySelectorAll('[data-open]').forEach(r=>{ const c=contactByKey(r.dataset.open); if(c&&c.online){ const sub=r.querySelector('.sub'); if(sub&&!sub.dataset.dot){ sub.dataset.dot='1'; sub.textContent='🟢 '+sub.textContent; } } }); }catch(e){} };
 const __cg35=createGroup; createGroup=function(n,mk){ const g=__cg35(n,mk); if(g&&g.id){ const wtxt='👋 স্বাগতম "'+g.name+'" গ্রুপে! সবাই নিজের পরিচয় দিন আর গ্রুপের নিয়ম মেনে চলুন 🙏';
-  setTimeout(()=>{ pushMsg('grp:'+g.id,{from:'them',kind:'text',text:wtxt,ts:Date.now(),who:'🤖 CallChat'}); g.members.forEach(mb=>{ if(mb.key===myKey()) return; const c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:g,msg:{kind:'text',text:wtxt,ts:Date.now(),who:'🤖 CallChat'},from:myInfo()}); }); renderChatList(); },700); } return g; };
+  setTimeout(()=>{ pushMsg('grp:'+g.id,{from:'them',kind:'text',text:wtxt,ts:Date.now(),who:'🤖 Call All'}); g.members.forEach(mb=>{ if(mb.key===myKey()) return; const c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:g,msg:{kind:'text',text:wtxt,ts:Date.now(),who:'🤖 Call All'},from:myInfo()}); }); renderChatList(); },700); } return g; };
 try{ buildExtraTools(); buildCallSwitch(); buildCover(); buildChatFilter(); checkSched(); }catch(e){}
 </script>
 <script>
@@ -2198,7 +2213,7 @@ window.__onceMode=false; window.__preCall={mute:false,cam:false}; window.__scree
 const __st37=document.createElement('style'); __st37.textContent='.onceCard{cursor:pointer;text-align:center;padding:10px 8px}.preChip{border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}.preChip.act{background:#fff;color:#111;font-weight:700}.floatEmo{position:absolute;right:20px;bottom:130px;font-size:56px;z-index:30;pointer-events:none;animation:floatUp 2.3s ease forwards}@keyframes floatUp{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-170px);opacity:0}}#screenBar{position:fixed;left:10px;right:10px;bottom:86px;z-index:75;background:#22252b;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35)}#zapView{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:90;display:none;align-items:center;justify-content:center}#zapView.open{display:flex}#zapView img{max-width:100%;max-height:100%}';
 document.head.appendChild(__st37);
 showFileWarn=function(){ let d=document.getElementById('fileWarn'); if(!d){ d=document.createElement('div'); d.id='fileWarn'; d.style.cssText='background:#b3261e;color:#fff;padding:12px 14px;font-size:14px;line-height:1.65;position:relative;z-index:80'; document.body.prepend(d); }
-  d.innerHTML='⚠️ <b>আপনি অ্যাপটা ডাউনলোড করা ফাইল থেকে খুলেছেন</b> — এভাবে কানেকশন, কল আর ক্যামেরা চলবে না। এই অ্যাপের আসল পেজটি আপনার <b>Muse অ্যাপের Library-তে</b> আছে (“CallChat — কলচ্যাট”) — সেখান থেকে খুলুন, অথবা bdusuk.com-এ পেজ হয়ে এলে সেখান থেকে।'; };
+  d.innerHTML='⚠️ <b>আপনি অ্যাপটা ডাউনলোড করা ফাইল থেকে খুলেছেন</b> — এভাবে কানেকশন, কল আর ক্যামেরা চলবে না। এই অ্যাপের আসল পেজটি আপনার <b>Muse অ্যাপের Library-তে</b> আছে (“Call All — কল অল”) — সেখান থেকে খুলুন, অথবা bdusuk.com-এ পেজ হয়ে এলে সেখান থেকে।'; };
 try{ if(window.__fromFile) showFileWarn(); }catch(e){}
 /* ---- myInfo privacy: hide phone from new contacts when set ---- */
 const __mi37=myInfo; myInfo=function(){ const o=__mi37(); try{ if(S.settings&&S.settings.numPrivacy==='none') o.phone=''; }catch(e){} return o; };
@@ -2537,13 +2552,16 @@ function updateLiveLocMsg39(cid,ts,lat,lon,active){
   if(currentChatId()===cid) renderMsgs();
 }
 function refreshLiveBtn39(){ const b=document.getElementById('xtLive39'); if(b) b.textContent=__live39?'⏹️ লাইভ বন্ধ':'📍 লাইভ'; }
-function startLiveLoc39(){
+async function startLiveLoc39(){
   if(activeGroup){ toast('লাইভ লোকেশন ১-১ চ্যাটে পাঠানো যায়'); return; }
   if(!activeChat){ toast('আগে একটা চ্যাট খুলুন'); return; }
   if(__live39){ stopLiveLoc39(); return; }
   if(!navigator.geolocation){ toast('এই ব্রাউজারে লোকেশন নেই'); return; }
-  const dur=prompt(lang==='bn'?'কতক্ষণ লাইভ লোকেশন শেয়ার করবেন? (মিনিট — 15/30/60)':'Share live location for how many minutes? (15/30/60)','15');
-  if(dur===null) return;
+  const dur=await sheetChoice62({title:lang==='bn'?'📍 কতক্ষণ লাইভ লোকেশন শেয়ার করবেন?':'📍 Share live location for…',options:[
+    {label:lang==='bn'?'১৫ মিনিট':'15 minutes',value:'15'},
+    {label:lang==='bn'?'৩০ মিনিট':'30 minutes',value:'30'},
+    {label:lang==='bn'?'৬০ মিনিট':'60 minutes',value:'60'}]});
+  if(dur===null||dur===undefined) return;
   const mins=Math.max(1,Math.min(480,parseInt(dur,10)||15));
   const until=Date.now()+mins*60000;
   navigator.geolocation.getCurrentPosition(pos=>{
@@ -2756,10 +2774,14 @@ function buildFolderBtn40(){
   const head=document.getElementById('chatHead'); const vb=document.getElementById('voiceBtn');
   if(!head||!vb||document.getElementById('folderBtn40')) return;
   const b=document.createElement('button'); b.className='icobtn'; b.id='folderBtn40'; b.textContent='📁'; b.title='ফোল্ডারে রাখুন';
-  b.onclick=()=>{ const cid=currentChatId(); if(!cid){ toast('আগে একটা চ্যাট খুলুন'); return; }
+  b.onclick=async()=>{ const cid=currentChatId(); if(!cid){ toast('আগে একটা চ্যাট খুলুন'); return; }
     const cur=folderOf40(cid);
-    const ch=prompt(lang==='bn'?'কোন ফোল্ডারে রাখবেন? 1=পরিবার, 2=কাজ, 3=বন্ধু, 0=ফোল্ডার থেকে সরান':'Which folder? 1=Family, 2=Work, 3=Friends, 0=Remove', cur==='family'?'1':cur==='work'?'2':cur==='friends'?'3':'0');
-    if(ch===null) return;
+    const ch=await sheetChoice62({title:lang==='bn'?'📁 কোন ফোল্ডারে রাখবেন?':'📁 Move to folder',options:[
+      {label:lang==='bn'?'পরিবার':'Family',value:'1',checked:cur==='family'},
+      {label:lang==='bn'?'কাজ':'Work',value:'2',checked:cur==='work'},
+      {label:lang==='bn'?'বন্ধু':'Friends',value:'3',checked:cur==='friends'},
+      {label:lang==='bn'?'ফোল্ডার থেকে সরান':'Remove from folder',value:'0',checked:!cur}]});
+    if(ch===null||ch===undefined) return;
     if(!S.folders) S.folders={};
     if(ch==='1') S.folders[cid]='family'; else if(ch==='2') S.folders[cid]='work'; else if(ch==='3') S.folders[cid]='friends'; else if(ch==='0') delete S.folders[cid]; else return;
     save(); renderChatList(); toast('📁 ফোল্ডার সেভ হয়েছে');
@@ -2800,7 +2822,7 @@ function buildBackupCard40(){
   fi.addEventListener('change',function(){
     const f=this.files[0]; this.value=''; if(!f) return;
     const rd=new FileReader();
-    rd.onload=()=>{ let ok=false; try{ if(window.confirm&&!window.confirm('বর্তমান সব চ্যাট/সেটিংস মুছে ব্যাকআপেরটা বসবে। নিশ্চিত?')){ toast('বাতিল হয়েছে'); return; } ok=window.__ccBackupImport(rd.result); }catch(e){} toast(ok?'✅ ব্যাকআপ থেকে ফেরানো হয়েছে':'❌ এই ফাইলটা কলচ্যাট ব্যাকআপ নয়'); };
+    rd.onload=()=>{ let ok=false; try{ if(window.confirm&&!window.confirm('বর্তমান সব চ্যাট/সেটিংস মুছে ব্যাকআপেরটা বসবে। নিশ্চিত?')){ toast('বাতিল হয়েছে'); return; } ok=window.__ccBackupImport(rd.result); }catch(e){} toast(ok?'✅ ব্যাকআপ থেকে ফেরানো হয়েছে':'❌ এই ফাইলটা কল অল ব্যাকআপ নয়'); };
     rd.onerror=()=>toast('ফাইলটা পড়া যায়নি');
     rd.readAsText(f);
   });
@@ -2811,8 +2833,8 @@ try{ buildFmtBar40(); buildFolderBar40(); buildFolderBtn40(); buildBackupCard40(
 /* ================= v4.1 — AI সহকারী (BYO Gemini key) + Writing Help — মালিকের নির্দেশ ২০২৬-১১-১৮ ================= */
 const AI_MODELS41=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash','gemini-1.5-flash'];
 const AIT41={
- bn:{entry:'AI সহকারী',entrySub:'যেকোনো প্রশ্ন করুন বা সার্চ করুন',title:'AI সহকারী',ph:'যেকোনো প্রশ্ন লিখুন বা সার্চ করুন…',thinking:'ভাবছি…',noKey:'AI চালাতে নিজের Gemini API key লাগবে। key ছাড়া আসল AI উত্তর আসবে না।',goSettings:'সেটিংসে key বসান',keyTitle:'🤖 AI (Gemini)',keyDesc:'AI সহকারী ও Writing Help চালাতে নিজের ফ্রি Gemini API key লাগবে। key শুধু এই ব্রাউজারেই থাকে — কলচ্যাটের কোনো সার্ভারে যায় না (কলচ্যাটের নিজের কোনো সার্ভারই নেই)।',keyPh:'Gemini API key বসান',save:'সংরক্ষণ',del:'মুছুন',saved:'✅ key সেভ করা আছে',notSaved:'কোনো key সেভ করা নেই',keyHint:'ফ্রি key পাবেন Google AI Studio থেকে:',write:'✨ AI সাজান',writeFirst:'আগে মেসেজ লিখুন',polishing:'✨ সাজানো হচ্ছে…',prevTitle:'AI-এর সাজানো লেখা',use:'✅ ব্যবহার করুন',cancel:'✖️ বাতিল',badKey:'⚠️ key-টা ঠিক নেই — সেটিংসে সঠিক Gemini API key বসান।',quota:'⚠️ ফ্রি সীমা শেষ হয়ে গেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।',net:'⚠️ ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',generic:'⚠️ AI উত্তর আনতে সমস্যা হয়েছে — আবার চেষ্টা করুন।',clear:'ইতিহাস মোছা হয়েছে',src:'উত্তর আসে Google Gemini থেকে — আপনার নিজের key দিয়ে।'},
- en:{entry:'AI Assistant',entrySub:'Ask anything or search',title:'AI Assistant',ph:'Type any question or search…',thinking:'Thinking…',noKey:'You need your own Gemini API key to run the AI. Without a key there is no real AI answer.',goSettings:'Add key in Settings',keyTitle:'🤖 AI (Gemini)',keyDesc:'The AI Assistant and Writing Help need your own free Gemini API key. The key stays only in this browser — CallChat has no server of its own.',keyPh:'Paste your Gemini API key',save:'Save',del:'Remove',saved:'✅ Key saved',notSaved:'No key saved',keyHint:'Get a free key from Google AI Studio:',write:'✨ AI polish',writeFirst:'Write a message first',polishing:'✨ Polishing…',prevTitle:'AI-polished text',use:'✅ Use this',cancel:'✖️ Cancel',badKey:'⚠️ That key does not work — add a valid Gemini API key in Settings.',quota:'⚠️ Free limit reached for now — try again later.',net:'⚠️ Network problem — please try again.',generic:'⚠️ Could not get an AI answer — please try again.',clear:'History cleared',src:'Answers come from Google Gemini — using your own key.'}
+ bn:{entry:'AI সহকারী',entrySub:'যেকোনো প্রশ্ন করুন বা সার্চ করুন',title:'AI সহকারী',ph:'যেকোনো প্রশ্ন লিখুন বা সার্চ করুন…',thinking:'ভাবছি…',noKey:'AI চালাতে নিজের Gemini API key লাগবে। key ছাড়া আসল AI উত্তর আসবে না।',goSettings:'সেটিংসে key বসান',keyTitle:'🤖 AI (Gemini)',keyDesc:'AI সহকারী ও Writing Help চালাতে নিজের ফ্রি Gemini API key লাগবে। key শুধু এই ব্রাউজারেই থাকে — কল অলের কোনো সার্ভারে যায় না (কল অলের নিজের কোনো সার্ভারই নেই)।',keyPh:'Gemini API key বসান',save:'সংরক্ষণ',del:'মুছুন',saved:'✅ key সেভ করা আছে',notSaved:'কোনো key সেভ করা নেই',keyHint:'ফ্রি key পাবেন Google AI Studio থেকে:',write:'✨ AI সাজান',writeFirst:'আগে মেসেজ লিখুন',polishing:'✨ সাজানো হচ্ছে…',prevTitle:'AI-এর সাজানো লেখা',use:'✅ ব্যবহার করুন',cancel:'✖️ বাতিল',badKey:'⚠️ key-টা ঠিক নেই — সেটিংসে সঠিক Gemini API key বসান।',quota:'⚠️ ফ্রি সীমা শেষ হয়ে গেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।',net:'⚠️ ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',generic:'⚠️ AI উত্তর আনতে সমস্যা হয়েছে — আবার চেষ্টা করুন।',clear:'ইতিহাস মোছা হয়েছে',src:'উত্তর আসে Google Gemini থেকে — আপনার নিজের key দিয়ে।'},
+ en:{entry:'AI Assistant',entrySub:'Ask anything or search',title:'AI Assistant',ph:'Type any question or search…',thinking:'Thinking…',noKey:'You need your own Gemini API key to run the AI. Without a key there is no real AI answer.',goSettings:'Add key in Settings',keyTitle:'🤖 AI (Gemini)',keyDesc:'The AI Assistant and Writing Help need your own free Gemini API key. The key stays only in this browser — Call All has no server of its own.',keyPh:'Paste your Gemini API key',save:'Save',del:'Remove',saved:'✅ Key saved',notSaved:'No key saved',keyHint:'Get a free key from Google AI Studio:',write:'✨ AI polish',writeFirst:'Write a message first',polishing:'✨ Polishing…',prevTitle:'AI-polished text',use:'✅ Use this',cancel:'✖️ Cancel',badKey:'⚠️ That key does not work — add a valid Gemini API key in Settings.',quota:'⚠️ Free limit reached for now — try again later.',net:'⚠️ Network problem — please try again.',generic:'⚠️ Could not get an AI answer — please try again.',clear:'History cleared',src:'Answers come from Google Gemini — using your own key.'}
 };
 function aiT(k){ const d=AIT41[lang]||AIT41.bn; return (d&&d[k])||AIT41.bn[k]||k; }
 function aiKey(){ try{ return (localStorage.getItem('callchat_gemini_key')||'').trim(); }catch(e){ return ''; } }
@@ -2834,7 +2856,7 @@ async function geminiChat41(contents,sys){
   }
   const e=new Error(lastMsg||'MODEL'); e.code='MODEL'; throw e;
 }
-function aiSysChat(){ return lang==='en' ? 'You are the AI assistant inside the CallChat messaging app. Answer helpfully and concisely in English.' : 'তুমি CallChat মেসেজিং অ্যাপের AI সহকারী। সহজ ও পরিষ্কার বাংলায় (বাংলা হরফে) সহায়কভাবে উত্তর দাও।'; }
+function aiSysChat(){ return lang==='en' ? 'You are the AI assistant inside the Call All messaging app. Answer helpfully and concisely in English.' : 'তুমি Call All মেসেজিং অ্যাপের AI সহকারী। সহজ ও পরিষ্কার বাংলায় (বাংলা হরফে) সহায়কভাবে উত্তর দাও।'; }
 function aiSysWrite(){ return lang==='en' ? 'Rewrite the user draft message with correct spelling and grammar and nicer wording. Keep the meaning and the language the same. Return ONLY the rewritten message, no explanation.' : 'ব্যবহারকারীর লেখা মেসেজটির বানান ও ব্যাকরণ ঠিক করে সুন্দরভাবে সাজিয়ে দাও। অর্থ ও ভাষা একই রাখবে। শুধু সাজানো লেখাটাই দাও — কোনো ব্যাখ্যা বা অতিরিক্ত কথা নয়।'; }
 function aiHist(){ try{ return JSON.parse(localStorage.getItem('callchat_ai_hist')||'[]'); }catch(e){ return []; } }
 function aiHistSave(h){ try{ localStorage.setItem('callchat_ai_hist',JSON.stringify(h.slice(-60))); }catch(e){} }
@@ -4314,12 +4336,14 @@ renderMsgs=function(){ __rm68(); try{ enhance67(); }catch(e){} };
 function buildRollBtn67(){
   var bar=document.getElementById('extraTools'); if(!bar||document.getElementById('xtRoll')) return;
   var b=document.createElement('button'); b.className='mact'; b.id='xtRoll'; b.textContent='📋 রোল কল';
-  b.onclick=function(){
+  b.onclick=async function(){
     if(!activeGroup){ toast('📋 রোল কল শুধু গ্রুপে চলে'); return; }
-    var q=prompt(lang==='bn'?'রোল কলের প্রশ্ন লিখুন:':'Roll call question:','কে কে আছো? 🙋');
-    if(q===null) return; q=(q||'').trim()||'কে কে আছো? 🙋';
-    var mins=prompt(lang==='bn'?'কত মিনিট খোলা থাকবে? (১–৬০)':'How many minutes? (1-60)','10');
-    if(mins===null) return; mins=Math.max(1,Math.min(60,parseInt(mins,10)||10));
+    var vals=await sheetInput62({title:lang==='bn'?'📋 রোল কল':'📋 Roll call',fields:[
+      {label:lang==='bn'?'রোল কলের প্রশ্ন':'Roll call question',value:'কে কে আছো? 🙋'},
+      {label:lang==='bn'?'কত মিনিট খোলা থাকবে? (১–৬০)':'How many minutes? (1-60)',value:'10'}],ok:lang==='bn'?'পাঠান':'Send'});
+    if(!vals) return;
+    var q=(vals[0]||'').trim()||'কে কে আছো? 🙋';
+    var mins=Math.max(1,Math.min(60,parseInt(vals[1],10)||10));
     sendKind('rollcall',q,{roll:{id:'rc'+Date.now(),q:q,until:Date.now()+mins*60000,by:myKey(),byName:S.profile?S.profile.name:'',res:[myKey()]}});
     toast('📋 রোল কল পাঠানো হয়েছে — '+mins+' মিনিট খোলা থাকবে');
   };
@@ -5465,18 +5489,26 @@ renderPollMsg=function(el,m,cid,i){
     rebindDel(el,cid,i);
   }catch(e){ return __rpm56(el,m,cid,i); }
 };
-function createPoll56(){
-  var q=prompt56(lang==='bn'?'পোলের প্রশ্ন লিখুন:':'Poll question:'); if(!q) return;
-  var o=prompt56(lang==='bn'?'অপশনগুলো কমা দিয়ে লিখুন (২–৬টা):':'Options, comma separated (2-6):'); if(!o) return;
-  var opts=o.split(',').map(function(s){ return s.trim(); }).filter(Boolean).slice(0,6);
+async function createPoll56(){
+  /* v6.2: prompt56/confirm56 বাদ — সব ধাপ ইন-অ্যাপ শিটে (ইনপুট শিট + ট্যাপ-চয়েস শিট), পেলোড আগের মতোই */
+  var vals=await sheetInput62({title:lang==='bn'?'📊 পোল তৈরি':'📊 Create poll',fields:[
+    {label:lang==='bn'?'পোলের প্রশ্ন':'Poll question'},
+    {label:lang==='bn'?'অপশনগুলো কমা দিয়ে লিখুন (২–৬টা)':'Options, comma separated (2-6)'},
+    {label:lang==='bn'?'সময়সীমা (খালি = সীমা নেই; যেমন 30m / 1h / 1d)':'Time limit (blank = none; e.g. 30m / 1h / 1d)'}],
+    ok:lang==='bn'?'পরের ধাপ':'Next'});
+  if(!vals) return;
+  var q=(vals[0]||'').trim(); if(!q) return;
+  var opts=(vals[1]||'').split(',').map(function(s){ return s.trim(); }).filter(Boolean).slice(0,6);
   if(opts.length<2){ toast('কমপক্ষে ২টা অপশন লাগবে'); return; }
-  var tl=prompt56(lang==='bn'?'সময়সীমা? (খালি = সীমা নেই; যেমন 30m / 1h / 1d)':'Time limit? (blank = none; e.g. 30m / 1h / 1d)','')||'';
-  var dur=parsePollDur56(tl);
+  var dur=parsePollDur56((vals[2]||'').trim());
   var endsAt=dur?Date.now()+dur:0;
-  var hide=confirm56('ভোট শেষ না হওয়া পর্যন্ত ফলাফল লুকিয়ে রাখবেন?');
-  var noRevote=confirm56('পুনঃভোট বন্ধ রাখবেন? (OK = একবার ভোট দিলে বদলানো যাবে না)');
-  var suggest=confirm56('সবাই নতুন অপশন সাজেস্ট করতে পারবে?');
-  sendKind('poll',q,{poll:{opts:opts.map(function(t){ return {t:t,v:[]}; }),endsAt:endsAt,hide:!!hide,noRevote:!!noRevote,suggest:!!suggest}});
+  var hide=await sheetChoice62({title:lang==='bn'?'ভোট শেষ না হওয়া পর্যন্ত ফলাফল লুকিয়ে রাখবেন?':'Hide results until the poll ends?',options:[{label:lang==='bn'?'হ্যাঁ, লুকিয়ে রাখুন':'Yes, hide',value:'1'},{label:lang==='bn'?'না, সবাই দেখতে পাবে':'No, visible to all',value:'0'}]});
+  if(hide===null||hide===undefined) return;
+  var noRevote=await sheetChoice62({title:lang==='bn'?'পুনঃভোট বন্ধ রাখবেন? (একবার ভোট দিলে বদলানো যাবে না)':'Lock votes? (no changing after voting)',options:[{label:lang==='bn'?'হ্যাঁ, বন্ধ রাখুন':'Yes, lock',value:'1'},{label:lang==='bn'?'না, বদলানো যাবে':'No, changeable',value:'0'}]});
+  if(noRevote===null||noRevote===undefined) return;
+  var suggest=await sheetChoice62({title:lang==='bn'?'সবাই নতুন অপশন সাজেস্ট করতে পারবে?':'Allow everyone to suggest new options?',options:[{label:lang==='bn'?'হ্যাঁ, পারবে':'Yes',value:'1'},{label:lang==='bn'?'না':'No',value:'0'}]});
+  if(suggest===null||suggest===undefined) return;
+  sendKind('poll',q,{poll:{opts:opts.map(function(t){ return {t:t,v:[]}; }),endsAt:endsAt,hide:hide==='1',noRevote:noRevote==='1',suggest:suggest==='1'}});
 }
 function ensurePollBtn56(){
   var b=document.getElementById('xtPoll'); if(!b||b.dataset.v56) return;
@@ -6363,13 +6395,11 @@ try{
       if(el.classList&&el.classList.contains('cbtn')&&['emojiBtn','imgBtn','micBtn','sendBtn','attachBtn60'].indexOf(el.id)===-1) __xt60.appendChild(el);
     });
   }
-  /* mic/send টগল: খালি ইনপুটে মাইক, লেখা থাকলে পাঠান বোতাম */
+  /* v6.1: mic/send টগল সরানো হয়েছে — সেন্ড বোতাম সবসময় থাকবে, মাইক পিলের ভেতরে সাইডে।
+     syncComposer60 এখন শুধু ইনপুটের অটো-রিসাইজ করে, কোনো বোতাম লুকায় না। */
   var __inp60=document.getElementById('msgInput'), __mic60=document.getElementById('micBtn'), __send60=document.getElementById('sendBtn');
   function syncComposer60(){
-    if(!__inp60||!__mic60||!__send60) return;
-    var has=(__inp60.value||'').trim().length>0;
-    __mic60.style.display=has?'none':'flex';
-    __send60.style.display=has?'flex':'none';
+    if(!__inp60) return;
     __inp60.style.height='auto';
     __inp60.style.height=Math.min(__inp60.scrollHeight,120)+'px';
   }
@@ -6417,6 +6447,1240 @@ try{
 }catch(e){}
 window.__v60={fmtSize60:fmtSize60,sendFile60:sendFile60,sendLoc60:sendLoc60,openAttach60:openAttach60,closeAttach60:closeAttach60,enhanceFile60:enhanceFile60};
 
+</script>
+
+<script>
+/* ================= v6.1 — সেন্ড সবসময় + সাইড মাইক, FLAG_SECURE ব্রিজ, E2EE কল ব্যাজ, কল লাইট (টর্চ/স্ক্রিন),
+   অনুবাদ ভাষা লং-প্রেস মেনু, অ্যানিমেটেড স্টিকার প্যাক + GIF মেকার, স্টিকার ক্রিয়েটর স্টুডিও ================= */
+(function(){
+'use strict';
+if(!S.myStickers61) S.myStickers61=[];
+var st=document.createElement('style');
+st.textContent=[
+'#composerPill60 #micBtn{width:40px;height:44px;border-radius:50%;font-size:19px;background:transparent!important;color:#8696a5;box-shadow:none;flex:0 0 auto;display:flex;align-items:center;justify-content:center}',
+'body.dark #composerPill60 #micBtn{color:#8fa3b3}',
+'#e2eeBadge61{display:none;margin:5px auto 0;font-size:12.5px;background:rgba(0,168,132,.22);color:#c9f5e6;border:1px solid rgba(0,168,132,.55);padding:3px 12px;border-radius:12px;width:fit-content}',
+'#fillLight61{position:absolute;inset:0;z-index:45;pointer-events:none;display:none;box-shadow:inset 0 0 90px 45px rgba(255,236,190,.85);background:radial-gradient(ellipse at center,transparent 55%,rgba(255,240,205,.45) 100%)}',
+'#langMenu61{position:absolute;inset:0;background:rgba(8,25,38,.45);z-index:58;display:none;align-items:flex-end;justify-content:center}',
+'#langMenu61.open{display:flex}',
+'.langSheet61{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:14px 14px calc(12px + env(safe-area-inset-bottom))}',
+'body.dark .langSheet61{background:#1a242e;color:var(--txt)}',
+'.langItem61{display:flex;width:100%;align-items:center;gap:10px;padding:12px 10px;font-size:15px;border-radius:12px;background:transparent;text-align:left;cursor:pointer;color:inherit}',
+'.langItem61 .tick{margin-left:auto;color:#00a884;font-weight:700}',
+'#e2eeCallRow61{display:flex;align-items:center;gap:8px;font-size:14px;padding:10px 0 2px}',
+'#secureNote61{font-size:12.5px;color:var(--mut);margin-top:4px}',
+/* animated stickers */
+'.astk61{display:inline-block;line-height:1.15;will-change:transform}',
+'.astk-bounce{animation:astkBounce 1.1s ease-in-out infinite}',
+'.astk-dance{animation:astkDance .8s ease-in-out infinite}',
+'.astk-heartbeat{animation:astkHeart 1s ease-in-out infinite}',
+'.astk-spin{animation:astkSpin 2.4s linear infinite}',
+'.astk-wave{animation:astkWave 1.4s ease-in-out infinite;transform-origin:70% 80%}',
+'.astk-laugh{animation:astkLaugh .45s ease-in-out infinite}',
+'.astk-fire{animation:astkFire .5s ease-in-out infinite alternate}',
+'.astk-float{animation:astkFloat 2.6s ease-in-out infinite}',
+'.astk-shake{animation:astkShake .6s ease-in-out infinite}',
+'@keyframes astkBounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-16%) scale(1.05)}55%{transform:translateY(0) scale(.96,1.04)}}',
+'@keyframes astkDance{0%,100%{transform:rotate(-7deg) translateY(0)}25%{transform:rotate(6deg) translateY(-7%)}50%{transform:rotate(-5deg)}75%{transform:rotate(7deg) translateY(-4%)}}',
+'@keyframes astkHeart{0%,100%{transform:scale(1)}18%{transform:scale(1.22)}36%{transform:scale(1.02)}52%{transform:scale(1.16)}}',
+'@keyframes astkSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}',
+'@keyframes astkWave{0%,100%{transform:rotate(0)}25%{transform:rotate(18deg)}60%{transform:rotate(-9deg)}}',
+'@keyframes astkLaugh{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-4%)}}',
+'@keyframes astkFire{from{transform:scale(1) skewX(-2deg);filter:saturate(1.1)}to{transform:scale(1.09) skewX(2.5deg);filter:saturate(1.45) brightness(1.08)}}',
+'@keyframes astkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11%)}}',
+'@keyframes astkShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5%)}45%{transform:translateX(5%)}70%{transform:translateX(-3%)}}',
+'.astkBtn61{background:transparent;border-radius:14px;padding:4px;cursor:pointer}',
+'.astkBtn61:active{background:rgba(0,0,0,.07)}',
+'.gifStk61{max-width:140px;border-radius:12px;display:block}',
+'.stkCap61{font-size:13.5px;font-weight:700;text-align:center;margin-top:2px}',
+'#stkPrev61 .pvWrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 2px}'
+].join('\n');
+document.head.appendChild(st);
+
+/* ---------- Item 1 (revised): সেন্ড সবসময় দৃশ্যমান, মাইক পিলের ভেতরে সাইডে ---------- */
+try{
+  var pill=document.getElementById('composerPill60');
+  var mic=document.getElementById('micBtn');
+  var send=document.getElementById('sendBtn');
+  if(pill&&mic) pill.appendChild(mic);
+  if(mic) mic.style.display='flex';
+  if(send) send.style.display='flex';
+}catch(e){}
+
+/* ---------- Item 2: স্ক্রিনশট সুরক্ষা (বিদ্যমান #swSs) -> FLAG_SECURE ব্রিজ + পিয়ার সিগন্যাল ---------- */
+var peerSecure61={}, mySecureSent61={};
+function bridge61(){ return (window.CallChatNative&&typeof window.CallChatNative.setSecure==='function')?window.CallChatNative:null; }
+function effectiveSecure61(){
+  if(S.settings&&S.settings.ss) return true;
+  if(typeof activeChat!=='undefined'&&activeChat&&peerSecure61[activeChat]) return true;
+  return false;
+}
+function applySecure61(){
+  var b=bridge61(); if(!b) return false;
+  try{ b.setSecure(!!effectiveSecure61()); return true; }catch(e){ return false; }
+}
+function sendSecureSignal61(key,on){
+  if(!key) return;
+  try{ sendTo(key,{type:'secure',on:!!on,from:myInfo()}); }catch(e){}
+}
+function leaveChat61(key){
+  if(!key) return;
+  if(mySecureSent61[key]){ sendSecureSignal61(key,false); delete mySecureSent61[key]; }
+  applySecure61();
+}
+try{
+  var swSs=document.getElementById('swSs');
+  if(swSs&&!document.getElementById('secureNote61')){
+    var note61=document.createElement('p'); note61.id='secureNote61';
+    note61.textContent=bridge61()?'Android অ্যাপে এই সেটিং চালু থাকলে আসল স্ক্রিনশট ও স্ক্রিন রেকর্ডিংও ব্লক হয় (FLAG_SECURE) — ১-১ চ্যাট খুললে অপর পাশের অ্যাপেও সুরক্ষা চালু হয়ে যায়।':'আসল স্ক্রিনশট ব্লক (FLAG_SECURE) শুধু Android অ্যাপের ভেতরে কাজ করে — ব্রাউজারে এই সেটিং উপরের বাধাগুলোই দেয়।';
+    swSs.parentNode.insertBefore(note61,swSs.nextSibling);
+    swSs.addEventListener('click',function(){
+      setTimeout(function(){
+        applySecure61();
+        if(typeof activeChat!=='undefined'&&activeChat){
+          if(S.settings&&S.settings.ss){ sendSecureSignal61(activeChat,true); mySecureSent61[activeChat]=true; }
+          else if(mySecureSent61[activeChat]){ sendSecureSignal61(activeChat,false); delete mySecureSent61[activeChat]; }
+        }
+      },0);
+    });
+  }
+}catch(e){}
+try{ applySecure61(); }catch(e){}
+try{
+  var __hd61a=handleData;
+  handleData=function(key,d){
+    if(d&&d.type==='secure'){
+      if(d.on) peerSecure61[key]=true; else delete peerSecure61[key];
+      applySecure61();
+      return;
+    }
+    return __hd61a(key,d);
+  };
+}catch(e){}
+try{
+  var __oc61=openChat;
+  openChat=function(key){
+    var prev=(typeof activeChat!=='undefined')?activeChat:null;
+    var r=__oc61(key);
+    try{
+      if(prev&&prev!==key) leaveChat61(prev);
+      applySecure61();
+      if(S.settings&&S.settings.ss){ sendSecureSignal61(key,true); mySecureSent61[key]=true; }
+    }catch(e){}
+    return r;
+  };
+  var __og61=openGroup;
+  openGroup=function(gidv){
+    var prev=(typeof activeChat!=='undefined')?activeChat:null;
+    var r=__og61(gidv);
+    try{ if(prev) leaveChat61(prev); applySecure61(); }catch(e){}
+    return r;
+  };
+  var bb61=document.getElementById('backBtn');
+  if(bb61){
+    var leavingKey61=null;
+    bb61.addEventListener('pointerdown',function(){ leavingKey61=(typeof activeChat!=='undefined')?activeChat:null; });
+    bb61.addEventListener('click',function(){ if(leavingKey61){ leaveChat61(leavingKey61); leavingKey61=null; } applySecure61(); });
+  }
+}catch(e){}
+
+/* ---------- Item 3: কল স্ক্রিনে E2EE ব্যাজ + সেটিংসে স্থায়ী স্ট্যাটাস সারি ---------- */
+try{
+  var ci=document.getElementById('callInfo');
+  if(ci&&!document.getElementById('e2eeBadge61')){
+    var bd61=document.createElement('div'); bd61.id='e2eeBadge61'; bd61.textContent='🔒 এন্ড-টু-এন্ড এনক্রিপ্টেড কল';
+    ci.appendChild(bd61);
+  }
+  var ei61=document.getElementById('e2eeInfo');
+  if(ei61&&!document.getElementById('e2eeCallRow61')){
+    var row61=document.createElement('div'); row61.id='e2eeCallRow61';
+    row61.innerHTML='<span>🔒 কল এন্ড-টু-এন্ড এনক্রিপ্টেড (WebRTC DTLS-SRTP) — সবসময় চালু</span>';
+    ei61.parentNode.insertBefore(row61,ei61.nextSibling);
+  }
+}catch(e){}
+function callEncrypted61(){
+  try{
+    if(typeof callCtx==='undefined'||!callCtx) return false;
+    var peers=callCtx.peers||{}, keys=Object.keys(peers);
+    for(var i=0;i<keys.length;i++){
+      var pc=peers[keys[i]]&&peers[keys[i]].peerConnection;
+      if(pc&&(pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed')) return true;
+    }
+    var els=document.querySelectorAll('#tileGrid .tile video, #tileGrid .tile audio');
+    for(var j=0;j<els.length;j++){
+      var tile=els[j].closest?els[j].closest('.tile'):null;
+      if(tile&&tile.classList.contains('me')) continue;
+      var so=els[j].srcObject;
+      if(so&&so.getTracks&&so.getTracks().some(function(tr){ return tr.readyState==='live'; })) return true;
+    }
+  }catch(e){}
+  return false;
+}
+function syncBadge61(){
+  var b=document.getElementById('e2eeBadge61'); if(!b) return;
+  var scr=document.getElementById('callScr');
+  var open=scr&&scr.classList.contains('open');
+  b.style.display=(open&&callEncrypted61())?'block':'none';
+}
+setInterval(syncBadge61,800);
+
+/* ---------- Item 4: ভিডিও কলে লাইট — টর্চ থাকলে টর্চ, না থাকলে স্ক্রিন ফিল-লাইট ---------- */
+var lightMode61='off';
+function fillOverlay61(on){
+  var scr=document.getElementById('callScr'); if(!scr) return;
+  var ov=document.getElementById('fillLight61');
+  if(!ov){ ov=document.createElement('div'); ov.id='fillLight61'; scr.appendChild(ov); }
+  ov.style.display=on?'block':'none';
+}
+function setTorch61(on){
+  return (async function(){
+    try{
+      if(typeof localStream==='undefined'||!localStream||!localStream.getVideoTracks) return false;
+      var tr=localStream.getVideoTracks()[0]; if(!tr) return false;
+      var caps=tr.getCapabilities?tr.getCapabilities():null;
+      if(!caps||!caps.torch) return false;
+      await tr.applyConstraints({advanced:[{torch:!!on}]});
+      return true;
+    }catch(e){ return false; }
+  })();
+}
+function lightBtnLabel61(){
+  var b=document.getElementById('lightBtn53'); if(!b) return;
+  b.textContent=lightMode61==='torch'?'🔦 টর্চ ✓':(lightMode61==='screen'?'💡 স্ক্রিন লাইট ✓':'💡 আলো');
+}
+async function toggleLight61(){
+  if(typeof callCtx==='undefined'||!callCtx){ toast('আগে কল শুরু করুন'); return; }
+  if(!callCtx.video){ toast('লাইট শুধু ভিডিও কলে কাজ করে'); return; }
+  if(lightMode61!=='off'){
+    if(lightMode61==='torch') await setTorch61(false);
+    fillOverlay61(false); lightMode61='off'; lightBtnLabel61(); return;
+  }
+  if(await setTorch61(true)){ lightMode61='torch'; toast('🔦 টর্চ লাইট চালু হয়েছে'); }
+  else { fillOverlay61(true); lightMode61='screen'; toast('💡 স্ক্রিন লাইট চালু — এই ডিভাইসে ক্যামেরা টর্চ সুবিধা নেই'); }
+  lightBtnLabel61();
+}
+try{
+  var lb61=document.getElementById('lightBtn53');
+  if(lb61){ lb61.onclick=function(){ toggleLight61(); }; lb61.title='ভিডিও কলে আলো — টর্চ থাকলে টর্চ, না থাকলে স্ক্রিন লাইট'; lightBtnLabel61(); }
+}catch(e){}
+try{
+  var __ec61=endCallUI;
+  endCallUI=function(){
+    try{ if(lightMode61==='torch') setTorch61(false); fillOverlay61(false); lightMode61='off'; lightBtnLabel61(); var b2=document.getElementById('e2eeBadge61'); if(b2) b2.style.display='none'; }catch(e){}
+    return __ec61();
+  };
+}catch(e){}
+
+/* ---------- Item 6: অনুবাদ ভাষা — 🌐 বোতামে লং-প্রেসে ভাষা মেনু ---------- */
+var LANGS61=[['bn','বাংলা'],['en','English'],['zh-CN','中文 (চাইনিজ)'],['ar','العربية (আরবি)'],['hi','हिन्दी (হিন্দি)'],['ur','اردو (উর্দু)'],['es','Español (স্প্যানিশ)'],['fr','Français (ফরাসি)']];
+function closeLangMenu61(){ var m=document.getElementById('langMenu61'); if(m) m.classList.remove('open'); }
+function openLangMenu61(){
+  var cw=document.getElementById('chatWin'); if(!cw) return;
+  var m=document.getElementById('langMenu61');
+  if(!m){
+    m=document.createElement('div'); m.id='langMenu61';
+    m.innerHTML='<div class="langSheet61"><h3 style="margin:2px 4px 8px">🌐 অনুবাদের ভাষা বেছে নিন</h3><div id="langList61"></div><button class="btn-ghost" id="langCancel61" style="width:100%;margin-top:6px">বাতিল</button></div>';
+    cw.appendChild(m);
+    m.addEventListener('click',function(e){ if(e.target===m) closeLangMenu61(); });
+    m.querySelector('#langCancel61').onclick=closeLangMenu61;
+  }
+  var cur=(S.settings&&S.settings.myLang)||'bn';
+  var list=m.querySelector('#langList61');
+  list.innerHTML=LANGS61.map(function(L){ return '<button class="langItem61" data-lang61="'+L[0]+'"><span>'+L[1]+'</span>'+(L[0]===cur?'<span class="tick">✓</span>':'')+'</button>'; }).join('');
+  list.querySelectorAll('[data-lang61]').forEach(function(b){
+    b.onclick=function(){
+      var v=b.getAttribute('data-lang61');
+      S.settings.myLang=v; save();
+      var ml=document.getElementById('myLangSel'); if(ml) ml.value=v;
+      closeLangMenu61();
+      toast('🌐 অনুবাদের ভাষা সেট হয়েছে ✓');
+      try{ renderMsgs(); }catch(e){}
+    };
+  });
+  m.classList.add('open');
+}
+try{
+  var tb61=document.getElementById('transBtn');
+  if(tb61&&!tb61.__lp61){
+    tb61.__lp61=true;
+    var lpTimer61=null, lpFired61=false;
+    tb61.addEventListener('pointerdown',function(){
+      lpFired61=false;
+      if(lpTimer61) clearTimeout(lpTimer61);
+      lpTimer61=setTimeout(function(){ lpFired61=true; openLangMenu61(); },550);
+    });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+      tb61.addEventListener(ev,function(){ if(lpTimer61){ clearTimeout(lpTimer61); lpTimer61=null; } });
+    });
+    tb61.addEventListener('click',function(e){ if(lpFired61){ e.stopImmediatePropagation(); e.preventDefault(); lpFired61=false; } },true);
+  }
+}catch(e){}
+
+/* ---------- Item 7: অ্যানিমেটেড স্টিকার প্যাক (বিল্ট-ইন, কপিরাইটমুক্ত) + GIF মেকার + পার্সোনাল প্যাক ---------- */
+var ANIM_STICKERS61=[
+ {em:'🥳',anim:'bounce'},{em:'💃',anim:'dance'},{em:'❤️',anim:'heartbeat'},{em:'😂',anim:'laugh'},
+ {em:'🔥',anim:'fire'},{em:'👋',anim:'wave'},{em:'🎉',anim:'spin'},{em:'💖',anim:'float'},
+ {em:'😴',anim:'float'},{em:'🤣',anim:'laugh'},{em:'😡',anim:'shake'},{em:'😢',anim:'shake'},
+ {em:'🙏',anim:'wave'},{em:'🌸',anim:'float'},{em:'🏏',anim:'spin'},{em:'⚽',anim:'bounce'},
+ {em:'🐱',anim:'dance'},{em:'🎂',anim:'heartbeat'},{em:'🚀',anim:'float'},{em:'💪',anim:'bounce'}
+];
+var ANIM_NAMES61=['bounce','dance','heartbeat','spin','wave','laugh','fire','float','shake'];
+function sendAnimSticker61(em,anim,cap){
+  sendKind('sticker',em,{anim:{anim:anim,em:em,cap:cap||''}});
+  var p=document.getElementById('stickerPanel38'); if(p) p.style.display='none';
+}
+function sendPackItem61(it){
+  if(!it) return;
+  if(it.type==='gif') sendKind('sticker','🎞️',{gif:it.gif});
+  else if(it.type==='img') sendKind('sticker','🖼️',{cstk:{img:it.img}});
+  else sendAnimSticker61(it.em,it.anim,it.cap);
+  var p=document.getElementById('stickerPanel38'); if(p) p.style.display='none';
+}
+function addToPack61(it){
+  if(!S.myStickers61) S.myStickers61=[];
+  S.myStickers61.unshift(it);
+  S.myStickers61=S.myStickers61.slice(0,24);
+  save();
+}
+function renderPackRow61(wrap){
+  var list=document.getElementById('myStkList61'); if(!list) return;
+  list.innerHTML='';
+  (S.myStickers61||[]).forEach(function(it,ix){
+    var w=document.createElement('span'); w.style.cssText='position:relative;display:inline-block';
+    var holder=document.createElement('span');
+    if(it.type==='gif'||it.type==='img'){
+      var im=document.createElement('img'); im.src=it.type==='gif'?it.gif:it.img; im.alt='আমার স্টিকার';
+      im.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:12px;cursor:pointer;border:1px solid rgba(0,0,0,.12);display:block';
+      holder.appendChild(im);
+    } else {
+      holder.innerHTML='<span class="astk61 astk-'+it.anim+'" style="font-size:44px;cursor:pointer">'+esc(it.em)+'</span>';
+    }
+    holder.onclick=function(){ sendPackItem61(it); };
+    var x=document.createElement('button'); x.textContent='✕'; x.title='মুছুন';
+    x.style.cssText='position:absolute;top:-6px;right:-6px;font-size:10px;line-height:1;background:#fff;border:1px solid rgba(0,0,0,.25);border-radius:50%;width:17px;height:17px;padding:0;cursor:pointer;z-index:2';
+    x.onclick=function(ev){ ev.stopPropagation(); S.myStickers61.splice(ix,1); save(); renderPackRow61(); };
+    w.appendChild(holder); w.appendChild(x); list.appendChild(w);
+  });
+}
+function enhanceStickerPanel61(){
+  var p=document.getElementById('stickerPanel38'); if(!p||p.querySelector('#animStk61')) return;
+  var sec=document.createElement('div'); sec.id='animStk61';
+  sec.style.cssText='margin-top:8px;border-top:1px dashed rgba(0,0,0,.15);padding-top:8px';
+  sec.innerHTML='<div style="font-size:13px;font-weight:700;margin-bottom:6px">✨ অ্যানিমেটেড স্টিকার</div>'
+    +'<div id="animGrid61" style="display:flex;gap:4px;flex-wrap:wrap">'
+    +ANIM_STICKERS61.map(function(s,i){ return '<button class="astkBtn61" data-astk61="'+i+'"><span class="astk61 astk-'+s.anim+'" style="font-size:40px">'+s.em+'</span></button>'; }).join('')
+    +'</div>'
+    +'<div style="font-size:13px;font-weight:700;margin:12px 0 6px">🎞️ আমার প্যাক — GIF থেকে বানান</div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="gifPick61" class="btn-sm">➕ অ্যানিমেটেড স্টিকার বানান (GIF)</button><span style="font-size:12px;color:var(--mut)">GIF সর্বোচ্চ ১.৫MB</span></div>'
+    +'<div id="myStkList61" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>'
+    +'<input type="file" id="gifFile61" accept="image/gif" style="display:none">'
+    +'<div id="stkCreator61"></div>';
+  p.appendChild(sec);
+  sec.querySelectorAll('[data-astk61]').forEach(function(b){
+    b.onclick=function(){ var s=ANIM_STICKERS61[+b.getAttribute('data-astk61')]; if(s) sendAnimSticker61(s.em,s.anim); };
+  });
+  sec.querySelector('#gifPick61').onclick=function(){ sec.querySelector('#gifFile61').click(); };
+  sec.querySelector('#gifFile61').onchange=function(ev){
+    var f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f) return;
+    if(f.size>1.5*1024*1024){ toast('GIFটা ১.৫MB-এর বেশি — এত বড় GIF স্টিকার বানানো যায় না'); return; }
+    var rd=new FileReader();
+    rd.onload=function(){
+      var url=rd.result;
+      if(typeof url!=='string'||url.length>2600000){ toast('GIFটা অনেক বড় — ছোট GIF দিন'); return; }
+      addToPack61({type:'gif',gif:url,ts:Date.now()});
+      renderPackRow61();
+      toast('🎞️ অ্যানিমেটেড স্টিকার প্যাকে যোগ হয়েছে');
+    };
+    rd.readAsDataURL(f);
+  };
+  renderPackRow61();
+  buildStickerCreator61(sec.querySelector('#stkCreator61'));
+}
+/* ---------- Item 8: স্টিকার ক্রিয়েটর স্টুডিও (লিখে / ভয়েসে / AI) ---------- */
+var stkCreation61=null;
+var KW_OBJ61=[
+ {k:['বিড়াল','cat','বিলাই'],em:'🐱'},{k:['কুকুর','dog'],em:'🐶'},{k:['ফুল','flower','গোলাপ','rose'],em:'🌸'},
+ {k:['খাবার','food','খাওয়া','বার্গার','burger'],em:'🍔'},{k:['ক্রিকেট','cricket'],em:'🏏'},{k:['ফুটবল','football','soccer'],em:'⚽'},
+ {k:['জন্মদিন','birthday'],em:'🎂'},{k:['চা','tea','কফি','coffee'],em:'☕'},{k:['বৃষ্টি','rain'],em:'🌧️'},
+ {k:['টাকা','money','পয়সা'],em:'💸'},{k:['বই','book','পড়া','study'],em:'📚'}
+];
+var KW_EMO61=[
+ {k:['খুশি','happy','আনন্দ','খুশ'],em:'😄',anim:'bounce'},{k:['দুঃখ','sad','কষ্ট','মন খারাপ'],em:'😢',anim:'shake'},
+ {k:['ভালোবাসা','love','প্রেম','ভালবাসা'],em:'❤️',anim:'heartbeat'},{k:['রাগ','angry','রাগী','রাগান্বিত'],em:'😡',anim:'shake'},
+ {k:['হাসি','funny','হাস্যকর','মজা'],em:'🤣',anim:'laugh'},{k:['ঘুম','sleep','ঘুমন্ত','ঘুমাও'],em:'😴',anim:'float'},
+ {k:['কান্না','cry','কাঁদ'],em:'😭',anim:'shake'},{k:['অসুস্থ','sick','জ্বর'],em:'🤒',anim:'shake'},
+ {k:['নাচ','dance'],em:'💃',anim:'dance'},{k:['হ্যালো','hello','সালাম','আসসালামু'],em:'👋',anim:'wave'},
+ {k:['ধন্যবাদ','thanks','thank'],em:'🙏',anim:'wave'},{k:['অভিনন্দন','congrats','congratulations'],em:'🎉',anim:'spin'},
+ {k:['আগুন','fire'],em:'🔥',anim:'fire'},{k:['জন্মদিন','birthday'],em:'🎂',anim:'spin'}
+];
+function designLocal61(desc){
+  var d=(desc||'').toLowerCase();
+  var obj=null, emo=null, i, j;
+  for(i=0;i<KW_OBJ61.length;i++){ for(j=0;j<KW_OBJ61[i].k.length;j++){ if(d.indexOf(KW_OBJ61[i].k[j])!==-1){ obj=KW_OBJ61[i]; break; } } if(obj) break; }
+  for(i=0;i<KW_EMO61.length;i++){ for(j=0;j<KW_EMO61[i].k.length;j++){ if(d.indexOf(KW_EMO61[i].k[j].toLowerCase())!==-1){ emo=KW_EMO61[i]; break; } } if(emo) break; }
+  var em, anim;
+  if(obj){ em=obj.em; anim=emo?emo.anim:(obj.em==='🎂'?'spin':(obj.em==='🌸'||obj.em==='🌧️'||obj.em==='💸'?'float':(obj.em==='🏏'||obj.em==='⚽'?'spin':'bounce'))); }
+  else if(emo){ em=emo.em; anim=emo.anim; }
+  else {
+    var m=(desc||'').match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+    em=m?m[0]:'🎉'; anim='spin';
+  }
+  var cap=(desc||'').trim(); if(cap.length>24) cap='';
+  return {em:em,anim:anim,cap:cap,src:'template'};
+}
+function renderStkPreview61(){
+  var pv=document.getElementById('stkPrev61'); if(!pv) return;
+  var c=stkCreation61;
+  if(!c){ pv.innerHTML='<div style="font-size:12.5px;color:var(--mut);text-align:center;padding:6px 0">বর্ণনা লিখলেই এখানে প্রিভিউ দেখা যাবে</div>'; return; }
+  var label=c.src==='ai'?'AI দিয়ে সাজানো':(c.src==='aiimg'?'AI ছবি':'টেমপ্লেট দিয়ে তৈরি');
+  var inner;
+  if(c.img) inner='<img src="'+c.img+'" alt="AI স্টিকার" style="width:96px;height:96px;object-fit:cover;border-radius:16px">';
+  else inner='<span class="astk61 astk-'+c.anim+'" style="font-size:88px">'+esc(c.em)+'</span>'+(c.cap?'<div class="stkCap61">'+esc(c.cap)+'</div>':'');
+  pv.innerHTML='<div class="pvWrap">'+inner+'<div style="font-size:11.5px;color:var(--mut);margin-top:4px">'+label+'</div></div>';
+}
+function buildStickerCreator61(mount){
+  if(!mount||mount.querySelector('#stkDesc61')) return;
+  mount.innerHTML='<div style="font-size:13px;font-weight:700;margin:12px 0 6px">✨ স্টিকার বানান</div>'
+    +'<div style="display:flex;gap:6px;align-items:center">'
+    +'<input type="text" id="stkDesc61" placeholder="বর্ণনা লিখুন — যেমন: খুশি বিড়াল, happy birthday" style="flex:1;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,.18);font-size:14px;min-width:0">'
+    +'<button id="stkVoice61" class="btn-sm" title="ভয়েসে বলুন">🎤 ভয়েসে বলুন</button></div>'
+    +'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button id="stkAi61" class="btn-sm">🤖 AI দিয়ে বানান</button>'
+    +'<span style="font-size:12px;color:var(--mut)">key না থাকলেও টেমপ্লেট দিয়ে তৈরি হয় — সত্যি লেবেলসহ</span></div>'
+    +'<div id="stkAiNote61" style="display:none;margin-top:6px;background:#fff7e0;border:1px solid #f0d48a;border-radius:10px;padding:8px 10px;font-size:13px"></div>'
+    +'<div id="stkPrev61"></div>'
+    +'<div style="display:flex;gap:6px;margin-top:6px"><button id="stkSend61" class="btn-sm">📤 পাঠান</button><button id="stkSave61" class="btn-sm">💾 প্যাকে রাখুন</button></div>';
+  var inp=mount.querySelector('#stkDesc61');
+  inp.addEventListener('input',function(){ stkCreation61=designLocal61(inp.value); renderStkPreview61(); });
+  mount.querySelector('#stkVoice61').onclick=function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){ toast('এই ব্রাউজারে ভয়েস টাইপিং নেই — Chrome ব্যবহার করুন'); return; }
+    try{
+      var r=new SR(); r.lang=(typeof langCodeFor==='function')?langCodeFor(S.settings.myLang):'bn-BD'; r.interimResults=false; r.continuous=false;
+      toast('🎙️ বলুন… শুনছি');
+      r.onresult=function(e){ var txt=Array.from(e.results).map(function(x){ return x[0].transcript; }).join(' '); inp.value=txt; stkCreation61=designLocal61(txt); renderStkPreview61(); };
+      r.onerror=function(){ toast('শোনা যায়নি — আবার চেষ্টা করুন'); };
+      r.start();
+    }catch(e){ toast('ভয়েস টাইপিং শুরু হয়নি'); }
+  };
+  mount.querySelector('#stkAi61').onclick=function(){ stkAiDesign61(inp); };
+  mount.querySelector('#stkSend61').onclick=function(){
+    if(!stkCreation61){ toast('আগে বর্ণনা লিখুন'); return; }
+    if(stkCreation61.img){ sendKind('sticker','🖼️',{cstk:{img:stkCreation61.img}}); }
+    else sendKind('sticker',stkCreation61.em,{anim:{anim:stkCreation61.anim,em:stkCreation61.em,cap:stkCreation61.cap||''}});
+    var p=document.getElementById('stickerPanel38'); if(p) p.style.display='none';
+    toast('✨ স্টিকার পাঠানো হয়েছে');
+  };
+  mount.querySelector('#stkSave61').onclick=function(){
+    if(!stkCreation61){ toast('আগে বর্ণনা লিখুন'); return; }
+    if(stkCreation61.img) addToPack61({type:'img',img:stkCreation61.img,ts:Date.now()});
+    else addToPack61({type:'anim',em:stkCreation61.em,anim:stkCreation61.anim,cap:stkCreation61.cap||'',ts:Date.now()});
+    renderPackRow61();
+    toast('💾 স্টিকার প্যাকে রাখা হয়েছে');
+  };
+  renderStkPreview61();
+}
+async function stkAiDesign61(inp){
+  var desc=((inp&&inp.value)||'').trim();
+  if(!desc){ toast('আগে বর্ণনা লিখুন'); return; }
+  var key=''; try{ key=(typeof aiKey57==='function')?aiKey57():''; }catch(e){}
+  var note=document.getElementById('stkAiNote61');
+  if(!key){
+    stkCreation61=designLocal61(desc); renderStkPreview61();
+    if(note){
+      note.style.display='block';
+      note.innerHTML='<div>AI ছবি/ডিজাইন বানাতে নিজের AI key লাগবে — key ছাড়া উপরে টেমপ্লেট দিয়েই বানিয়ে দিলাম।</div><button class="btn-sm" id="stkAiKeyGo61" style="margin-top:6px">🔑 AI key সেট করুন</button>';
+      var go=note.querySelector('#stkAiKeyGo61');
+      if(go) go.onclick=function(){
+        var p=document.getElementById('stickerPanel38'); if(p) p.style.display='none';
+        try{ showPage('settings'); }catch(e){}
+        setTimeout(function(){ var card=document.getElementById('aiCard41'); if(card) card.scrollIntoView({behavior:'smooth',block:'start'}); },350);
+      };
+    }
+    return;
+  }
+  toast('🤖 AI দিয়ে সাজানো হচ্ছে…');
+  try{
+    var sys='You design chat stickers. Reply ONLY with compact JSON, no markdown: {"emoji":"one emoji","anim":"one of bounce,dance,heartbeat,spin,wave,laugh,fire,float,shake","caption":"short caption or empty","image":""} — set image only if you can return an image data URL, otherwise empty string.';
+    var out=await geminiChat41([{role:'user',parts:[{text:'Sticker description: '+desc}]}],sys);
+    var mm=String(out||'').match(/\{[\s\S]*\}/);
+    var j=mm?JSON.parse(mm[0]):null;
+    if(!j||!j.emoji) throw new Error('bad json');
+    if(j.image&&String(j.image).indexOf('data:image')===0){
+      stkCreation61={img:String(j.image),cap:j.caption||'',src:'aiimg'};
+    } else {
+      stkCreation61={em:String(j.emoji),anim:ANIM_NAMES61.indexOf(j.anim)>-1?j.anim:'bounce',cap:j.caption||'',src:'ai'};
+    }
+    renderStkPreview61();
+    toast('🤖 AI দিয়ে সাজানো হয়েছে');
+  }catch(e){
+    stkCreation61=designLocal61(desc); renderStkPreview61();
+    toast('AI দিয়ে বানানো যায়নি — টেমপ্লেট ডিজাইন রাখা হলো');
+  }
+}
+try{
+  var __rsp61=renderStickerPanel38;
+  renderStickerPanel38=function(){ __rsp61(); try{ enhanceStickerPanel61(); }catch(e){} };
+  if(document.getElementById('stickerPanel38')){ try{ renderStickerPanel38(); }catch(e){} }
+}catch(e){}
+/* animated/gif sticker rendering in messages */
+function enhanceAnimStickers61(){
+  var cid=(typeof currentChatId==='function')?currentChatId():null; if(!cid) return;
+  var a=(typeof S!=='undefined'&&S.chats)?(S.chats[cid]||[]):[];
+  var box=document.getElementById('msgs'); if(!box) return;
+  box.querySelectorAll('.msg').forEach(function(el,i){
+    var m=a[i]; if(!m||m.kind!=='sticker') return;
+    if(m.anim&&m.anim.em&&!el.querySelector('.astk61')){
+      Array.prototype.slice.call(el.childNodes).forEach(function(n){ if(n.nodeType===3) n.textContent=''; });
+      el.style.background='transparent'; el.style.boxShadow='none'; el.style.padding='4px';
+      var sp=document.createElement('span'); sp.className='astk61 astk-'+(m.anim.anim||'bounce'); sp.style.fontSize='96px'; sp.textContent=m.anim.em;
+      var mt=el.querySelector('.mt'); if(mt) el.insertBefore(sp,mt); else el.appendChild(sp);
+      if(m.anim.cap){ var cp=document.createElement('div'); cp.className='stkCap61'; cp.textContent=m.anim.cap; if(mt) el.insertBefore(cp,mt); else el.appendChild(cp); }
+    }
+    if(m.gif&&!el.querySelector('.gifStk61')){
+      Array.prototype.slice.call(el.childNodes).forEach(function(n){ if(n.nodeType===3) n.textContent=''; });
+      el.style.background='transparent'; el.style.boxShadow='none'; el.style.padding='4px';
+      var im=document.createElement('img'); im.className='gifStk61'; im.src=m.gif; im.alt='অ্যানিমেটেড স্টিকার';
+      var mt2=el.querySelector('.mt'); if(mt2) el.insertBefore(im,mt2); else el.appendChild(im);
+    }
+  });
+}
+try{
+  var __rm61=renderMsgs;
+  renderMsgs=function(){ var r=__rm61(); try{ enhanceAnimStickers61(); }catch(e){} return r; };
+}catch(e){}
+try{
+  var __mp61=msgPreview;
+  msgPreview=function(m){ if(m&&m.kind==='sticker'&&(m.anim||m.gif)) return '[স্টিকার]'; return __mp61(m); };
+}catch(e){}
+/* receive: preserve anim/gif fields (cstk pattern) */
+try{
+  var __hd61b=handleData;
+  handleData=function(key,d){
+    var r=__hd61b(key,d);
+    try{
+      if(d&&d.type==='msg'&&(d.anim||d.gif)){
+        var arr=S.chats[key]||[]; var m=arr.filter(function(x){ return x.ts===d.ts; }).pop();
+        if(m){ if(d.anim&&!m.anim) m.anim=d.anim; if(d.gif&&!m.gif) m.gif=d.gif; save(); if(typeof currentChatId==='function'&&currentChatId()===key) renderMsgs(); }
+      }
+      if(d&&d.type==='gmsg'&&d.msg&&(d.msg.anim||d.msg.gif)&&d.group){
+        var cid='grp:'+d.group.id; var arr2=S.chats[cid]||[]; var m2=arr2.filter(function(x){ return x.ts===d.msg.ts; }).pop();
+        if(m2){ if(d.msg.anim&&!m2.anim) m2.anim=d.msg.anim; if(d.msg.gif&&!m2.gif) m2.gif=d.msg.gif; save(); if(typeof currentChatId==='function'&&currentChatId()===cid) renderMsgs(); }
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+window.__v61={applySecure61:applySecure61,effectiveSecure61:effectiveSecure61,peerSecure61:peerSecure61,sendSecureSignal61:sendSecureSignal61,leaveChat61:leaveChat61,callEncrypted61:callEncrypted61,toggleLight61:toggleLight61,getLightMode61:function(){ return lightMode61; },openLangMenu61:openLangMenu61,closeLangMenu61:closeLangMenu61,ANIM_STICKERS61:ANIM_STICKERS61,sendAnimSticker61:sendAnimSticker61,designLocal61:designLocal61,stkAiDesign61:stkAiDesign61,getCreation61:function(){ return stkCreation61; },renderPackRow61:renderPackRow61};
+})();
+</script>
+
+<script>
+/* ================= v6.2 — reusable in-app bottom sheet (choice / input) — native prompt() বাতিল (চ্যাট ফ্লো) ================= */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent=[
+'#sheetModal62{position:absolute;inset:0;background:rgba(8,25,38,.45);z-index:59;display:none;align-items:flex-end;justify-content:center}',
+'#sheetModal62.open{display:flex}',
+'.sheetBox62{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:16px 14px calc(12px + env(safe-area-inset-bottom));animation:asup60 .18s ease-out;max-height:82%;overflow-y:auto}',
+'body.dark .sheetBox62{background:#1a242e;color:var(--txt)}',
+'.sheetBox62 h3{margin:2px 4px 10px;font-size:16.5px}',
+'.sheetOpt62{display:flex;width:100%;align-items:center;gap:10px;padding:14px 10px;font-size:15.5px;border-radius:12px;background:transparent;text-align:left;cursor:pointer;color:inherit}',
+'.sheetOpt62:active{background:rgba(0,0,0,.06)}',
+'body.dark .sheetOpt62:active{background:rgba(255,255,255,.08)}',
+'.sheetOpt62 .tick{margin-left:auto;color:#00a884;font-weight:700;font-size:17px}',
+'.sheetLbl62{display:block;font-size:13px;font-weight:700;margin:10px 2px 5px;color:var(--mut)}',
+'.sheetIn62{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(0,0,0,.2);font-size:16px;background:transparent;color:inherit;box-sizing:border-box}',
+'body.dark .sheetIn62{border-color:rgba(255,255,255,.25)}',
+'.sheetOk62{background:#0b5cad;color:#fff;border-radius:12px;padding:13px;width:100%;font-size:15.5px;font-weight:700;margin-top:14px;cursor:pointer}',
+'.sheetCancel62{width:100%;margin-top:8px}'
+].join('\n');
+document.head.appendChild(st);
+var modal62=null, resolve62=null;
+function ensureSheet62(){
+  if(modal62) return modal62;
+  var host=document.getElementById('chatWin')||document.body;
+  modal62=document.createElement('div'); modal62.id='sheetModal62';
+  modal62.innerHTML='<div class="sheetBox62"><h3 id="sheetTitle62"></h3><div id="sheetBody62"></div><button class="btn-ghost sheetCancel62" id="sheetCancel62">বাতিল</button></div>';
+  host.appendChild(modal62);
+  modal62.addEventListener('click',function(e){ if(e.target===modal62) closeSheet62(null); });
+  modal62.querySelector('#sheetCancel62').onclick=function(){ closeSheet62(null); };
+  return modal62;
+}
+function closeSheet62(val){
+  if(modal62) modal62.classList.remove('open');
+  if(resolve62){ var r=resolve62; resolve62=null; r(val); }
+}
+function openSheet62(){
+  ensureSheet62();
+  if(resolve62){ var r=resolve62; resolve62=null; r(null); }
+  modal62.classList.add('open');
+  return modal62;
+}
+window.sheetChoice62=function(cfg){
+  return new Promise(function(res){
+    var m=openSheet62(); resolve62=res;
+    m.querySelector('#sheetTitle62').textContent=cfg.title||'';
+    var body=m.querySelector('#sheetBody62'); body.innerHTML='';
+    (cfg.options||[]).forEach(function(o){
+      var b=document.createElement('button'); b.className='sheetOpt62';
+      b.innerHTML='<span>'+esc(o.label)+'</span>'+(o.checked?'<span class="tick">✓</span>':'');
+      b.onclick=function(){ closeSheet62(o.value); };
+      body.appendChild(b);
+    });
+  });
+};
+window.sheetInput62=function(cfg){
+  return new Promise(function(res){
+    var m=openSheet62(); resolve62=res;
+    m.querySelector('#sheetTitle62').textContent=cfg.title||'';
+    var body=m.querySelector('#sheetBody62'); body.innerHTML='';
+    var inputs=[];
+    (cfg.fields||[]).forEach(function(f){
+      var lb=document.createElement('label'); lb.className='sheetLbl62'; lb.textContent=f.label||'';
+      var inp=document.createElement('input'); inp.className='sheetIn62'; inp.type='text';
+      if(f.ph) inp.placeholder=f.ph;
+      if(f.value!==undefined) inp.value=f.value;
+      body.appendChild(lb); body.appendChild(inp); inputs.push(inp);
+    });
+    var ok=document.createElement('button'); ok.className='sheetOk62'; ok.textContent=cfg.ok||'ঠিক আছে';
+    ok.onclick=function(){ closeSheet62(inputs.map(function(i){ return i.value; })); };
+    body.appendChild(ok);
+    setTimeout(function(){ if(inputs[0]) try{ inputs[0].focus(); }catch(e){} },60);
+  });
+};
+window.__sheet62={choice:window.sheetChoice62,input:window.sheetInput62,close:function(){ closeSheet62(null); }};
+})();
+</script>
+
+<script>
+/* ================= v6.3 — মোবাইলের কন্ট্যাক্ট থেকে বন্ধু যোগ (Android ব্রিজ, অন-ডিভাইস প্রসেসিং) =================
+   প্রাইভেসি: কন্ট্যাক্ট তালিকা কোথাও পাঠানো হয় না — সার্ভারেও না, পিয়ারেও না।
+   শুধু যে কন্ট্যাক্টে "যোগ করুন" চাপা হবে, তার নম্বরটাই বিদ্যমান ফোন-অ্যাড ফ্লোতে যায়। */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent=[
+'#contactsModal61{position:fixed;inset:0;background:rgba(8,25,38,.45);z-index:70;display:none;align-items:flex-end;justify-content:center}',
+'#contactsModal61.open{display:flex}',
+'.ctRow61{display:flex;width:100%;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid rgba(0,0,0,.06);text-align:left;background:transparent}',
+'.ctRow61 .nm{font-size:15px;font-weight:600}',
+'.ctRow61 .ph{font-size:12.5px;color:var(--mut)}',
+'.ctAdd61{background:#0b5cad;color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;flex:0 0 auto;cursor:pointer}',
+'.ctDone61{font-size:12.5px;color:#00a884;font-weight:700;flex:0 0 auto}',
+'#nativeContactsBtn61{width:100%;margin-top:8px}'
+].join('\n');
+document.head.appendChild(st);
+
+var nativeContacts61=[], contactsWaiting61=false, contactsTimer61=null;
+function contactByPhone61(phone){
+  var d=digits(phone); if(!d) return null;
+  return (S.contacts||[]).find(function(c){ return c.key==='p:'+d||(c.phone&&digits(c.phone)===d); })||null;
+}
+function addPhoneContact61(name, phone){
+  /* বিদ্যমান ফোন-অ্যাড ফ্লো হুবহু: phone মোড সিলেক্ট -> ইনপুট ভর -> addSave ক্লিক
+     (একই digits() নরমালাইজেশন, একই যাচাই, একই 'p:'+digits কী) */
+  var pb=document.querySelector('#addSeg [data-mode="phone"]'); if(pb) pb.click();
+  var idInp=document.getElementById('addId'), nmInp=document.getElementById('addName');
+  if(idInp) idInp.value=phone||'';
+  if(nmInp) nmInp.value=name||'';
+  var sv=document.getElementById('addSave'); if(sv) sv.click();
+}
+function renderContactsList61(){
+  var list=document.getElementById('contactList61'); if(!list) return;
+  var q=((document.getElementById('contactSearch61')||{}).value||'').trim().toLowerCase();
+  var seen={}, rows=[];
+  nativeContacts61.forEach(function(c){
+    var d=digits(c.phone); if(!d||d.length<7||seen[d]) return; seen[d]=1;
+    if(q&&((c.name||'').toLowerCase().indexOf(q)===-1&&d.indexOf(q)===-1)) return;
+    rows.push({name:c.name||'',phone:c.phone||'',d:d});
+  });
+  if(!rows.length){ list.innerHTML='<div style="padding:16px;text-align:center;color:var(--mut);font-size:14px">কোনো কন্ট্যাক্ট পাওয়া যায়নি</div>'; return; }
+  list.innerHTML='';
+  rows.forEach(function(r){
+    var ex=contactByPhone61(r.phone);
+    var row=document.createElement('div'); row.className='ctRow61';
+    var right=ex?'<span class="ctDone61">যোগ করা আছে'+(ex.online?' • 🟢 Call All-এ আছে':'')+'</span>':'<button class="ctAdd61">যোগ করুন</button>';
+    row.innerHTML='<div style="flex:1;min-width:0"><div class="nm">'+esc(r.name||r.phone)+'</div><div class="ph">'+esc(r.phone)+'</div></div>'+right;
+    var btn=row.querySelector('.ctAdd61');
+    if(btn) btn.onclick=function(){
+      addPhoneContact61(r.name, r.phone);
+      renderContactsList61();
+    };
+    list.appendChild(row);
+  });
+}
+function openContactsPanel61(){
+  var m=document.getElementById('contactsModal61');
+  if(!m){
+    m=document.createElement('div'); m.id='contactsModal61';
+    m.innerHTML='<div class="sheetBox62" style="width:100%"><h3 style="margin:2px 4px 8px">📱 মোবাইল কন্ট্যাক্ট থেকে যোগ করুন</h3>'
+      +'<input type="text" id="contactSearch61" class="sheetIn62" placeholder="নাম বা নম্বর দিয়ে খুঁজুন…">'
+      +'<p style="font-size:12px;color:var(--mut);margin:8px 2px 4px">কন্ট্যাক্ট তালিকা শুধু এই ফোনেই থাকে — কোথাও পাঠানো হয় না। শুধু যাকে যোগ করবেন তার নম্বরটাই ব্যবহার হয়।</p>'
+      +'<div id="contactList61" style="max-height:46vh;overflow-y:auto"></div>'
+      +'<button class="btn-ghost sheetCancel62" id="contactsClose61">বাতিল</button></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('open'); });
+    m.querySelector('#contactsClose61').onclick=function(){ m.classList.remove('open'); };
+    m.querySelector('#contactSearch61').addEventListener('input',renderContactsList61);
+  }
+  renderContactsList61();
+  m.classList.add('open');
+  var am=document.getElementById('addModal'); if(am) am.classList.remove('open');
+}
+window.__onNativeContacts=function(json){
+  contactsWaiting61=false;
+  if(contactsTimer61){ clearTimeout(contactsTimer61); contactsTimer61=null; }
+  if(json===null||json===undefined){ toast('কন্ট্যাক্ট পড়ার অনুমতি পাওয়া যায়নি'); return; }
+  var arr=null;
+  try{ arr=(typeof json==='string')?JSON.parse(json):json; }catch(e){ arr=null; }
+  if(!arr||!arr.length){ toast('ফোনে কোনো কন্ট্যাক্ট পাওয়া যায়নি'); return; }
+  nativeContacts61=arr;
+  openContactsPanel61();
+};
+function requestNativeContacts61(){
+  if(!(window.CallChatNative&&typeof window.CallChatNative.requestContacts==='function')){
+    toast('মোবাইলের কন্ট্যাক্ট শুধু Android অ্যাপের ভেতর থেকে পড়া যায় — ব্রাউজারে এই সুবিধা নেই');
+    return;
+  }
+  if(contactsWaiting61) return;
+  contactsWaiting61=true;
+  try{ window.CallChatNative.requestContacts(); }catch(e){ contactsWaiting61=false; toast('কন্ট্যাক্ট পড়া যায়নি'); return; }
+  contactsTimer61=setTimeout(function(){
+    if(contactsWaiting61){ contactsWaiting61=false; toast('কন্ট্যাক্ট পাওয়া যায়নি — আবার চেষ্টা করুন'); }
+  },20000);
+}
+try{
+  var addSheet=document.querySelector('#addModal .sheet');
+  if(addSheet&&!document.getElementById('nativeContactsBtn61')){
+    var b=document.createElement('button'); b.className='btn-ghost'; b.id='nativeContactsBtn61';
+    b.textContent='📱 মোবাইল কন্ট্যাক্ট থেকে যোগ করুন';
+    var sv=document.getElementById('addSave');
+    if(sv&&sv.parentNode===addSheet) addSheet.insertBefore(b,sv.nextSibling); else addSheet.appendChild(b);
+    b.onclick=function(){ requestNativeContacts61(); };
+  }
+}catch(e){}
+window.__v63={requestNativeContacts61:requestNativeContacts61,addPhoneContact61:addPhoneContact61,contactByPhone61:contactByPhone61,getNativeContacts61:function(){ return nativeContacts61; },renderContactsList61:renderContactsList61};
+})();
+</script>
+
+<script>
+/* ================= v6.4 — কল ফিচার প্যাক (১৫টি): PiP, ইন-কল চ্যাট, কোয়ালিটি মিটার, নয়েজ টগল, লো-ডাটা,
+   হোল্ড, কল ওয়েটিং, ভয়েসমেইল, অ্যাড-পারসন, স্পিকার ভিউ, রেইজ হ্যান্ড, মিসড-কল অ্যাকশন,
+   ক্যামেরা ফ্লিপ, মিরর, স্ক্রিন শেয়ার, কল-শেষ সামারি ================= */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent=[
+'#callTools64{display:flex;gap:10px;justify-content:flex-start;padding:4px 12px 10px;overflow-x:auto}',
+'#callTools64 .cbtn2{width:46px;height:46px;font-size:19px;flex:0 0 auto}',
+'#callTools64 .cbtn2.on{background:#fff;color:#16222e}',
+'#qMeter64{font-size:12px;opacity:.9;margin-top:3px;min-height:15px}',
+'#holdBanner64{display:none;background:rgba(0,0,0,.55);color:#fff;text-align:center;padding:7px 10px;font-size:14px}',
+'#waitBar64,#vmBar64{display:none;background:#0b5cad;color:#fff;padding:10px 12px;font-size:14px;align-items:center;gap:8px;flex-wrap:wrap}',
+'#waitBar64 button,#vmBar64 button{background:#fff;color:#0b5cad;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13.5px;cursor:pointer}',
+'#callChat64{position:absolute;top:0;right:0;bottom:0;width:min(320px,88%);background:#fff;color:#16222e;z-index:46;display:none;flex-direction:column;box-shadow:-4px 0 18px rgba(0,0,0,.3)}',
+'#callChat64.open{display:flex}',
+'body.dark #callChat64{background:#1a242e;color:var(--txt)}',
+'#callChatMsgs64{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}',
+'#callChatMsgs64 .cm{max-width:85%;padding:7px 11px;border-radius:14px;font-size:14px;background:#eef3f7;color:#16222e}',
+'#callChatMsgs64 .cm.me{align-self:flex-end;background:#c9ecff}',
+'body.dark #callChatMsgs64 .cm{background:#24313d;color:var(--txt)}',
+'.handBadge64{position:absolute;top:8px;right:8px;font-size:20px;background:rgba(0,0,0,.45);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;z-index:3}',
+'#tileGrid.speaker64 .tile.focus64{grid-column:1/-1;min-height:250px;order:-1}',
+'.tile video.mirror64{transform:scaleX(-1)}',
+'#summaryModal64{position:fixed;inset:0;background:rgba(8,25,38,.45);z-index:80;display:none;align-items:flex-end;justify-content:center}',
+'#summaryModal64.open{display:flex}'
+].join('\n');
+document.head.appendChild(st);
+
+/* ---------- call screen extra UI ---------- */
+var callPeer64=null, holdOn64=false, handOn64=false, raisedHands64={}, lowData64=false, noiseOn64=true, facing64='user', mirror64=false, speakerView64=false, waiting64=null, waitingTimer64=null, suppressSummary64=false, qLast64=null;
+try{
+  var scr=document.getElementById('callScr');
+  var info=document.getElementById('callInfo');
+  if(info&&!document.getElementById('qMeter64')){ var qm=document.createElement('div'); qm.id='qMeter64'; info.appendChild(qm); }
+  if(scr&&!document.getElementById('holdBanner64')){ var hb=document.createElement('div'); hb.id='holdBanner64'; hb.textContent='⏸ অপর পাশ হোল্ডে রেখেছেন'; scr.insertBefore(hb,document.getElementById('tileGrid')); }
+  if(scr&&!document.getElementById('waitBar64')){
+    var wb=document.createElement('div'); wb.id='waitBar64';
+    wb.innerHTML='<span id="waitTxt64" style="flex:1"></span><button id="waitAcc64">ধরুন (বর্তমান শেষ করে)</button><button id="waitRej64">ব্যস্ত</button>';
+    scr.insertBefore(wb,document.getElementById('tileGrid'));
+    wb.querySelector('#waitRej64').onclick=function(){ rejectWaiting64(); };
+    wb.querySelector('#waitAcc64').onclick=function(){ acceptWaiting64(); };
+  }
+  if(scr&&!document.getElementById('vmBar64')){
+    var vb2=document.createElement('div'); vb2.id='vmBar64';
+    vb2.innerHTML='<span style="flex:1">কল ধরেনি — ভয়েস মেসেজ ছাড়বেন?</span><button id="vmBtn64">📩 ভয়েস মেসেজ ছাড়ুন</button><button id="vmClose64">বন্ধ</button>';
+    scr.insertBefore(vb2,document.getElementById('tileGrid'));
+    vb2.querySelector('#vmClose64').onclick=function(){ vb2.style.display='none'; };
+    vb2.querySelector('#vmBtn64').onclick=function(){ var k=vb2.dataset.key; vb2.style.display='none'; leaveVm64(k); };
+  }
+  if(scr&&!document.getElementById('callTools64')){
+    var bar=document.createElement('div'); bar.id='callTools64';
+    bar.innerHTML='<button class="cbtn2" id="ccChat64" title="কলে চ্যাট">💬</button>'
+      +'<button class="cbtn2" id="ccPip64" title="ছোট উইন্ডো (PiP)">⛶</button>'
+      +'<button class="cbtn2" id="ccFlip64" title="ক্যামেরা বদল">🤳</button>'
+      +'<button class="cbtn2" id="ccMirror64" title="নিজের ভিডিও মিরর">🪞</button>'
+      +'<button class="cbtn2" id="ccNoise64" title="নয়েজ সাপ্রেশন">🎧</button>'
+      +'<button class="cbtn2" id="ccLow64" title="লো-ডাটা মোড">📉</button>'
+      +'<button class="cbtn2" id="ccHold64" title="হোল্ড">⏸</button>'
+      +'<button class="cbtn2" id="ccHand64" title="হাত তুলুন">✋</button>'
+      +'<button class="cbtn2" id="ccAdd64" title="আরেকজন যোগ করুন">👥</button>'
+      +'<button class="cbtn2" id="ccView64" title="গ্রিড / স্পিকার ভিউ">▦</button>'
+      +'<button class="cbtn2" id="ccShare64" title="স্ক্রিন শেয়ার">🖥</button>';
+    var cb=document.getElementById('callBtns');
+    if(cb&&cb.parentNode) cb.parentNode.insertBefore(bar,cb.nextSibling); else scr.appendChild(bar);
+    bar.querySelector('#ccChat64').onclick=function(){ toggleCallChat64(); };
+    bar.querySelector('#ccPip64').onclick=function(){ pip64(); };
+    bar.querySelector('#ccFlip64').onclick=function(){ flipCam64(); };
+    bar.querySelector('#ccMirror64').onclick=function(){ toggleMirror64(); };
+    bar.querySelector('#ccNoise64').onclick=function(){ toggleNoise64(); };
+    bar.querySelector('#ccLow64').onclick=function(){ toggleLowData64(); };
+    bar.querySelector('#ccHold64').onclick=function(){ toggleHold64(); };
+    bar.querySelector('#ccHand64').onclick=function(){ toggleHand64(); };
+    bar.querySelector('#ccAdd64').onclick=function(){ addPerson64(); };
+    bar.querySelector('#ccView64').onclick=function(){ toggleView64(); };
+    bar.querySelector('#ccShare64').onclick=function(){ shareScreen64(); };
+  }
+  if(scr&&!document.getElementById('callChat64')){
+    var dr=document.createElement('div'); dr.id='callChat64';
+    dr.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.08)"><b style="flex:1">💬 কলে চ্যাট</b><button class="icobtn" id="callChatClose64">✕</button></div>'
+      +'<div id="callChatMsgs64"></div>'
+      +'<div style="display:flex;gap:6px;padding:8px"><input type="text" id="callChatIn64" placeholder="মেসেজ লিখুন…" style="flex:1;padding:10px;border-radius:12px;border:1px solid rgba(0,0,0,.18);font-size:15px;min-width:0"><button class="ctAdd61" id="callChatSend64" style="background:#0b5cad;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700">➤</button></div>';
+    scr.appendChild(dr);
+    dr.querySelector('#callChatClose64').onclick=function(){ dr.classList.remove('open'); };
+    dr.querySelector('#callChatSend64').onclick=function(){ sendCallChat64(); };
+    dr.querySelector('#callChatIn64').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendCallChat64(); } });
+  }
+}catch(e){}
+
+/* ---------- context tracking ---------- */
+function callChatCid64(){
+  if(!callPeer64) return null;
+  return callPeer64.kind==='group'?('grp:'+callPeer64.gid):callPeer64.key;
+}
+try{
+  var __sc64=startCall;
+  startCall=async function(k,v){ callPeer64={kind:'single',key:k}; return __sc64(k,v); };
+  var __sgc64=startGroupCall;
+  startGroupCall=async function(g,v){ callPeer64={kind:'group',gid:g.id}; return __sgc64(g,v); };
+  var __ai64=acceptIncoming;
+  acceptIncoming=async function(){
+    var inc=(typeof incomingCtx!=='undefined')?incomingCtx:null;
+    var r=await __ai64();
+    try{ if(inc) callPeer64=inc.kind==='group'?{kind:'group',gid:inc.gid}:{kind:'single',key:inc.from?inc.from.key:null}; }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- 1. PiP ---------- */
+async function pip64(){
+  var v=document.querySelector('#tileGrid .tile:not(.me) video')||document.querySelector('#tileGrid video');
+  if(!document.pictureInPictureEnabled||!v||typeof v.requestPictureInPicture!=='function'){ toast('এই ডিভাইসে ছোট উইন্ডো (PiP) সুবিধা নেই'); return; }
+  try{
+    if(document.pictureInPictureElement) await document.exitPictureInPicture();
+    else await v.requestPictureInPicture();
+  }catch(e){ toast('PiP চালু হয়নি'); }
+}
+/* ---------- 2. In-call chat ---------- */
+function toggleCallChat64(){
+  var dr=document.getElementById('callChat64'); if(!dr) return;
+  dr.classList.toggle('open');
+  if(dr.classList.contains('open')) renderCallChat64();
+}
+function renderCallChat64(){
+  var box=document.getElementById('callChatMsgs64'); if(!box) return;
+  var cid=callChatCid64(); var a=cid?(S.chats[cid]||[]):[];
+  box.innerHTML=a.slice(-30).map(function(m){
+    if(m.kind&&m.kind!=='text') return '';
+    return '<div class="cm '+(m.from==='me'?'me':'')+'">'+(m.who&&m.from!=='me'?'<b>'+esc(m.who)+':</b> ':'')+esc(m.text||'')+'</div>';
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+function sendCallChat64(){
+  var inp=document.getElementById('callChatIn64'); if(!inp) return;
+  var v=(inp.value||'').trim(); if(!v) return; inp.value='';
+  if(!callPeer64){ toast('কলের কন্ট্যাক্ট পাওয়া যায়নি'); return; }
+  if(callPeer64.kind==='group'){
+    var g=groupById(callPeer64.gid); if(!g) return;
+    var m={from:'me',kind:'text',text:v,ts:Date.now(),who:S.profile.name};
+    pushMsg('grp:'+g.id,m);
+    g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:g,msg:{kind:'text',text:v,ts:m.ts,who:S.profile.name},from:myInfo()}); });
+  } else {
+    var key=callPeer64.key;
+    var m2={from:'me',kind:'text',text:v,ts:Date.now()};
+    pushMsg(key,m2);
+    var c2=contactByKey(key);
+    if(c2&&!c2.demo) sendTo(key,{type:'msg',kind:'text',text:v,ts:m2.ts,from:myInfo()});
+  }
+  renderCallChat64();
+  try{ renderMsgs(); renderChatList(); }catch(e){}
+}
+try{
+  var __rm64=renderMsgs;
+  renderMsgs=function(){ var r=__rm64(); try{ var dr=document.getElementById('callChat64'); if(dr&&dr.classList.contains('open')) renderCallChat64(); }catch(e){} return r; };
+}catch(e){}
+/* ---------- 3. Quality meter ---------- */
+async function updateQuality64(){
+  var el=document.getElementById('qMeter64'); if(!el) return;
+  var scr=document.getElementById('callScr');
+  if(!scr||!scr.classList.contains('open')||typeof callCtx==='undefined'||!callCtx){ if(el.textContent) el.textContent=''; return; }
+  var pc=null;
+  Object.keys(callCtx.peers||{}).forEach(function(k){ var c=callCtx.peers[k]; if(!pc&&c&&c.peerConnection) pc=c.peerConnection; });
+  if(!pc||typeof pc.getStats!=='function'){ return; }
+  try{
+    var stats=await pc.getStats(); var rtt=null, jit=null, bytes=0;
+    stats.forEach(function(s){
+      if(s.type==='candidate-pair'&&(s.state==='succeeded'||s.nominated)&&s.currentRoundTripTime!=null) rtt=s.currentRoundTripTime;
+      if(s.type==='inbound-rtp'){ bytes+=s.bytesReceived||0; if(s.jitter!=null) jit=s.jitter; }
+    });
+    var now=performance.now(), bps='';
+    if(qLast64&&bytes>=qLast64.bytes&&now>qLast64.t){ var kbps=((bytes-qLast64.bytes)*8)/((now-qLast64.t)/1000)/1000; bps=' • ↓'+(kbps>=1000?(kbps/1000).toFixed(1)+' Mbps':Math.round(kbps)+' kbps'); }
+    qLast64={t:now,bytes:bytes};
+    if(rtt!=null) el.textContent='📶 '+Math.round(rtt*1000)+'ms'+(jit!=null?' • জিটার '+Math.round(jit*1000)+'ms':'')+bps;
+  }catch(e){}
+}
+setInterval(updateQuality64,2000);
+/* ---------- helpers: track replace ---------- */
+function replaceTrack64(kind,nt){
+  if(typeof localStream!=='undefined'&&localStream){
+    var old=kind==='audio'?localStream.getAudioTracks():localStream.getVideoTracks();
+    old.slice().forEach(function(tr){ localStream.removeTrack(tr); try{ tr.stop(); }catch(e){} });
+    if(nt) localStream.addTrack(nt);
+  }
+  if(typeof callCtx!=='undefined'&&callCtx){
+    Object.values(callCtx.peers||{}).forEach(function(call){
+      try{ var pc=call.peerConnection; if(!pc) return;
+        pc.getSenders().filter(function(s){ return s.track&&s.track.kind===kind; }).forEach(function(s){ try{ s.replaceTrack(nt); }catch(e){} });
+      }catch(e){}
+    });
+  }
+}
+/* ---------- 4. Noise suppression / echo cancellation ---------- */
+async function toggleNoise64(){
+  if(typeof callCtx==='undefined'||!callCtx){ toast('আগে কলে যোগ দিন'); return; }
+  noiseOn64=!noiseOn64;
+  try{
+    var s=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:noiseOn64,echoCancellation:noiseOn64}});
+    replaceTrack64('audio',s.getAudioTracks()[0]);
+    var b=document.getElementById('ccNoise64'); if(b) b.classList.toggle('on',noiseOn64);
+    toast(noiseOn64?'🎧 নয়েজ সাপ্রেশন + ইকো ক্যান্সেল চালু':'🎧 নয়েজ সাপ্রেশন বন্ধ');
+  }catch(e){ noiseOn64=!noiseOn64; toast('অডিও বদলানো যায়নি'); }
+}
+/* ---------- 5. Low-data mode ---------- */
+async function toggleLowData64(){
+  if(typeof callCtx==='undefined'||!callCtx||!callCtx.video){ toast('লো-ডাটা শুধু ভিডিও কলে কাজ করে'); return; }
+  var tr=(typeof localStream!=='undefined'&&localStream&&localStream.getVideoTracks)?localStream.getVideoTracks()[0]:null;
+  if(!tr||typeof tr.applyConstraints!=='function'){ toast('এই ডিভাইসে লো-ডাটা করা যাচ্ছে না'); return; }
+  lowData64=!lowData64;
+  try{ await tr.applyConstraints(lowData64?{width:{max:320},height:{max:240},frameRate:{max:15}}:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}); }catch(e){}
+  var b=document.getElementById('ccLow64'); if(b) b.classList.toggle('on',lowData64);
+  toast(lowData64?'📉 লো-ডাটা মোড চালু — ভিডিও সর্বোচ্চ 240p/15fps':'📉 লো-ডাটা মোড বন্ধ');
+}
+/* ---------- 13. Camera flip + mirror ---------- */
+async function flipCam64(){
+  if(typeof callCtx==='undefined'||!callCtx||!callCtx.video){ toast('ক্যামেরা বদল শুধু ভিডিও কলে কাজ করে'); return; }
+  facing64=facing64==='user'?'environment':'user';
+  try{
+    var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing64},audio:false});
+    var nt=s.getVideoTracks()[0];
+    replaceTrack64('video',nt);
+    var v=document.querySelector('#tileGrid .tile.me video');
+    if(v&&typeof localStream!=='undefined'&&localStream) v.srcObject=localStream;
+    toast(facing64==='user'?'🤳 সামনের ক্যামেরা':'🤳 পেছনের ক্যামেরা');
+  }catch(e){ toast('ক্যামেরা বদল হয়নি'); }
+}
+function toggleMirror64(){
+  mirror64=!mirror64;
+  var v=document.querySelector('#tileGrid .tile.me video');
+  if(v) v.classList.toggle('mirror64',mirror64);
+  var b=document.getElementById('ccMirror64'); if(b) b.classList.toggle('on',mirror64);
+  toast(mirror64?'🪞 মিরর প্রিভিউ চালু (শুধু আপনার দেখায়)':'🪞 মিরর বন্ধ');
+}
+/* ---------- 14. Screen share ---------- */
+async function shareScreen64(){
+  if(typeof callCtx==='undefined'||!callCtx){ toast('আগে কলে যোগ দিন'); return; }
+  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=='function'){
+    toast('এই ডিভাইসে স্ক্রিন শেয়ার নেই — ডেস্কটপ Chrome-এ এই সুবিধা চলবে');
+    return;
+  }
+  try{
+    var s=await navigator.mediaDevices.getDisplayMedia({video:true});
+    var nt=s.getVideoTracks()[0];
+    window.__screenTrack64=nt;
+    replaceTrack64('video',nt);
+    if(typeof localStream!=='undefined'&&localStream) addTile('me',S.profile.name,localStream,true,true);
+    toast('🖥 স্ক্রিন শেয়ার হচ্ছে');
+    nt.addEventListener('ended',function(){ toast('স্ক্রিন শেয়ার শেষ'); });
+  }catch(e){ toast('স্ক্রিন শেয়ার হয়নি'); }
+}
+/* ---------- 6. Hold ---------- */
+function sendCallSignal64(type,extra){
+  if(typeof callCtx==='undefined'||!callCtx) return;
+  Object.keys(callCtx.peers||{}).forEach(function(k){
+    var pl={type:type,from:myInfo()}; if(extra) Object.keys(extra).forEach(function(x){ pl[x]=extra[x]; });
+    try{ sendTo(k,pl); }catch(e){}
+  });
+  if(callPeer64&&callPeer64.kind==='group'){
+    var g=groupById(callPeer64.gid);
+    if(g) g.members.forEach(function(mb){ if(mb.key===myKey()) return; if(!(callCtx.peers||{})[mb.key]){ var pl2={type:type,from:myInfo()}; if(extra) Object.keys(extra).forEach(function(x){ pl2[x]=extra[x]; }); try{ sendTo(mb.key,pl2); }catch(e){} } });
+  }
+}
+function toggleHold64(){
+  if(typeof callCtx==='undefined'||!callCtx){ toast('আগে কলে যোগ দিন'); return; }
+  holdOn64=!holdOn64;
+  if(typeof localStream!=='undefined'&&localStream){
+    localStream.getAudioTracks().forEach(function(tr){ tr.enabled=!holdOn64&&!(typeof muted!=='undefined'&&muted); });
+    localStream.getVideoTracks().forEach(function(tr){ tr.enabled=!holdOn64&&!(typeof camOff!=='undefined'&&camOff); });
+  }
+  sendCallSignal64('hold',{on:holdOn64});
+  var b=document.getElementById('ccHold64'); if(b) b.classList.toggle('on',holdOn64);
+  setCallState(holdOn64?'⏸ হোল্ডে আছে':t('inCall'));
+  toast(holdOn64?'⏸ কল হোল্ডে রাখা হয়েছে':'▶️ হোল্ড থেকে ফিরেছেন');
+}
+/* ---------- 11. Raise hand ---------- */
+function handCountSync64(){
+  var info=document.getElementById('callInfo'); if(!info) return;
+  var n=Object.keys(raisedHands64).filter(function(k){ return raisedHands64[k]; }).length;
+  var el=document.getElementById('handCount64');
+  if(!el){ el=document.createElement('div'); el.id='handCount64'; el.style.cssText='font-size:12.5px;margin-top:2px'; info.appendChild(el); }
+  el.textContent=n?('✋ '+n+' জন হাত তুলেছেন'):'';
+}
+function cssEsc64(s){ return (window.CSS&&CSS.escape)?CSS.escape(s):String(s).replace(/[^a-zA-Z0-9_-]/g,'\\$&'); }
+function tileHandBadge64(key,on){
+  var tile=document.getElementById('tile-'+cssEsc64(key)); if(!tile) return;
+  var ex=tile.querySelector('.handBadge64');
+  if(on&&!ex){ var s=document.createElement('span'); s.className='handBadge64'; s.textContent='✋'; tile.appendChild(s); }
+  if(!on&&ex) ex.remove();
+}
+function toggleHand64(){
+  if(typeof callCtx==='undefined'||!callCtx){ toast('আগে কলে যোগ দিন'); return; }
+  handOn64=!handOn64;
+  raisedHands64['me']=handOn64;
+  tileHandBadge64('me',handOn64);
+  sendCallSignal64('hand',{on:handOn64});
+  handCountSync64();
+  var b=document.getElementById('ccHand64'); if(b) b.classList.toggle('on',handOn64);
+  toast(handOn64?'✋ হাত তুলেছেন':'✋ হাত নামিয়েছেন');
+}
+/* ---------- 10. Grid / speaker view ---------- */
+function toggleView64(){
+  var grid=document.getElementById('tileGrid'); if(!grid) return;
+  speakerView64=!speakerView64;
+  grid.classList.toggle('speaker64',speakerView64);
+  grid.classList.toggle('many',grid.children.length>1);
+  var b=document.getElementById('ccView64'); if(b) b.classList.toggle('on',speakerView64);
+  toast(speakerView64?'▦ স্পিকার ভিউ — যিনি কথা বলছেন/সর্বশেষ স্ট্রিম বড়':'▦ গ্রিড ভিউ — সবাই সমান');
+}
+try{
+  var __at64=addTile;
+  addTile=function(key,name,stream,isVideo,isMe){
+    var r=__at64(key,name,stream,isVideo,isMe);
+    try{
+      if(stream&&!isMe&&speakerView64){
+        var grid=document.getElementById('tileGrid');
+        grid.querySelectorAll('.tile').forEach(function(x){ x.classList.remove('focus64'); });
+        var tile=document.getElementById('tile-'+cssEsc64(key));
+        if(tile) tile.classList.add('focus64');
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+/* ---------- 9. Add person to live call ---------- */
+function addPerson64(){
+  if(typeof callCtx==='undefined'||!callCtx||callCtx.kind!=='single'||!callPeer64||!callPeer64.key){ toast('শুধু চলমান ১-১ কলেই আরেকজন যোগ করা যায়'); return; }
+  var others=allContacts().filter(function(c){ return c.key!==callPeer64.key&&!c.demo; });
+  var demos=allContacts().filter(function(c){ return c.key!==callPeer64.key&&c.demo; });
+  var list=others.concat(demos);
+  if(!list.length){ toast('যোগ করার মতো কন্ট্যাক্ট নেই'); return; }
+  sheetChoice62({title:'👥 কাকে যোগ করবেন?',options:list.map(function(c){ return {label:c.name,value:c.key}; })}).then(function(pick){
+    if(!pick) return;
+    var peerKey=callPeer64.key, wasVideo=!!callCtx.video;
+    var peerC=contactByKey(peerKey), pickC=contactByKey(pick);
+    var gname=(peerC?peerC.name:'')+' + '+(pickC?pickC.name:'');
+    var g=createGroup(gname,[peerKey,pick]);
+    window.__addPersonLog64={gid:g?g.id:null,members:g?g.members.map(function(m){ return m.key; }):[]};
+    try{ endCallUI(); }catch(e){}
+    setTimeout(function(){ startGroupCall(g,wasVideo); },350);
+    toast('👥 গ্রুপ কলে রূপ নিচ্ছে…');
+  });
+}
+/* ---------- 7. Call waiting ---------- */
+function showWaitBar64(){
+  var wb=document.getElementById('waitBar64'); if(!wb||!waiting64) return;
+  document.getElementById('waitTxt64').textContent='📞 আরেকটি কল আসছে — '+(waiting64.info?waiting64.info.name:'')+' ('+(waiting64.video?'ভিডিও':'ভয়েস')+')';
+  wb.style.display='flex';
+  try{ beep(660,.15); }catch(e){}
+}
+function hideWaitBar64(){ var wb=document.getElementById('waitBar64'); if(wb) wb.style.display='none'; }
+function clearWaiting64(){ if(waitingTimer64){ clearTimeout(waitingTimer64); waitingTimer64=null; } waiting64=null; hideWaitBar64(); }
+function rejectWaiting64(){
+  if(!waiting64) return;
+  var w64=waiting64; clearWaiting64();
+  try{ logCall(w64.info?w64.info.name:'?','missed'); }catch(e){}
+  try{ w64.call.close(); }catch(e){}
+  if(w64.info&&w64.info.key){ try{ sendTo(w64.info.key,{type:'busy',from:myInfo()}); }catch(e){} }
+  toast('📵 ব্যস্ত দেখানো হয়েছে');
+}
+function acceptWaiting64(){
+  if(!waiting64) return;
+  var w64=waiting64; clearWaiting64();
+  suppressSummary64=true;
+  try{ endCallUI(); }catch(e){}
+  suppressSummary64=false;
+  incomingCtx={kind:'single',call:w64.call,from:w64.info,video:w64.video};
+  acceptIncoming();
+}
+try{
+  var __oic64=onIncomingCall;
+  onIncomingCall=function(call,info){
+    var md=(call&&call.metadata)||{};
+    if(typeof callCtx!=='undefined'&&callCtx&&md.kind!=='group'&&md.kind!=='live'&&info&&info.key){
+      waiting64={call:call,info:info,video:!!md.video};
+      showWaitBar64();
+      toast('📞 কলে থাকা অবস্থায় আরেকটি কল এসেছে');
+      waitingTimer64=setTimeout(function(){
+        if(waiting64){ var w64=waiting64; clearWaiting64();
+          try{ logCall(w64.info?w64.info.name:'?','missed'); }catch(e){}
+          try{ w64.call.close(); }catch(e){}
+          if(w64.info&&w64.info.key){ try{ sendTo(w64.info.key,{type:'busy',from:myInfo()}); }catch(e){} }
+        }
+      },20000);
+      return;
+    }
+    return __oic64(call,info);
+  };
+}catch(e){}
+/* ---------- 8. Voicemail on no-answer ---------- */
+function showVmBar64(key){
+  var vb=document.getElementById('vmBar64'); if(!vb) return;
+  vb.dataset.key=key; vb.style.display='flex';
+}
+function leaveVm64(key){
+  if(!key) return;
+  try{ endCallUI(); }catch(e){}
+  openChat(key);
+  sendMsg('text','📩 ভয়েসমেইল');
+  var mb=document.getElementById('micBtn');
+  if(mb) setTimeout(function(){ mb.click(); },250);
+}
+try{
+  var __sc64v=startCall;
+  startCall=async function(key,video){
+    var r=await __sc64v(key,video);
+    try{
+      var c=contactByKey(key);
+      if(c&&!c.demo&&typeof callCtx!=='undefined'&&callCtx&&callCtx.kind==='single'){
+        var myCall=callCtx.peers[key];
+        if(myCall) setTimeout(function(){
+          if(typeof callCtx!=='undefined'&&callCtx&&callCtx.peers&&callCtx.peers[key]===myCall&&!myCall._answered) showVmBar64(key);
+        },20000);
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+/* ---------- signals: hold / hand / busy ---------- */
+try{
+  var __hd64=handleData;
+  handleData=function(key,d){
+    if(d&&d.type==='hold'){
+      var hb=document.getElementById('holdBanner64');
+      if(hb){ hb.style.display=d.on?'block':'none'; if(d.on) hb.textContent='⏸ '+(d.from?d.from.name:'অপর পাশ')+' হোল্ডে রেখেছেন'; }
+      if(d.on) toast('⏸ অপর পাশ হোল্ডে রেখেছেন');
+      return;
+    }
+    if(d&&d.type==='hand'){
+      raisedHands64[key]=!!d.on;
+      tileHandBadge64(key,!!d.on);
+      handCountSync64();
+      return;
+    }
+    if(d&&d.type==='busy'){
+      toast('📵 ব্যস্ত আছে — পরে আবার চেষ্টা করুন');
+      if(typeof callCtx!=='undefined'&&callCtx&&callCtx.peers&&callCtx.peers[key]){ try{ endCallUI(); }catch(e){} }
+      return;
+    }
+    return __hd64(key,d);
+  };
+}catch(e){}
+/* ---------- 12. Missed-call quick actions ---------- */
+try{
+  var __rcl64=renderCallLog;
+  renderCallLog=function(){
+    var r=__rcl64();
+    try{
+      var el=document.getElementById('callLogList'); if(!el) return r;
+      el.querySelectorAll('.row').forEach(function(row,i){
+        var l=(S.callLog||[])[i]; if(!l||l.dir!=='missed'||row.querySelector('.missAct64')) return;
+        var c=allContacts().find(function(x){ return x.name===l.name; });
+        var g=(S.groups||[]).find(function(x){ return x.name===l.name; });
+        if(!c&&!g) return;
+        var wrap=document.createElement('span'); wrap.className='missAct64'; wrap.style.cssText='display:flex;gap:6px;margin-left:8px';
+        var b1=document.createElement('button'); b1.className='btn-sm'; b1.textContent='📞 কল ব্যাক';
+        var b2=document.createElement('button'); b2.className='btn-sm'; b2.textContent='💬 মেসেজ';
+        if(c){ b1.onclick=function(ev){ ev.stopPropagation(); startCall(c.key,false); }; b2.onclick=function(ev){ ev.stopPropagation(); openChat(c.key); }; }
+        else { b1.onclick=function(ev){ ev.stopPropagation(); startGroupCall(g,false); }; b2.onclick=function(ev){ ev.stopPropagation(); openGroup(g.id); }; }
+        wrap.appendChild(b1); wrap.appendChild(b2); row.appendChild(wrap);
+      });
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+/* ---------- 15. Call-end summary ---------- */
+function fmtDur64(s){ s=Math.max(0,+s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function showSummary64(had,secs,q){
+  var m=document.getElementById('summaryModal64');
+  if(!m){
+    m=document.createElement('div'); m.id='summaryModal64';
+    m.innerHTML='<div class="sheetBox62" style="width:100%"><h3>📞 কল শেষ</h3><div id="sumBody64" style="font-size:14.5px;line-height:1.7"></div>'
+      +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn-sm" id="sumAgain64">📞 আবার কল</button><button class="btn-sm" id="sumMsg64">💬 মেসেজ পাঠান</button><button class="btn-ghost" id="sumClose64">বন্ধ</button></div></div>';
+    document.body.appendChild(m);
+    m.querySelector('#sumClose64').onclick=function(){ m.classList.remove('open'); };
+    m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('open'); });
+  }
+  document.getElementById('sumBody64').innerHTML='<div><b>'+esc(had.title||'')+'</b></div><div>⏱️ স্থায়িত্ব: '+fmtDur64(secs)+'</div>'+(q?'<div>কোয়ালিটি: '+esc(q)+'</div>':'');
+  var again=m.querySelector('#sumAgain64'), msg=m.querySelector('#sumMsg64');
+  if(had.kind==='single'&&had.peerKey){
+    again.style.display=''; msg.style.display='';
+    again.onclick=function(){ m.classList.remove('open'); startCall(had.peerKey,!!had.video); };
+    msg.onclick=function(){ m.classList.remove('open'); openChat(had.peerKey); };
+  } else if(had.kind==='group'&&had.gid){
+    again.style.display='none'; msg.style.display='';
+    msg.onclick=function(){ m.classList.remove('open'); openGroup(had.gid); };
+  } else { again.style.display='none'; msg.style.display='none'; }
+  m.classList.add('open');
+}
+try{
+  var __ec64=endCallUI;
+  endCallUI=function(){
+    var had=null, secs=0, q='';
+    try{
+      if(typeof callCtx!=='undefined'&&callCtx){
+        had={title:callCtx.title,kind:callCtx.kind,video:!!callCtx.video,
+          peerKey:(callPeer64&&callPeer64.kind==='single')?callPeer64.key:(callCtx.peers?Object.keys(callCtx.peers)[0]:null),
+          gid:callCtx.room?callCtx.room.replace('room-',''):(callPeer64&&callPeer64.kind==='group'?callPeer64.gid:null)};
+        secs=(typeof callSecs!=='undefined')?callSecs:0;
+        var qe=document.getElementById('qMeter64'); q=qe?qe.textContent:'';
+      }
+    }catch(e){}
+    var r=__ec64();
+    try{
+      holdOn64=false; handOn64=false; raisedHands64={}; lowData64=false;
+      var hb2=document.getElementById('holdBanner64'); if(hb2) hb2.style.display='none';
+      var vmb=document.getElementById('vmBar64'); if(vmb) vmb.style.display='none';
+      clearWaiting64();
+      if(had&&!suppressSummary64&&(secs>0||had.peerKey)) showSummary64(had,secs,q);
+      callPeer64=null;
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+window.__v64={pip64:pip64,toggleCallChat64:toggleCallChat64,renderCallChat64:renderCallChat64,sendCallChat64:sendCallChat64,updateQuality64:updateQuality64,toggleNoise64:toggleNoise64,toggleLowData64:toggleLowData64,flipCam64:flipCam64,toggleMirror64:toggleMirror64,shareScreen64:shareScreen64,toggleHold64:toggleHold64,toggleHand64:toggleHand64,toggleView64:toggleView64,addPerson64:addPerson64,rejectWaiting64:rejectWaiting64,acceptWaiting64:acceptWaiting64,showVmBar64:showVmBar64,leaveVm64:leaveVm64,showSummary64:showSummary64,getCallPeer64:function(){ return callPeer64; },setCallPeer64:function(v){ callPeer64=v; },getWaiting64:function(){ return waiting64; },fmtDur64:fmtDur64};
+})();
 </script>
 
 </body>
