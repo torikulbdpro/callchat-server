@@ -17,6 +17,7 @@ const PORT = 18099;
 const BASE = `http://127.0.0.1:${PORT}`;
 process.env.PORT = String(PORT);
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'callchat-test-'));
+process.env.RATE_LOCK_BASE_S = '2'; // v6.2: keep the lockout test fast (prod default 30s)
 
 const { server, store } = require('../server');
 
@@ -199,6 +200,32 @@ function wsConnect(token) {
     ck('offline callee: caller gets call-offline', !!offNote && offNote.from.username === 'offline_ola');
     const ackOff2 = await wsA.waitFor(d => d.type === 'signal-ack' && d.signalType === 'call-invite' && d.delivered === false, 4000).catch(() => null);
     ck('offline callee: invite ack delivered=false', !!ackOff2);
+
+    // --- v6.2: /api/ice returns a usable ICE config (defaults without CF env) ---
+    const iceCfg = await api('GET', '/api/ice');
+    ck('GET /api/ice 200 with iceServers array', iceCfg.status === 200 && Array.isArray(iceCfg.body.iceServers) && iceCfg.body.iceServers.length >= 2 && !!iceCfg.body.iceServers[0].urls, 'source=' + (iceCfg.body && iceCfg.body.source));
+    ck('GET /api/ice source=default without CF env', iceCfg.body.source === 'default');
+
+    // --- v6.2: login lockout with backoff (CC-SEC-001) ---
+    const regL = await api('POST', '/api/register', { name: 'Lock Test', identifier: 'lock_user', password: 'secret123' });
+    ck('register lock-test user', regL.status === 201);
+    let all401 = true;
+    for (let i = 0; i < 5; i++) { const w = await api('POST', '/api/login', { identifier: 'lock_user', password: 'wrongpass' }); if (w.status !== 401) all401 = false; }
+    ck('5 wrong logins all 401 (no lockout before threshold)', all401);
+    const locked = await api('POST', '/api/login', { identifier: 'lock_user', password: 'secret123' });
+    ck('6th attempt locked out (429) even with correct password', locked.status === 429 && locked.body.error === 'locked' && typeof locked.body.retryAfter === 'number', 'retryAfter=' + (locked.body && locked.body.retryAfter));
+    const otherUnaffected = await api('POST', '/api/login', { identifier: 'rahim_test', password: 'secret123' });
+    ck('lockout is per-account (other user still logs in)', otherUnaffected.status === 200);
+    await sleep(2300); // test lock base is 2s
+    const afterLock = await api('POST', '/api/login', { identifier: 'lock_user', password: 'secret123' });
+    ck('login works again after backoff expires', afterLock.status === 200 && !!afterLock.body.token);
+
+    // --- v6.2: register rate limit per identifier ---
+    let lastSpam = null;
+    for (let i = 0; i < 6; i++) { lastSpam = await api('POST', '/api/register', { name: 'Spam', identifier: 'spam_user', password: 'secret123' }); }
+    ck('register spam: 6th attempt for same identifier is 429', lastSpam.status === 429 && lastSpam.body.error === 'too_many', 'status=' + lastSpam.status);
+    const normalReg = await api('POST', '/api/register', { name: 'Normal Nina', identifier: 'normal_nina', password: 'secret123' });
+    ck('register limit is per-identifier (fresh identifier still works)', normalReg.status === 201);
 
     wsA.close(); wsB2.close();
   } catch (e) {
