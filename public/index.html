@@ -853,6 +853,7 @@ function addTile(key,name,stream,isVideo,isMe){
   let tile=document.getElementById('tile-'+CSS.escape(key));
   if(!tile){ tile=document.createElement('div'); tile.className='tile'+(isMe?' me':''); tile.id='tile-'+CSS.escape(key); tile.innerHTML=`<span class="tav">${esc(initials(name))}</span><span class="tname">${esc(name)}</span>`; grid.appendChild(tile); }
   if(stream&&(isVideo||stream.getVideoTracks().length)){ let v=tile.querySelector('video'); if(!v){ v=document.createElement('video'); v.autoplay=true; v.playsInline=true; if(isMe) v.muted=true; tile.prepend(v); } v.srcObject=stream; const av=tile.querySelector('.tav'); if(av) av.style.display='none'; }
+  else if(stream&&stream.getAudioTracks().length){ let au=tile.querySelector('audio'); if(!au){ au=document.createElement('audio'); au.autoplay=true; au.setAttribute('playsinline',''); tile.appendChild(au); } au.srcObject=stream; }
   grid.classList.toggle('many', grid.children.length>1);
 }
 function removeTile(key){ const tile=document.getElementById('tile-'+CSS.escape(key)); if(tile) tile.remove(); const grid=document.getElementById('tileGrid'); grid.classList.toggle('many', grid.children.length>1); }
