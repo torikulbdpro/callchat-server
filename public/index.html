@@ -9321,6 +9321,10 @@ try{
       if(d.type==='game-state66'){ onGameState66(key,d); return; }
       if(d.type==='game-end66'){ onGameEnd66(key,d); return; }
       if(d.type==='game-decline66'){ onGameDecline66(key,d); return; }
+      if(d.type==='game-start69'){ onGameStart69(key,d); return; }
+      if(d.type==='game-avpic69'){ onGameAvPic69(key,d); return; }
+      if(d.type==='game-av69'){ onGameAvState69(key,d); return; }
+      if(d.type==='game-lobby-cancel69'){ onGameLobbyCancel69(key,d); return; }
     }
     return __hd66(key,d);
   };
@@ -10498,7 +10502,8 @@ function gameStatePayload66(){
 }
 function startGameSession66(opts){
   game66={g:opts.g,gid:opts.gid,mode:opts.mode,peerKey:opts.peerKey||'',peerName:opts.peerName||'',grpId:opts.grpId||'',host:!!opts.host,me:(opts.me===undefined?0:opts.me),
-    state:(opts.g==='ludo')?ludoNew66():tttNew66(),over:false};
+    state:(opts.g==='ludo')?ludoStateFor69(opts):tttNew66(),over:false};
+  if(opts.g==='ludo') ludoSetupSession69(opts);
   openGameScr66();
   updateGameChip66();
   if(game66.mode==='online'&&game66.host) gameSend66(gameStatePayload66());
@@ -10539,6 +10544,7 @@ function postGameResult66(text){
 }
 function gameWinText66(){
   if(game66.g==='ludo'){
+    if(game66.seats69) return ludoWinText69();
     var w=game66.state.winner;
     var wname=(game66.mode==='online')?((w===game66.me)?(S.profile?S.profile.name:''):gamePeerName66()):(game66.mode==='bot'?(w===0?(S.profile?S.profile.name:''):L4('কম্পিউটার','Computer')):(w===0?L4('লাল খেলোয়াড়','Red player'):L4('নীল খেলোয়াড়','Blue player')));
     return '🏆 '+L4('লুডু: ','Ludo: ')+wname+' '+L4('জিতেছেন!','won!');
@@ -10564,12 +10570,14 @@ function finishIfOver66(wasMover){
 /* ---------- লুডু চাল ---------- */
 function myTurn66(){
   if(!game66) return false;
+  if(game66.g==='ludo'&&game66.seats69) return ludoMyTurn69();
   if(game66.mode==='local') return true;
   if(game66.mode==='bot') return game66.state.turn===0;
   return game66.state.turn===game66.me;
 }
 function rollDice66(){
   if(!game66||game66.g!=='ludo'||game66.state.over||game66.state.dice) return;
+  if(game66.seats69){ rollDice69(); return; }
   if(!myTurn66()){ toast(L4('এখন অপর পাশের পালা','It is the other side’s turn')); return; }
   var d=1+Math.floor(Math.random()*6);
   ludoRoll66(game66.state,d);
@@ -10584,6 +10592,7 @@ function rollDice66(){
 }
 function doLudoMove66(ti){
   if(!game66||game66.g!=='ludo') return;
+  if(game66.seats69){ doLudoMove69(ti); return; }
   var st=game66.state, player=st.turn, dice=st.dice;
   if(ti>=0&&ludoMovable66(st,player,dice).indexOf(ti)<0) return;
   ludoApply66(st,player,ti,dice);
@@ -10600,6 +10609,7 @@ function botLudoMove66(){
   doLudoMove66(ti);
 }
 function maybeBot66(){
+  if(game66&&game66.g==='ludo'&&game66.seats69){ maybeLudoBot69(); return; }
   if(!game66||game66.mode!=='bot'||game66.state.over) return;
   if(game66.g==='ludo'&&game66.state.turn===1) setTimeout(function(){ if(game66&&!game66.state.dice) rollDice66(); },700);
   if(game66.g==='ttt'&&game66.state.turn===1) setTimeout(function(){
@@ -10634,6 +10644,7 @@ function onGameAccept66(key,d){
 }
 function onGameDice66(key,d){
   if(!gameSessMatch66(d)||game66.g!=='ludo') return;
+  if(game66.seats69){ ludoRoll69(game66.state,d.dice); renderGame66(); return; }
   ludoRoll66(game66.state,d.dice);
   renderGame66();
   if(!ludoMovable66(game66.state,game66.state.turn,d.dice).length) toast('🎲 '+d.dice+' — '+L4('অপর পাশের কোনো চাল নেই','no move for the other side'));
@@ -10643,6 +10654,7 @@ function onGameMove66(key,d){
   if(!gameSessMatch66(d)) return;
   if(game66.g==='ludo'){
     var st=game66.state;
+    if(game66.seats69){ ludoApply69(st,st.turn,(d.ti===undefined?-1:d.ti),st.dice||d.dice||0); if(game66.host) gameSend66(gameStatePayload66()); if(!finishIfOver66(false)){ renderGame66(); maybeLudoBot69(); } return; }
     ludoApply66(st,st.turn,(d.ti===undefined?-1:d.ti),st.dice||d.dice||0);
     if(game66.host) gameSend66(gameStatePayload66());
     if(!finishIfOver66(false)) renderGame66();
@@ -10655,6 +10667,11 @@ function onGameMove66(key,d){
 function onGameState66(key,d){
   if(!gameSessMatch66(d)) return;
   if(game66.host) return; /* হোস্টের state-ই চূড়ান্ত; হোস্ট অন্যের state নেয় না */
+  if(game66.g==='ludo'&&d.state&&d.state.v===69){
+    if(d.seats&&!game66.seats69){ game66.seats69=d.seats; var __ms69=-1; d.seats.forEach(function(s,ix){ if(s.key&&s.key===(typeof myKey==='function'?myKey():'')) __ms69=ix; }); game66.meSlot69=__ms69>=0?__ms69:(game66.me||0); game66.myCanon69=d.seats[game66.meSlot69]?d.seats[game66.meSlot69].canon:0; }
+    if(d.avs) game66.avs69=d.avs;
+    game66.state=d.state; renderGame66(); maybeLudoBot69(); return;
+  }
   if(d.state){ game66.state=d.state; renderGame66(); }
 }
 function onGameEnd66(key,d){
@@ -10686,17 +10703,19 @@ function gameChallengeMenu66(){
     {label:'🎲 '+L4('লুডু','Ludo'),value:'ludo'},
     {label:'⭕ '+L4('কাটাকুটি','Tic-Tac-Toe'),value:'ttt'}]}).then(function(pick){
     if(!pick) return;
-    var gid='gm'+Date.now().toString(36)+Math.floor(Math.random()*999);
     var isGrp=cid.indexOf('grp:')===0;
     var peerKey=isGrp?'':cid;
+    if(pick==='ludo'){ openLudoOnlineSetup69(cid,isGrp,peerKey); return; }
+    var gid='gm'+Date.now().toString(36)+Math.floor(Math.random()*999);
     pendingGame66[gid]={peerKey:peerKey,grpId:isGrp?cid.slice(4):'',g:pick};
-    sendKind('game',(pick==='ludo'?'🎲 '+L4('লুডু খেলার আমন্ত্রণ','Ludo challenge'):'⭕ '+L4('কাটাকুটি খেলার আমন্ত্রণ','Tic-Tac-Toe challenge')),{game:{g:pick,gid:gid,host:(typeof myKey==='function')?myKey():''}});
+    sendKind('game','⭕ '+L4('কাটাকুটি খেলার আমন্ত্রণ','Tic-Tac-Toe challenge'),{game:{g:pick,gid:gid,host:(typeof myKey==='function')?myKey():''}});
     if(peerKey){ try{ sendTo(peerKey,{type:'game-invite66',gid:gid,g:pick,from:myInfo()}); }catch(e){} }
     toast('🎲 '+L4('আমন্ত্রণ পাঠানো হয়েছে — অপর পাশ যোগ দিলে খেলা শুরু হবে','Invite sent — the game starts when they join'));
   });
 }
 function acceptGame66(m,chatKey,isGrp){
   if(!m.game||!m.game.gid) return;
+  if(m.game.ludo69){ joinLudoLobby69(m,chatKey,isGrp); return; }
   if(game66&&game66.gid===m.game.gid){ openGameScr66(); return; }
   var hostKey=m.game.host||chatKey;
   startGameSession66({g:m.game.g,gid:m.game.gid,mode:'online',peerKey:hostKey,grpId:isGrp?(chatKey||'').replace('grp:',''):'',host:false,me:1});
@@ -10790,7 +10809,7 @@ function openGameScr66(){
     };
     scr.querySelector('#gameAgain66').onclick=function(){
       if(!game66) return;
-      game66.state=(game66.g==='ludo')?ludoNew66():tttNew66(); game66.over=false;
+      game66.state=(game66.g==='ludo')?(game66.seats69?ludoNew69(game66.state.players):ludoNew66()):tttNew66(); game66.over=false;
       if(game66.mode==='online'&&game66.host) gameSend66(gameStatePayload66());
       renderGame66(); maybeBot66();
     };
@@ -10802,7 +10821,7 @@ function renderGame66(){
   var body=$4('gameBody66'); if(!body) return;
   var t=$4('gameTitle66');
   if(t) t.textContent=(game66.g==='ludo'?'🎲 '+L4('লুডু','Ludo'):'⭕ '+L4('কাটাকুটি','Tic-Tac-Toe'))+' • '+gamePeerName66();
-  if(game66.g==='ludo') renderLudo66(body); else renderTtt66(body);
+  if(game66.g==='ludo'){ if(game66.seats69) renderLudo69(body); else renderLudo66(body); } else renderTtt66(body);
 }
 var DICE_FACE66=['','⚀','⚁','⚂','⚃','⚄','⚅'];
 function renderLudo66(body){
@@ -11018,7 +11037,8 @@ function openGames66(){
    +'<div style="font-weight:800;margin-bottom:6px">🎲 '+L4('লুডু','Ludo')+'</div>'
    +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">'
    +'<button class="btn-sm" data-gm66="ludo-bot">🤖 '+L4('কম্পিউটারের সাথে','Vs Computer')+'</button>'
-   +'<button class="btn-sm" data-gm66="ludo-local">👥 '+L4('একই ডিভাইসে ২ জন','2P Same Device')+'</button>'
+       +'<button class="btn-sm" data-gm66="ludo-local">👥 '+L4('একই ডিভাইসে ২ জন','2P Same Device')+'</button>'
+   +'<button class="btn-sm" data-gm66="ludo-setup">🎛️ '+L4('সেটআপ (২–৪ জন)','Setup (2–4 players)')+'</button>'
    +(inChat?'<button class="btn-sm" data-gm66="ludo-online">🌐 '+L4('এই চ্যাটে চ্যালেঞ্জ','Challenge in this chat')+'</button>':'')
    +'</div>'
    +'<div style="font-weight:800;margin-bottom:6px">⭕ '+L4('কাটাকুটি','Tic-Tac-Toe')+'</div>'
@@ -11044,6 +11064,7 @@ function openGames66(){
     else if(v==='ludo-local') startGameSession66({g:'ludo',gid:'loc'+Date.now(),mode:'local',me:0});
     else if(v==='ttt-bot') startGameSession66({g:'ttt',gid:'bot'+Date.now(),mode:'bot',me:0});
     else if(v==='ttt-local') startGameSession66({g:'ttt',gid:'loc'+Date.now(),mode:'local',me:0});
+    else if(v==='ludo-setup') openLudoSetup69();
     else if(v==='ludo-online'||v==='ttt-online') gameChallengeMenu66();
     else if(v==='snake') openSnake66();
     else if(v==='2048') open204866();
@@ -11053,6 +11074,747 @@ function openGames66(){
 window.__v66games={ludoNew66:ludoNew66,ludoMovable66:ludoMovable66,ludoApply66:ludoApply66,ludoRoll66:ludoRoll66,ludoBotPick66:ludoBotPick66,ludoAbs66:ludoAbs66,tttNew66:tttNew66,tttApply66:tttApply66,tttBotPick66:tttBotPick66,tttWinner66:tttWinner66,startGameSession66:startGameSession66,get game66(){ return game66; },openGames66:openGames66,acceptGame66:acceptGame66};
 
 </script>
+<script>
+/* ================= v6.9 (suffix 69) — লুডু আপগ্রেড =================
+   ১) ওরিয়েন্টেশন: প্রতিটি খেলোয়াড় নিজের ঘর/গুটি নিজের দিকে (বোর্ডের নিচে) দেখে —
+      বোর্ড রেন্ডার দর্শক অনুযায়ী ঘোরে (view rotation), গেম-স্টেট canonical থাকে।
+   ২) সিট কাস্টম: খেলার আগে ২/৩/৪ জন বেছে নেওয়া যায়; প্রতি সিটে মানুষ (একই ডিভাইস) /
+      কম্পিউটার (বট) / অনলাইন বন্ধু / বন্ধ। স্ট্যান্ডার্ড বোর্ডে সর্বোচ্চ ৪ জন —
+      ৫–৬ জনের জন্য আলাদা বড় বোর্ড লাগবে (ভবিষ্যৎ বিল্ড)।
+   ৩) অনলাইন লবি: হোস্ট সিটে বন্ধুকে আমন্ত্রণ জানায়; সবাই এলে (বা হোস্ট আগেই শুরু করলে
+      খালি সিটে বট) খেলা শুরু; হোস্ট-অথরিটেটিভ স্টেট সবার কাছে যায়; অনলাইন খেলায়ও
+      বট সিট থাকতে পারে (শুধু হোস্ট বট চালায়)।
+   ৪) সিটে উপস্থিতি: ঘরে ও সিট প্যানেলে খেলোয়াড়ের ছবি (ডিফল্ট: প্রোফাইল ছবি;
+      গ্যালারি/ক্যামেরা দিয়ে বদলানো যায়, ≤160px, অনলাইনে সবার কাছে সিঙ্ক হয়)।
+   ৫) গেম ভয়েস/ভিডিও (অনলাইন): 🎙️ টগলে খেলোয়াড়দের মধ্যে ভয়েস চ্যানেল — বিদ্যমান
+      গ্রুপ-কল mesh-এর একই PeerJS media পথ ব্যবহার করে (kind:'gameav'); 📷 টগলে নিজের
+      লাইভ ক্যামেরা সিটে দেখা যায়। সাধারণ কল চললে গেম চ্যানেল খোলে না (হাইজ্যাক নয়);
+      সাধারণ কল শুরু হলে গেম চ্যানেল নিজে থেকে বন্ধ হয়। */
+function L69(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+
+/* ================= লুডু ইঞ্জিন 69 (২–৪ খেলোয়াড়, খাঁটি লজিক) ================= */
+var LUDO_START69=[0,13,26,39];
+var LUDO_SAFE69={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
+var LUDO_COLORS69=['#d23b2e','#2e9e4f','#1565c0','#ef8f00'];
+var LUDO_TINTS69=['#f6d5d2','#d8eedd','#cfdef3','#fdeec9'];
+var LUDO_BASE69=[[[1,1],[1,4],[4,1],[4,4]],[[1,10],[1,13],[4,10],[4,13]],[[10,10],[10,13],[13,10],[13,13]],[[10,1],[10,4],[13,1],[13,4]]];
+var LUDO_HOME69=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
+var LUDO_BASEC69=[[3,3],[3,11],[11,11],[11,3]]; /* ঘরের কেন্দ্র (canonical) */
+function ludoCName69(cn){ return [L69('লাল','Red'),L69('সবুজ','Green'),L69('নীল','Blue'),L69('হলুদ','Yellow')][cn]||''; }
+function ludoNew69(players){
+  return {v:69,players:players.slice(),pos:players.map(function(){ return [-1,-1,-1,-1]; }),turn:0,dice:0,sixes:0,over:false,winner:-1};
+}
+function ludoAbs69(st,slot,rel){ return (LUDO_START69[st.players[slot]]+rel)%52; }
+function ludoMovable69(st,slot,dice){
+  var out=[];
+  if(st.over||!dice||st.sixes>=3) return out;
+  for(var ti=0;ti<4;ti++){
+    var rel=st.pos[slot][ti];
+    if(rel===-1){ if(dice===6) out.push(ti); }
+    else if(rel<56&&rel+dice<=56) out.push(ti);
+  }
+  return out;
+}
+function ludoRoll69(st,dice){ st.dice=dice; if(dice===6) st.sixes++; else st.sixes=0; return st; }
+/* ti=-1 মানে পাস */
+function ludoApply69(st,slot,ti,dice){
+  var ev={extra:false,captured:false,finished:false,win:false,passed:false};
+  if(st.over) return ev;
+  if(ti>=0){
+    var rel=st.pos[slot][ti];
+    if(rel===-1){ st.pos[slot][ti]=0; }
+    else{
+      var nr=rel+dice; st.pos[slot][ti]=nr;
+      if(nr===56){ ev.finished=true; }
+      else if(nr<=50){
+        var abs=ludoAbs69(st,slot,nr);
+        if(!LUDO_SAFE69[abs]){
+          for(var os=0;os<st.players.length;os++){
+            if(os===slot) continue;
+            for(var k=0;k<4;k++){
+              var orel=st.pos[os][k];
+              if(orel>=0&&orel<=50&&ludoAbs69(st,os,orel)===abs){ st.pos[os][k]=-1; ev.captured=true; }
+            }
+          }
+        }
+      }
+    }
+    if(st.pos[slot].every(function(r){ return r===56; })){ ev.win=true; st.over=true; st.winner=slot; }
+  } else ev.passed=true;
+  ev.extra=!ev.win&&(dice===6||ev.captured||ev.finished);
+  if(!ev.extra&&!ev.win){ st.turn=(slot+1)%st.players.length; st.sixes=0; }
+  st.dice=0;
+  return ev;
+}
+function ludoBotPick69(st,slot,dice){
+  var mv=ludoMovable69(st,slot,dice); if(!mv.length) return -1;
+  var best=mv[0],bestScore=-1e9;
+  mv.forEach(function(ti){
+    var rel=st.pos[slot][ti], score=0, nr=(rel===-1)?0:rel+dice;
+    if(rel===-1) score=50;
+    if(nr===56) score=100;
+    else if(nr<=50){
+      var abs=ludoAbs69(st,slot,nr), cap=false;
+      if(!LUDO_SAFE69[abs]) for(var os=0;os<st.players.length&&!cap;os++){ if(os===slot) continue; for(var k=0;k<4;k++){ var orel=st.pos[os][k]; if(orel>=0&&orel<=50&&ludoAbs69(st,os,orel)===abs){ cap=true; break; } } }
+      if(cap) score=80;
+      if(LUDO_SAFE69[abs]) score+=10;
+      score+=nr/10;
+    } else score+=nr/10;
+    if(score>bestScore){ bestScore=score; best=ti; }
+  });
+  return best;
+}
+/* ---------- ভিউ রোটেশন: canonical সেল -> দর্শকের সেল ---------- */
+function ludoRotCW69(r,c){ return [c,14-r]; }
+function ludoViewK69(myCanon){ return (3-myCanon+4)%4; } /* নিজের ঘর নিচে (BL আসনে) আনতে CW ঘূর্ণন সংখ্যা */
+function ludoToView69(r,c,k){ var p=[r,c]; for(var i=0;i<k;i++) p=ludoRotCW69(p[0],p[1]); return p; }
+function ludoToCanon69(r,c,k){ var p=[r,c],n=(4-k)%4; for(var i=0;i<n;i++) p=ludoRotCW69(p[0],p[1]); return p; }
+
+/* ================= সিট / সেশন ================= */
+function ludoCanonOrder69(n){ return n===2?[0,2]:(n===3?[0,1,2]:[0,1,2,3]); }
+function buildSeats69(n,types){
+  var order=ludoCanonOrder69(n), seats=[];
+  order.forEach(function(cn,ix){
+    var tp=(types&&types[ix])||(ix===0?'human':'bot');
+    if(tp==='closed') return;
+    seats.push({type:tp,canon:cn});
+  });
+  if(!seats.length) seats.push({type:'human',canon:0});
+  return seats;
+}
+function ludoDefaultSeats69(opts){
+  if(opts.seats) return opts.seats;
+  if(opts.mode==='bot') return [{type:'human',canon:0,name:''},{type:'bot',canon:2,name:''}];
+  if(opts.mode==='local') return [{type:'human',canon:0,name:''},{type:'human',canon:2,name:''}];
+  return [{type:'online',canon:0,name:''},{type:'online',canon:2,name:''}];
+}
+function ludoStateFor69(opts){ var seats=ludoDefaultSeats69(opts); return ludoNew69(seats.map(function(s){ return s.canon; })); }
+function ludoSeatDefName69(seat,ix){
+  if(seat.type==='bot') return L69('কম্পিউটার','Computer');
+  if(seat.type==='online') return ludoCName69(seat.canon);
+  return ix===0?(S.profile?S.profile.name:L69('আপনি','You')):L69('খেলোয়াড় ','Player ')+(ix+1);
+}
+function ludoSetupSession69(opts){
+  var seats=ludoDefaultSeats69(opts);
+  game66.seats69=seats;
+  var ms=(opts.meSlot!==undefined)?opts.meSlot:((opts.me===undefined)?0:opts.me);
+  game66.meSlot69=ms;
+  game66.myCanon69=seats[ms]?seats[ms].canon:0;
+  game66.avs69=opts.avs?JSON.parse(JSON.stringify(opts.avs)):{};
+  game66.guests69={};
+  seats.forEach(function(s,ix){
+    if(game66.mode==='online'){
+      if(ix===ms){ s.key=(typeof myKey==='function')?myKey():s.key; if(!s.name) s.name=(S.profile?S.profile.name:''); }
+      else if(s.type==='online'){
+        if(!s.key&&game66.peerKey) s.key=game66.peerKey;
+        if(s.key) game66.guests69[ix]=s.key;
+        if(!s.name&&s.key){ var c=contactByKey(s.key); if(c) s.name=c.name; }
+      }
+    }
+    if(!s.name) s.name=ludoSeatDefName69(s,ix);
+    if(s.key&&!game66.avs69[ix]){ var c2=contactByKey(s.key); if(c2&&c2.avatar) game66.avs69[ix]=c2.avatar; }
+  });
+  var myAv=ludoMyAv69(); if(myAv) game66.avs69[ms]=myAv;
+  if(game66.mode==='online'&&!game66.host){ setTimeout(function(){ ludoSyncAv69(); },400); }
+}
+function ludoSeatLabel69(ix){
+  if(!game66||!game66.seats69||!game66.seats69[ix]) return '';
+  var s=game66.seats69[ix];
+  if(game66.mode!=='local'&&ix===game66.meSlot69) return L69('আপনি','You');
+  return s.name||ludoCName69(s.canon);
+}
+function ludoMyTurn69(){
+  if(!game66||!game66.seats69||game66.state.over) return false;
+  var seat=game66.seats69[game66.state.turn]; if(!seat) return false;
+  if(game66.mode==='online') return game66.state.turn===game66.meSlot69;
+  return seat.type==='human';
+}
+function ludoIsBotTurn69(){
+  if(!game66||!game66.seats69||game66.state.over) return false;
+  var seat=game66.seats69[game66.state.turn];
+  if(!seat||seat.type!=='bot') return false;
+  if(game66.mode==='online'&&!game66.host) return false; /* অনলাইনে বট শুধু হোস্ট চালায় */
+  return true;
+}
+function ludoWinText69(){
+  var w=game66.state.winner;
+  return '🏆 '+L69('লুডু: ','Ludo: ')+ludoSeatLabel69(w)+' '+L69('জিতেছেন!','won!');
+}
+/* ---------- চাল ---------- */
+function rollDice69(){
+  if(!game66||game66.g!=='ludo'||!game66.seats69) return;
+  var st=game66.state;
+  if(st.over||st.dice) return;
+  if(!ludoMyTurn69()&&!ludoIsBotTurn69()){ toast(L69('এখন অন্যের পালা','It is another player’s turn')); return; }
+  var d=1+Math.floor(Math.random()*6);
+  ludoRoll69(st,d);
+  if(game66.mode==='online') gameSend66({type:'game-dice66',gid:game66.gid,g:'ludo',dice:d});
+  renderGame66();
+  var mv=ludoMovable69(st,st.turn,d);
+  if(!mv.length){
+    toast('🎲 '+d+' — '+L69('কোনো চাল নেই, পালা বদল','no move possible, turn passes'));
+    setTimeout(function(){ doLudoMove69(-1); },900);
+  } else if(ludoIsBotTurn69()){ setTimeout(botLudoMove69,650); }
+}
+function doLudoMove69(ti){
+  if(!game66||game66.g!=='ludo'||!game66.seats69) return;
+  var st=game66.state, slot=st.turn, dice=st.dice;
+  if(ti>=0&&ludoMovable69(st,slot,dice).indexOf(ti)<0) return;
+  ludoApply69(st,slot,ti,dice);
+  if(game66.mode==='online'){
+    gameSend66({type:'game-move66',gid:game66.gid,g:'ludo',ti:ti});
+    if(game66.host) gameSend66(gameStatePayload66());
+  }
+  if(!finishIfOver66(true)){ renderGame66(); maybeLudoBot69(); }
+}
+function botLudoMove69(){
+  if(!game66||game66.g!=='ludo'||!game66.seats69||game66.state.over) return;
+  if(!ludoIsBotTurn69()) return;
+  if(!game66.state.dice){ rollDice69(); return; }
+  var ti=ludoBotPick69(game66.state,game66.state.turn,game66.state.dice);
+  doLudoMove69(ti);
+}
+function maybeLudoBot69(){
+  if(!game66||game66.g!=='ludo'||!game66.seats69||game66.state.over) return;
+  if(ludoIsBotTurn69()) setTimeout(function(){ if(game66&&game66.seats69&&!game66.state.dice) rollDice69(); },700);
+}
+
+/* ================= রেন্ডার (ঘোরানো বোর্ড + সিট প্যানেল) ================= */
+function ludoCanonOwner69(r,c){
+  if(r<6&&c<6) return 0; if(r<6&&c>8) return 1; if(r>8&&c>8) return 2; if(r>8&&c<6) return 3; return -1;
+}
+function renderLudo69(body){
+  var st=game66.state, seats=game66.seats69;
+  var k=ludoViewK69(game66.myCanon69||0);
+  var turnSeat=seats[st.turn];
+  var turnName=st.over?ludoWinText69():(ludoSeatLabel69(st.turn)+L69('র পালা','’s turn')+(st.dice?' • 🎲 '+st.dice:''));
+  var html='<div style="text-align:center;font-weight:800;font-size:15.5px;margin-bottom:8px">'+esc(turnName)+'</div>';
+  /* অনলাইন ভয়েস/ভিডিও বার */
+  if(game66.mode==='online') html+=ludoAvBarHtml69();
+  /* সিট প্যানেল */
+  html+='<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px">';
+  seats.forEach(function(s,ix){ html+=ludoSeatCardHtml69(s,ix); });
+  html+='</div>';
+  /* canonical গ্রিড */
+  var grid=[];
+  for(var r0=0;r0<15;r0++){ grid.push([]); for(var c0=0;c0<15;c0++) grid[r0].push(null); }
+  LUDO_PATH66.forEach(function(p,i){ grid[p[0]][p[1]]={t:'p',i:i}; });
+  LUDO_HOME69.forEach(function(hs,cn){ hs.forEach(function(p2){ grid[p2[0]][p2[1]]={t:'h',p:cn}; }); });
+  grid[7][7]={t:'c'};
+  var slotByCanon={}; seats.forEach(function(s,ix){ slotByCanon[s.canon]=ix; });
+  var tokAt={};
+  seats.forEach(function(s,ix){
+    st.pos[ix].forEach(function(rel,ti){
+      var key=null;
+      if(rel===-1){ var b=LUDO_BASE69[s.canon][ti]; key=b[0]+','+b[1]; }
+      else if(rel<=50){ var a=LUDO_PATH66[ludoAbs69(st,ix,rel)]; key=a[0]+','+a[1]; }
+      else if(rel<=55){ var h=LUDO_HOME69[s.canon][rel-51]; key=h[0]+','+h[1]; }
+      else key='7,7';
+      if(key){ (tokAt[key]=tokAt[key]||[]).push({slot:ix,ti:ti,canon:s.canon}); }
+    });
+  });
+  var movable=(ludoMyTurn69()&&st.dice&&!st.over)?ludoMovable69(st,st.turn,st.dice):[];
+  var cellHtml='';
+  for(var vr=0;vr<15;vr++) for(var vc=0;vc<15;vc++){
+    var cp=ludoToCanon69(vr,vc,k), cr=cp[0], cc=cp[1];
+    var cell=grid[cr][cc], key2=cr+','+cc, bg='transparent';
+    var own=ludoCanonOwner69(cr,cc);
+    if(own>=0) bg=(slotByCanon[own]!==undefined)?LUDO_TINTS69[own]:'#e8e8e8';
+    if(cr>=6&&cr<=8&&cc>=6&&cc<=8) bg='#f3e5c0';
+    if(cell&&cell.t==='p'){ bg='#ffffff'; if(LUDO_SAFE69[cell.i]) bg='#e8f5e9'; }
+    if(cell&&cell.t==='h') bg=LUDO_TINTS69[cell.p];
+    if(cell&&cell.t==='c') bg='#ffd54f';
+    var toks=tokAt[key2]||[];
+    var inner=toks.map(function(tk){
+      var canMove=movable.indexOf(tk.ti)>=0&&tk.slot===st.turn;
+      return '<span data-ltok66="'+tk.slot+':'+tk.ti+'" style="display:inline-block;width:15px;height:15px;border-radius:50%;background:'+LUDO_COLORS69[tk.canon]+';color:#fff;font-size:9.5px;line-height:15px;text-align:center;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.5);'+(canMove?'outline:2.5px solid #ffb300;cursor:pointer':'')+'">'+(tk.ti+1)+'</span>';
+    }).join('');
+    if(cell&&cell.t==='p'&&LUDO_SAFE69[cell.i]&&!inner) inner='<span style="font-size:8px;color:#7a7">★</span>';
+    cellHtml+='<div style="background:'+bg+';aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;border-radius:2px;min-height:10px">'+inner+'</div>';
+  }
+  html+='<div style="position:relative;max-width:400px;margin:0 auto">'
+    +'<div id="ludoGrid69" style="display:grid;grid-template-columns:repeat(15,1fr);gap:1px;background:#bdbdbd;padding:1px;border-radius:6px">'+cellHtml+'</div>';
+  /* ঘরের কেন্দ্রে ছবি/লাইভ ভিডিও চিপ */
+  seats.forEach(function(s,ix){
+    var bc=LUDO_BASEC69[s.canon], vp=ludoToView69(bc[0],bc[1],k);
+    var left=((vp[1]+0.5)/15*100), top=((vp[0]+0.5)/15*100);
+    html+='<div class="baseChip69" data-baseseat69="'+ix+'" style="position:absolute;left:'+left+'%;top:'+top+'%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;overflow:hidden;border:2.5px solid '+LUDO_COLORS69[s.canon]+';background:#fff;pointer-events:none;box-shadow:0 1px 5px rgba(0,0,0,.35)">'+ludoSeatFaceHtml69(ix,42)+'</div>';
+  });
+  html+='</div>';
+  html+='<div style="text-align:center;margin-top:12px;display:flex;gap:10px;justify-content:center;align-items:center">'
+   +'<span style="font-size:38px">'+(st.dice?DICE_FACE66[st.dice]:'🎲')+'</span>'
+   +((!st.over&&ludoMyTurn69()&&!st.dice)?'<button class="btn-main" id="ludoRoll66" style="padding:11px 22px">🎲 '+L69('ছক্কা ফেলুন','Roll Dice')+'</button>':'')
+   +((!st.over&&ludoMyTurn69()&&st.dice)?'<span style="font-size:13px;color:var(--mut)">'+L69('হলুদ দাগ দেওয়া টোকেনে চাপ দিন','Tap a highlighted token')+'</span>':'')
+   +((!st.over&&!ludoMyTurn69()&&turnSeat&&turnSeat.type==='bot')?'<span style="font-size:13px;color:var(--mut)">🤖 '+L69('কম্পিউটার ভাবছে…','Computer is thinking…')+'</span>':'')
+   +'</div>';
+  body.innerHTML=html;
+  var rb=$4('ludoRoll66'); if(rb) rb.onclick=function(){ rollDice69(); };
+  body.querySelectorAll('[data-ltok66]').forEach(function(el){
+    el.onclick=function(){
+      if(!game66||!game66.seats69) return;
+      var parts=el.getAttribute('data-ltok66').split(':');
+      if(+parts[0]!==game66.state.turn) return;
+      if(!ludoMyTurn69()) return;
+      doLudoMove69(+parts[1]);
+    };
+  });
+  var pb=$4('ludoPicBtn69'); if(pb) pb.onclick=function(){ openLudoAvSheet69(); };
+  var gt=$4('gavToggle69'); if(gt) gt.onclick=function(){ if(gav69&&gav69.live) closeGameAV69(); else openGameAV69(false); };
+  var gm=$4('gavMute69'); if(gm) gm.onclick=function(){ gavMute69(); };
+  var gc=$4('gavCam69'); if(gc) gc.onclick=function(){ toggleGameCam69(); };
+  gavAttach69();
+}
+function ludoSeatFaceHtml69(ix,size){
+  var live=gav69&&gav69.live&&gavSeatHasVideo69(ix);
+  if(live) return '<video data-gavface69="'+ix+'" autoplay playsinline '+(ix===game66.meSlot69?'muted':'')+' style="width:100%;height:100%;object-fit:cover;display:block"></video>';
+  var av=game66.avs69&&game66.avs69[ix];
+  if(av) return '<img src="'+av+'" style="width:100%;height:100%;object-fit:cover;display:block" alt="">';
+  var s=game66.seats69[ix];
+  return '<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;background:'+LUDO_COLORS69[s.canon]+';color:#fff;font-weight:900;font-size:'+Math.round(size*0.42)+'px">'+esc(initials(s.name||ludoCName69(s.canon)))+'</span>';
+}
+function ludoSeatCardHtml69(s,ix){
+  var st=game66.state;
+  var isTurn=!st.over&&st.turn===ix;
+  var badge=s.type==='bot'?'🤖':(s.type==='online'?'🌐':'👥');
+  var liveVid=gav69&&gav69.live&&gavSeatHasVideo69(ix);
+  var face=liveVid
+    ? '<video data-gavface69="'+ix+'" autoplay playsinline '+(ix===game66.meSlot69?'muted':'')+' style="width:64px;height:64px;border-radius:14px;object-fit:cover;display:block"></video>'
+    : '<span style="display:block;width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid '+LUDO_COLORS69[s.canon]+'">'+ludoSeatFaceHtml69(ix,48)+'</span>';
+  var h='<div class="seatCard69" data-seat69="'+ix+'" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 9px;border-radius:13px;background:var(--card,#fff);min-width:86px;'+(isTurn?'box-shadow:0 0 0 2.5px #ffb300,0 2px 8px rgba(0,0,0,.15)':'box-shadow:0 1px 4px rgba(0,0,0,.1)')+'">'
+   +face
+   +'<span style="font-size:12px;font-weight:800;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:'+LUDO_COLORS69[s.canon]+'">●</span> '+esc(ludoSeatLabel69(ix))+' '+badge+'</span>'
+   +(ix===game66.meSlot69?'<button class="btn-sm ghost" id="ludoPicBtn69" style="font-size:11px;padding:3px 9px">🖼️ '+L69('ছবি বদলান','Change photo')+'</button>':'')
+   +'</div>';
+  return h;
+}
+function ludoAvBarHtml69(){
+  var live=gav69&&gav69.live;
+  var h='<div id="ludoAvBar69" style="display:flex;gap:7px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding:8px;border-radius:12px;background:var(--card,#fff);box-shadow:0 1px 4px rgba(0,0,0,.08)">';
+  if(!live){
+    h+='<button class="btn-sm" id="gavToggle69">🎙️ '+L69('কথা বলুন','Talk')+'</button>'
+      +'<span id="gavStat69" style="font-size:12px;color:var(--mut)">'+(game66.avOn69?L69('🎙️ ভয়েস চ্যাট চালু হয়েছে — যোগ দিন','Voice chat is on — join in'):L69('খেলতে খেলতে কথা বলুন','Talk while you play'))+'</span>';
+  } else {
+    var n=1+Object.keys(gav69.streams||{}).length;
+    h+='<button class="btn-sm" id="gavToggle69" style="background:#e53935;color:#fff">🔴 '+L69('ভয়েস বন্ধ','End voice')+'</button>'
+      +'<button class="btn-sm ghost" id="gavMute69">'+(gav69.muted?'🔇 '+L69('শব্দ চালু','Unmute'):'🔊 '+L69('মিউট','Mute'))+'</button>'
+      +'<button class="btn-sm ghost" id="gavCam69">'+(gav69.videoOn?'📷 '+L69('ক্যামেরা বন্ধ','Camera off'):'📷 '+L69('ক্যামেরা','Camera'))+'</button>'
+      +'<span id="gavStat69" style="font-size:12px;color:#2e9e4f;font-weight:700">🎙️ '+L69('লাইভ','Live')+' • '+n+' '+L69('জন','joined')+'</span>'
+      +'<span style="font-size:10.5px;color:var(--mut);width:100%;text-align:center">'+L69('📷 ভিডিও চালু করলে ডেটা বেশি লাগবে — পছন্দ আপনার','Video uses more data — your choice')+'</span>';
+  }
+  return h+'</div>';
+}
+
+/* ================= ছবি (প্রোফাইল / গ্যালারি / ক্যামেরা) ================= */
+function ludoMyAv69(){
+  try{ var v=localStorage.getItem('ca_ludo_av69'); if(v) return v; }catch(e){}
+  return (S.profile&&S.profile.avatar)?S.profile.avatar:'';
+}
+function ludoDownscale69(img){
+  var cv=document.createElement('canvas'); cv.width=cv.height=160;
+  var ctx=cv.getContext('2d'); if(!ctx) return '';
+  var sc=Math.max(160/img.width,160/img.height), w=img.width*sc, h=img.height*sc;
+  ctx.drawImage(img,(160-w)/2,(160-h)/2,w,h);
+  try{ return cv.toDataURL('image/jpeg',0.78); }catch(e){ return ''; }
+}
+function ludoSetMyAv69(du){
+  try{ if(du) localStorage.setItem('ca_ludo_av69',du); else localStorage.removeItem('ca_ludo_av69'); }catch(e){}
+  if(game66&&game66.seats69){
+    game66.avs69[game66.meSlot69]=du||ludoMyAv69();
+    ludoSyncAv69();
+    renderGame66();
+  }
+  toast('🖼️ '+L69('খেলার ছবি সেট হয়েছে','Game photo set'));
+}
+function ludoSyncAv69(){
+  if(!game66||game66.mode!=='online'||!game66.seats69) return;
+  if(game66.host){ gameSend66(gameStatePayload66()); return; }
+  try{ sendTo(game66.peerKey,{type:'game-avpic69',gid:game66.gid,slot:game66.meSlot69,av:(game66.avs69[game66.meSlot69]||'')}); }catch(e){}
+}
+function onGameAvPic69(key,d){
+  if(!game66||!game66.seats69||!d||d.gid!==game66.gid) return;
+  game66.avs69[d.slot]=d.av||'';
+  if(game66.host) gameSend66(gameStatePayload66());
+  renderGame66();
+}
+function openLudoAvSheet69(){
+  sheetChoice62({title:'🖼️ '+L69('খেলার ছবি','Game photo'),options:[
+    {label:'🖼️ '+L69('গ্যালারি থেকে ছবি নিন','Pick from gallery'),value:'gal'},
+    {label:'📸 '+L69('ক্যামেরায় ছবি তুলুন','Take a photo'),value:'cam'},
+    {label:'👤 '+L69('প্রোফাইল ছবি ব্যবহার করুন','Use profile photo'),value:'prof'}
+  ]}).then(function(pick){
+    if(!pick) return;
+    if(pick==='prof'){ ludoSetMyAv69(''); return; }
+    if(pick==='cam'){ openLudoCam69(); return; }
+    var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.id='ludoAvFile69';
+    inp.style.display='none'; document.body.appendChild(inp);
+    inp.onchange=function(){
+      var f=inp.files&&inp.files[0]; inp.remove(); if(!f) return;
+      var img=new Image(), url=URL.createObjectURL(f);
+      img.onload=function(){ var du=ludoDownscale69(img); URL.revokeObjectURL(url); if(du) ludoSetMyAv69(du); };
+      img.onerror=function(){ URL.revokeObjectURL(url); toast(L69('ছবি পড়া যায়নি','Could not read the photo')); };
+      img.src=url;
+    };
+    inp.click();
+  });
+}
+function openLudoCam69(){
+  var old=$4('ludoCam69'); if(old) old.remove();
+  var shell=$4('shell'); if(!shell) return;
+  var ov=document.createElement('div'); ov.id='ludoCam69';
+  ov.style.cssText='position:absolute;inset:0;background:rgba(10,10,15,.94);z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px';
+  ov.innerHTML='<video id="ludoCamVid69" autoplay playsinline muted style="width:min(78vw,300px);height:min(78vw,300px);object-fit:cover;border-radius:18px;background:#222"></video>'
+   +'<div style="display:flex;gap:10px"><button class="btn-main" id="ludoCamSnap69" style="padding:12px 22px">📸 '+L69('ছবি তুলুন','Capture')+'</button><button class="btn-sm ghost" id="ludoCamX69" style="color:#fff">'+L69('বাতিল','Cancel')+'</button></div>';
+  shell.appendChild(ov);
+  var stream=null;
+  function stop(){ if(stream){ stream.getTracks().forEach(function(tr){ try{ tr.stop(); }catch(e){} }); stream=null; } ov.remove(); }
+  ov.querySelector('#ludoCamX69').onclick=stop;
+  ov.querySelector('#ludoCamSnap69').onclick=function(){
+    var v=ov.querySelector('#ludoCamVid69'); if(!v) return;
+    var cv=document.createElement('canvas'); cv.width=cv.height=160;
+    var ctx=cv.getContext('2d'); if(!ctx){ stop(); return; }
+    var vw=v.videoWidth||160, vh=v.videoHeight||160, sc=Math.max(160/vw,160/vh);
+    try{ ctx.drawImage(v,(160-vw*sc)/2,(160-vh*sc)/2,vw*sc,vh*sc); }catch(e){}
+    var du=''; try{ du=cv.toDataURL('image/jpeg',0.78); }catch(e){}
+    stop(); if(du) ludoSetMyAv69(du);
+  };
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(t('micDenied')); stop(); return; }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}).then(function(s){
+    stream=s; var v=ov.querySelector('#ludoCamVid69'); if(v) v.srcObject=s;
+  }).catch(function(){ toast(t('micDenied')); stop(); });
+}
+
+/* ================= সেটআপ (অফলাইন) ================= */
+var setup69=null;
+function openLudoSetup69(){
+  setup69={mode:'offline',n:2,types:['human','bot']};
+  renderLudoSetup69();
+}
+function ludoSetupSeatRow69(ix){
+  var cn=ludoCanonOrder69(setup69.n)[ix];
+  var tp=setup69.types[ix]||'bot';
+  var opts=setup69.mode==='online'
+    ? [['online','🌐 '+L69('বন্ধু','Friend')],['bot','🤖 '+L69('কম্পিউটার','Computer')],['closed','✖ '+L69('বন্ধ','Closed')]]
+    : [['human','👥 '+L69('মানুষ','Human')],['bot','🤖 '+L69('কম্পিউটার','Computer')],['closed','✖ '+L69('বন্ধ','Closed')]];
+  var chips=opts.map(function(o){ return '<button data-st69="'+ix+':'+o[0]+'" class="btn-sm'+(tp===o[0]?'':' ghost')+'" style="font-size:12px;padding:6px 10px">'+o[1]+'</button>'; }).join(' ');
+  var friendPick='';
+  if(setup69.mode==='online'&&tp==='online'&&ix>0){
+    if(setup69.singleKey){ friendPick='<span style="font-size:12.5px;color:var(--mut)">'+esc(setup69.singleName||'')+'</span>'; }
+    else if(setup69.members){
+      friendPick='<select data-sf69="'+ix+'" style="padding:7px;border-radius:9px;max-width:170px"><option value="">'+L69('বন্ধু বেছে নিন…','Pick a friend…')+'</option>'
+       +setup69.members.map(function(mb){ return '<option value="'+esc(mb.key)+'"'+(setup69.friendKeys&&setup69.friendKeys[ix]===mb.key?' selected':'')+'>'+esc(mb.name)+'</option>'; }).join('')+'</select>';
+    }
+  }
+  return '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)">'
+   +'<span style="width:15px;height:15px;border-radius:50%;background:'+LUDO_COLORS69[cn]+';display:inline-block"></span>'
+   +'<b style="min-width:88px">'+(ix===0?L69('আপনি','You'):ludoCName69(cn))+'</b>'
+   +(ix===0?'<span style="font-size:12.5px;color:var(--mut)">'+(setup69.mode==='online'?L69('হোস্ট','Host'):L69('এই ডিভাইস','This device'))+'</span>':'<span style="display:flex;gap:5px;flex-wrap:wrap">'+chips+'</span>'+friendPick)
+   +'</div>';
+}
+function renderLudoSetup69(){
+  var old=$4('ludoSetup69'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='ludoSetup69';
+  var cntBtns=[2,3,4].map(function(n){ return '<button data-cnt69="'+n+'" class="btn-sm'+(setup69.n===n?'':' ghost')+'" style="padding:8px 18px;font-weight:800">'+n+' '+L69('জন','players')+'</button>'; }).join(' ');
+  var rows=''; for(var ix=0;ix<setup69.n;ix++) rows+=ludoSetupSeatRow69(ix);
+  m.innerHTML='<div class="sheet"><h3 style="margin-bottom:4px">🎲 '+L69('লুডু সেটআপ','Ludo Setup')+(setup69.mode==='online'?' 🌐':'')+'</h3>'
+   +'<p style="font-size:12.5px;color:var(--mut);margin-bottom:8px">'+L69('আপনার ঘর সবসময় বোর্ডের নিচে, আপনার দিকে থাকবে।','Your home always stays at the bottom, on your side.')+'</p>'
+   +'<div style="display:flex;gap:7px;margin-bottom:6px;align-items:center"><span style="font-weight:700;font-size:13.5px">'+L69('খেলোয়াড়:','Players:')+'</span>'+cntBtns+'</div>'
+   +rows
+   +'<p style="font-size:11.5px;color:var(--mut);margin-top:9px">ℹ️ '+L69('স্ট্যান্ডার্ড লুডু বোর্ডে সর্বোচ্চ ৪ জন — ৫–৬ জনের জন্য আলাদা বড় বোর্ড লাগবে, সেটা পরের সংস্করণে আসতে পারে।','A standard Ludo board holds max 4 — 5–6 players need a bigger board, planned separately.')+'</p>'
+   +'<button class="btn-main" id="ludoSetupGo69" style="width:100%;margin-top:10px;padding:13px">'+(setup69.mode==='online'?'🌐 '+L69('আমন্ত্রণ পাঠান','Send invites'):'▶️ '+L69('খেলা শুরু','Start game'))+'</button>'
+   +'<button class="btn-ghost" id="ludoSetupX69" style="width:100%;margin-top:8px">'+L69('বন্ধ করুন','Close')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelector('#ludoSetupX69').onclick=function(){ m.remove(); };
+  m.querySelectorAll('[data-cnt69]').forEach(function(b){ b.onclick=function(){
+    var n=+b.getAttribute('data-cnt69'); setup69.n=n;
+    while(setup69.types.length<n) setup69.types.push('bot');
+    setup69.types.length=n; renderLudoSetup69();
+  }; });
+  m.querySelectorAll('[data-st69]').forEach(function(b){ b.onclick=function(){
+    var p=b.getAttribute('data-st69').split(':'); setup69.types[+p[0]]=p[1]; renderLudoSetup69();
+  }; });
+  m.querySelectorAll('[data-sf69]').forEach(function(sel){ sel.onchange=function(){
+    setup69.friendKeys=setup69.friendKeys||{}; setup69.friendKeys[+sel.getAttribute('data-sf69')]=sel.value;
+  }; });
+  m.querySelector('#ludoSetupGo69').onclick=function(){
+    if(setup69.mode==='online'){ startLudoLobby69(); return; }
+    var seats=buildSeats69(setup69.n,setup69.types);
+    if(seats.length<2){ toast(L69('কমপক্ষে ২টি সিট খোলা রাখুন','Keep at least 2 seats open')); return; }
+    seats.forEach(function(s,ix){ s.name=(ix===0)?(S.profile?S.profile.name:''):''; });
+    m.remove();
+    startGameSession66({g:'ludo',gid:'loc'+Date.now(),mode:'local',me:0,seats:seats,meSlot:0});
+  };
+}
+
+/* ================= অনলাইন লবি ================= */
+var lobby69=null, pendingJoin69={};
+function openLudoOnlineSetup69(cid,isGrp,peerKey){
+  setup69={mode:'online',n:2,types:['online','online'],grpId:isGrp?cid.slice(4):'',peerKey:peerKey||'',friendKeys:{}};
+  if(!isGrp){ setup69.singleKey=peerKey; var c=peerKey?contactByKey(peerKey):null; setup69.singleName=c?c.name:''; }
+  else { var g=groupById(cid.slice(4)); setup69.members=g?g.members.filter(function(mb){ return mb.key!==myKey(); }):[]; }
+  renderLudoSetup69();
+}
+function startLudoLobby69(){
+  var seats=buildSeats69(setup69.n,setup69.types);
+  var onlineIx=[];
+  seats.forEach(function(s,ix){
+    if(s.type==='online'){
+      if(ix===0){ s.key=myKey(); s.name=S.profile?S.profile.name:''; s.accepted=true; }
+      else{
+        s.key=setup69.singleKey||(setup69.friendKeys&&setup69.friendKeys[ix])||'';
+        if(!s.key){ toast(L69('🌐 সিটের জন্য বন্ধু বেছে নিন','Pick a friend for the online seat')); return; }
+        var c=contactByKey(s.key); s.name=c?c.name:''; s.accepted=false;
+        onlineIx.push(ix);
+      }
+    }
+    if(s.type==='bot') s.name=L69('কম্পিউটার','Computer');
+  });
+  if(seats.length<2){ toast(L69('কমপক্ষে ২টি সিট খোলা রাখুন','Keep at least 2 seats open')); return; }
+  if(!onlineIx.length){ toast(L69('অনলাইন খেলতে কমপক্ষে ১ জন বন্ধুর সিট লাগবে','Add at least one friend seat for online play')); return; }
+  var gid='gm'+Date.now().toString(36)+Math.floor(Math.random()*999);
+  lobby69={gid:gid,seats:seats,grpId:setup69.grpId||'',peerKey:setup69.peerKey||''};
+  var pubSeats=seats.map(function(s){ return {type:s.type,canon:s.canon,name:s.name||'',key:s.key||''}; });
+  sendKind('game','🎲 '+L69('লুডু আমন্ত্রণ','Ludo invite')+' ('+seats.length+' '+L69('জন','players')+')',{game:{g:'ludo',gid:gid,host:myKey(),ludo69:1,seats:pubSeats}});
+  onlineIx.forEach(function(ix){
+    try{ sendTo(seats[ix].key,{type:'game-invite66',gid:gid,g:'ludo',ludo69:1,seat:ix,from:myInfo()}); }catch(e){}
+  });
+  var sm=$4('ludoSetup69'); if(sm) sm.remove();
+  renderLobby69();
+  toast('🎲 '+L69('আমন্ত্রণ পাঠানো হয়েছে','Invites sent'));
+}
+function renderLobby69(){
+  var old=$4('ludoLobby69'); if(old) old.remove();
+  if(!lobby69) return;
+  var m=document.createElement('div'); m.className='modal open'; m.id='ludoLobby69';
+  var rows=lobby69.seats.map(function(s,ix){
+    var st=s.type==='bot'?'🤖 '+L69('কম্পিউটার খেলবে','Bot will play'):(s.accepted?'✅ '+L69('যোগ দিয়েছে','Joined'):(s.declined?'🙁 '+L69('নাকচ করেছে','Declined'):'⏳ '+L69('অপেক্ষায়…','Waiting…')));
+    return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:14px;height:14px;border-radius:50%;background:'+LUDO_COLORS69[s.canon]+'"></span><b style="flex:1">'+esc(s.name||ludoCName69(s.canon))+'</b><span style="font-size:12.5px;color:var(--mut)">'+st+'</span></div>';
+  }).join('');
+  m.innerHTML='<div class="sheet"><h3 style="margin-bottom:6px">🎲 '+L69('লুডু লবি','Ludo Lobby')+'</h3>'+rows
+   +'<button class="btn-main" id="lobbyStart69" style="width:100%;margin-top:12px;padding:13px">▶️ '+L69('খেলা শুরু করুন','Start game')+'</button>'
+   +'<p style="font-size:11.5px;color:var(--mut);text-align:center;margin-top:5px">'+L69('এখন শুরু করলে খালি/নাকচ সিটে কম্পিউটার খেলবে','Starting now fills empty/declined seats with the computer')+'</p>'
+   +'<button class="btn-ghost" id="lobbyCancel69" style="width:100%;margin-top:6px">'+L69('বাতিল','Cancel')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelector('#lobbyStart69').onclick=function(){ startLobbyGame69(); };
+  m.querySelector('#lobbyCancel69').onclick=function(){ cancelLobby69(); };
+}
+function cancelLobby69(){
+  if(!lobby69) return;
+  lobby69.seats.forEach(function(s){ if(s.type==='online'&&s.key&&s.key!==myKey()){ try{ sendTo(s.key,{type:'game-lobby-cancel69',gid:lobby69.gid,g:'ludo'}); }catch(e){} } });
+  lobby69=null;
+  var m=$4('ludoLobby69'); if(m) m.remove();
+}
+function lobbyGuestAccepted69(key,d){
+  if(!lobby69||d.gid!==lobby69.gid) return;
+  var ix=(d.seat!==undefined)?d.seat:-1;
+  if(ix<0) lobby69.seats.forEach(function(s,i){ if(s.key===key) ix=i; });
+  if(ix<0||!lobby69.seats[ix]) return;
+  lobby69.seats[ix].accepted=true; lobby69.seats[ix].declined=false;
+  toast('✅ '+(lobby69.seats[ix].name||'')+' '+L69('যোগ দিয়েছে','joined'));
+  if(lobby69.seats.every(function(s){ return s.type!=='online'||s.accepted; })){ startLobbyGame69(); return; }
+  renderLobby69();
+}
+function startLobbyGame69(){
+  if(!lobby69) return;
+  var seats=lobby69.seats.map(function(s){
+    var o={type:s.type,canon:s.canon,name:s.name||'',key:s.key||''};
+    if(o.type==='online'&&!s.accepted){ o.type='bot'; o.key=''; o.name=L69('কম্পিউটার','Computer'); }
+    return o;
+  });
+  var avs={}; seats.forEach(function(s,ix){ if(ix===0) avs[ix]=ludoMyAv69(); else if(s.key){ var c=contactByKey(s.key); if(c&&c.avatar) avs[ix]=c.avatar; } });
+  var firstGuest=''; seats.forEach(function(s){ if(!firstGuest&&s.type==='online'&&s.key&&s.key!==myKey()) firstGuest=s.key; });
+  seats.forEach(function(s){ if(s.type==='online'&&s.key&&s.key!==myKey()&&s.accepted!==false){ try{ sendTo(s.key,{type:'game-start69',gid:lobby69.gid,g:'ludo',seats:seats,avs:avs,host:myKey()}); }catch(e){} } });
+  var gid=lobby69.gid, grpId=lobby69.grpId;
+  lobby69=null; var m=$4('ludoLobby69'); if(m) m.remove();
+  startGameSession66({g:'ludo',gid:gid,mode:'online',peerKey:firstGuest,grpId:grpId,host:true,me:0,seats:seats,meSlot:0,avs:avs});
+  toast('🎮 '+L69('খেলা শুরু! আপনার পালা প্রথমে','Game started! Your turn first'));
+}
+function joinLudoLobby69(m,chatKey,isGrp){
+  var g=m.game; if(!g||!g.seats) return;
+  var ix=-1; g.seats.forEach(function(s,i){ if(s.type==='online'&&s.key===myKey()) ix=i; });
+  if(ix<0){ toast('🎲 '+L69('এই লুডু সিটটি আপনার জন্য নয়','This Ludo seat is not for you')); return; }
+  if(game66&&game66.gid===g.gid){ openGameScr66(); return; }
+  pendingJoin69[g.gid]={seat:ix,hostKey:g.host||chatKey,grpId:isGrp?(chatKey||'').replace('grp:',''):''};
+  try{ sendTo(g.host||chatKey,{type:'game-accept66',gid:g.gid,g:'ludo',seat:ix,from:myInfo()}); }catch(e){}
+  toast('✅ '+L69('যোগ দিয়েছেন — হোস্ট খেলা শুরু করলেই বোর্ড খুলবে','Joined — the board opens when the host starts'));
+}
+function onGameStart69(key,d){
+  var pj=pendingJoin69[d.gid]; if(!pj||!d.seats) return;
+  delete pendingJoin69[d.gid];
+  startGameSession66({g:'ludo',gid:d.gid,mode:'online',peerKey:key,grpId:pj.grpId||'',host:false,me:pj.seat,seats:d.seats,meSlot:pj.seat,avs:d.avs||{}});
+  toast('🎮 '+L69('খেলা শুরু!','Game started!'));
+}
+function onGameLobbyCancel69(key,d){
+  if(pendingJoin69[d.gid]){ delete pendingJoin69[d.gid]; toast('🎲 '+L69('হোস্ট লুডু আমন্ত্রণ বাতিল করেছেন','The host cancelled the Ludo invite')); }
+}
+
+/* ================= গেম ভয়েস/ভিডিও চ্যানেল (গ্রুপ mesh পুনঃব্যবহার) ================= */
+var gav69=null;
+function gavKeys69(){
+  if(!game66||!game66.seats69) return [];
+  var out=[];
+  game66.seats69.forEach(function(s){ if(s.type==='online'&&s.key&&s.key!==myKey()&&out.indexOf(s.key)<0) out.push(s.key); });
+  return out;
+}
+function gavSeatOfKey69(key){
+  if(!game66||!game66.seats69) return -1;
+  for(var i=0;i<game66.seats69.length;i++){ if(game66.seats69[i].key===key) return i; }
+  return -1;
+}
+function gavSeatHasVideo69(ix){
+  if(!gav69||!gav69.live) return false;
+  if(ix===game66.meSlot69) return !!gav69.videoOn;
+  var s=game66.seats69[ix]; if(!s||!s.key) return false;
+  var rs=gav69.streams[s.key];
+  return !!(rs&&rs.getVideoTracks&&rs.getVideoTracks().length);
+}
+async function openGameAV69(withVideo){
+  if(!game66||game66.mode!=='online'||!game66.seats69) return false;
+  if(gav69&&gav69.live) return true;
+  var inCall69=false; try{ inCall69=!!callCtx; }catch(e){}
+  if(inCall69){ toast('📞 '+L69('আগে চলমান কল শেষ করুন — কলে থাকা অবস্থায় গেম ভয়েস খোলা যাবে না','End the ongoing call first — game voice cannot start during a call')); return false; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast(t('micDenied')); return false; }
+  var stream=null;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:true,video:withVideo?{facingMode:'user'}:false}); }
+  catch(e){ toast(t('micDenied')); return false; }
+  gav69={gid:game66.gid,room:'gameav-'+game66.gid,peers:{},streams:{},stream:stream,videoOn:!!withVideo,muted:false,live:true};
+  gavKeys69().forEach(function(k){ try{ sendTo(k,{type:'game-av69',gid:gav69.gid,room:gav69.room,on:true,from:myInfo()}); }catch(e){} });
+  gavKeys69().forEach(function(k){ gavCallPeer69(k); });
+  renderGame66();
+  return true;
+}
+function gavCallPeer69(k){
+  if(!gav69||!gav69.live) return;
+  try{
+    var call=mainPeer().call(peerIdFor(k),gav69.stream,{metadata:{from:myInfo(),video:gav69.videoOn,kind:'gameav',room:gav69.room,gid:gav69.gid}});
+    gav69.peers[k]=call; gavWire69(call,k);
+  }catch(e){}
+}
+function gavWire69(call,k){
+  call.on('stream',function(rs){ if(!gav69) return; gav69.streams[k]=rs; renderGame66(); });
+  call.on('close',function(){ if(!gav69) return; delete gav69.peers[k]; delete gav69.streams[k]; renderGame66(); });
+  call.on('error',function(){ if(!gav69) return; delete gav69.peers[k]; renderGame66(); });
+}
+function onGameAvCall69(call,info,md){
+  if(gav69&&gav69.live&&md.room===gav69.room&&md.gid===gav69.gid){
+    try{ call.answer(gav69.stream); }catch(e){ return; }
+    var k=info?info.key:''; if(k){ gav69.peers[k]=call; gavWire69(call,k); }
+  } else { try{ call.close(); }catch(e){} }
+}
+function onGameAvState69(key,d){
+  if(!game66||!game66.seats69||!d||d.gid!==game66.gid) return;
+  if(d.on){ game66.avOn69=true; toast('🎙️ '+L69('খেলায় ভয়েস চ্যাট চালু হয়েছে — 🎙️ বাটনে যোগ দিন','Voice chat started in the game — tap 🎙️ to join')); }
+  renderGame66();
+}
+function gavMute69(){
+  if(!gav69||!gav69.live) return;
+  gav69.muted=!gav69.muted;
+  gav69.stream.getAudioTracks().forEach(function(tr){ tr.enabled=!gav69.muted; });
+  renderGame66();
+}
+async function toggleGameCam69(){
+  if(!gav69||!gav69.live){ if(await openGameAV69(true)) toast('📷 '+L69('ক্যামেরা চালু — ভিডিওতে ডেটা বেশি লাগে','Camera on — video uses more data')); return; }
+  var inCall69b=false; try{ inCall69b=!!callCtx; }catch(e){}
+  if(inCall69b){ toast('📞 '+L69('কলে থাকা অবস্থায় ক্যামেরা বদলানো যাবে না','Cannot switch camera during a call')); return; }
+  var want=!gav69.videoOn;
+  var ns=null;
+  try{ ns=await navigator.mediaDevices.getUserMedia({audio:true,video:want?{facingMode:'user'}:false}); }
+  catch(e){ toast(t('micDenied')); return; }
+  Object.keys(gav69.peers).forEach(function(k){ try{ gav69.peers[k].close(); }catch(e){} });
+  if(gav69.stream){ gav69.stream.getTracks().forEach(function(tr){ try{ tr.stop(); }catch(e){} }); }
+  gav69.stream=ns; gav69.videoOn=want; gav69.peers={}; gav69.streams={};
+  if(gav69.muted) ns.getAudioTracks().forEach(function(tr){ tr.enabled=false; });
+  gavKeys69().forEach(function(k){ gavCallPeer69(k); });
+  renderGame66();
+}
+function closeGameAV69(){
+  if(!gav69) return;
+  var gid=gav69.gid, room=gav69.room;
+  Object.keys(gav69.peers).forEach(function(k){ try{ gav69.peers[k].close(); }catch(e){} });
+  if(gav69.stream){ gav69.stream.getTracks().forEach(function(tr){ try{ tr.stop(); }catch(e){} }); }
+  gavKeys69().forEach(function(k){ try{ sendTo(k,{type:'game-av69',gid:gid,room:room,on:false,from:myInfo()}); }catch(e){} });
+  gav69=null;
+  var ac=$4('gavAudio69'); if(ac) ac.innerHTML='';
+  if(game66){ game66.avOn69=false; renderGame66(); }
+}
+function gavAttach69(){
+  if(!gav69||!gav69.live) return;
+  /* রিমোট অডিও: গেম স্ক্রিনের বাইরে (#shell-এ) রাখা হয় যাতে স্ক্রিন লুকালেও শব্দ থাকে */
+  var shell=$4('shell'); if(!shell) return;
+  var ac=$4('gavAudio69');
+  if(!ac){ ac=document.createElement('div'); ac.id='gavAudio69'; ac.style.display='none'; shell.appendChild(ac); }
+  Object.keys(gav69.streams).forEach(function(k){
+    var rs=gav69.streams[k]; if(!rs) return;
+    var hasVid=rs.getVideoTracks&&rs.getVideoTracks().length>0;
+    if(!hasVid){
+      var au=ac.querySelector('audio[data-gavaud69="'+k+'"]');
+      if(!au){ au=document.createElement('audio'); au.setAttribute('data-gavaud69',k); au.autoplay=true; au.setAttribute('playsinline',''); ac.appendChild(au); }
+      if(au.srcObject!==rs) au.srcObject=rs;
+    }
+  });
+  document.querySelectorAll('[data-gavface69]').forEach(function(v){
+    var ix=+v.getAttribute('data-gavface69'); if(!game66||!game66.seats69) return;
+    var s=game66.seats69[ix]; if(!s) return;
+    var stream=(ix===game66.meSlot69)?gav69.stream:(s.key?gav69.streams[s.key]:null);
+    if(stream&&v.srcObject!==stream) v.srcObject=stream;
+    if(ix===game66.meSlot69) v.muted=true;
+  });
+}
+
+/* ================= বিদ্যমান ফাংশনে হুক (wrap) ================= */
+(function(){
+  var __gs66=gameSend66;
+  gameSend66=function(payload){
+    if(game66&&game66.g==='ludo'&&game66.seats69&&game66.mode==='online'&&game66.host&&game66.guests69){
+      var ks=Object.keys(game66.guests69);
+      if(ks.length){ ks.forEach(function(ix){ try{ sendTo(game66.guests69[ix],payload); }catch(e){} }); return; }
+    }
+    return __gs66(payload);
+  };
+  var __gsp66=gameStatePayload66;
+  gameStatePayload66=function(){
+    var p=__gsp66();
+    if(game66&&game66.g==='ludo'&&game66.seats69){ p.seats=game66.seats69; p.avs=game66.avs69||{}; }
+    return p;
+  };
+  var __rg66=renderGame66;
+  renderGame66=function(){
+    __rg66();
+    if(game66&&game66.g==='ludo'&&game66.seats69){
+      var tt=$4('gameTitle66');
+      if(tt) tt.textContent='🎲 '+L69('লুডু','Ludo')+' • '+game66.seats69.map(function(s,ix){ return ludoSeatLabel69(ix); }).join(' vs ');
+    }
+  };
+  var __oga66=onGameAccept66;
+  onGameAccept66=function(key,d){ if(lobby69&&d&&d.gid===lobby69.gid){ lobbyGuestAccepted69(key,d); return; } return __oga66(key,d); };
+  var __ogd66=onGameDecline66;
+  onGameDecline66=function(key,d){
+    if(lobby69&&d&&d.gid===lobby69.gid){
+      lobby69.seats.forEach(function(s){ if(s.key===key){ s.declined=true; s.accepted=false; } });
+      renderLobby69(); return;
+    }
+    return __ogd66(key,d);
+  };
+  var __oge66=onGameEnd66;
+  onGameEnd66=function(key,d){ closeGameAV69(); return __oge66(key,d); };
+  var __egs66=endGameSession66;
+  endGameSession66=function(note){ closeGameAV69(); lobby69=null; var lb=$4('ludoLobby69'); if(lb) lb.remove(); return __egs66(note); };
+  var __oic66=onIncomingCall;
+  onIncomingCall=function(call,info){
+    var md=(call&&call.metadata)||{};
+    if(md.kind==='gameav'){ onGameAvCall69(call,info,md); return; }
+    return __oic66(call,info);
+  };
+  var __sc66=startCall;
+  startCall=async function(){ if(gav69&&gav69.live) closeGameAV69(); return __sc66.apply(this,arguments); };
+  var __sgc66=startGroupCall;
+  startGroupCall=async function(){ if(gav69&&gav69.live) closeGameAV69(); return __sgc66.apply(this,arguments); };
+  var __ai66=acceptIncoming;
+  acceptIncoming=async function(){ if(gav69&&gav69.live) closeGameAV69(); return __ai66.apply(this,arguments); };
+})();
+
+window.__v69ludo={ludoNew69:ludoNew69,ludoMovable69:ludoMovable69,ludoApply69:ludoApply69,ludoRoll69:ludoRoll69,ludoBotPick69:ludoBotPick69,ludoAbs69:ludoAbs69,ludoViewK69:ludoViewK69,ludoToView69:ludoToView69,ludoToCanon69:ludoToCanon69,buildSeats69:buildSeats69,ludoDefaultSeats69:ludoDefaultSeats69,ludoStateFor69:ludoStateFor69,get game66(){ return game66; },get gav69(){ return gav69; },get lobby69(){ return lobby69; },pendingJoin69:pendingJoin69,openGameAV69:openGameAV69,closeGameAV69:closeGameAV69,toggleGameCam69:toggleGameCam69,gavMute69:gavMute69,ludoSetMyAv69:ludoSetMyAv69,ludoMyAv69:ludoMyAv69,ludoDownscale69:ludoDownscale69,openLudoSetup69:openLudoSetup69,openLudoOnlineSetup69:openLudoOnlineSetup69,startLobbyGame69:startLobbyGame69,joinLudoLobby69:joinLudoLobby69,gavSeatHasVideo69:gavSeatHasVideo69};
+</script>
+
 <script>
 /* ================= v6.4 HOTFIX (suffix 64) — ghost-session lockout fix =================
    সমস্যা: আগের অ্যাপ/WebView সেশনের socket PeerJS cloud-এ বেঁচে থাকলে bare
