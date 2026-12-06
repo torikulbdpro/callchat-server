@@ -167,6 +167,12 @@ function registerThrottle(req, identifier) {
 
 /* ---------------- presence ---------------- */
 const clients = new Map(); // userId -> Set<WebSocket>
+/* v7.6.1 anti-flap: a sid that just LOST a takeover may not win it back for
+ * REPLACE_GRACE_MS — a flapping old socket (auto-reconnect every ~5s) must
+ * not keep killing the fresh winner. The newest connection still wins
+ * instantly; only the loser's immediate retries are turned away (4001). */
+const REPLACE_GRACE_MS = parseInt(process.env.SESSION_REPLACE_GRACE_MS || '30000', 10);
+const sessLosers76 = new Map(); // userId -> Map<sid, loseTimestamp>
 function isOnline(userId) { const s = clients.get(userId); return !!(s && s.size); }
 function sendToUser(userId, obj) {
   const set = clients.get(userId);
@@ -1087,7 +1093,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6.1' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
@@ -1097,7 +1103,7 @@ const server = http.createServer(async (req, res) => {
       aiChat: aiChatConfigured(),                              // v7.6: server-proxied AI Assistant (same env key) — false -> client keeps honest off state
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
-      version: '7.6'
+      version: '7.6.1'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
@@ -1208,10 +1214,32 @@ wss.on('connection', async (ws, req) => {
   // the new socket is accepted immediately below.
   ws.sid74 = url.searchParams.get('sid') || '';
   if (!clients.has(user.id)) clients.set(user.id, new Set());
+  // v7.6.1: loser cooldown. If a DIFFERENT sid currently holds live sockets
+  // and THIS sid lost a takeover within REPLACE_GRACE_MS, this socket is a
+  // flapping loser retrying — turn it away with 4001 without touching the
+  // winner. A same-sid socket is never blocked (same page's purpose sockets
+  // and reconnects), and with no live holder anyone may win immediately.
+  if (ws.sid74 && clients.get(user.id).size) {
+    let holderSid = '';
+    for (const s of clients.get(user.id)) { if (s.sid74 && s.sid74 !== ws.sid74) { holderSid = s.sid74; break; } }
+    if (holderSid) {
+      const losers = sessLosers76.get(user.id);
+      const lostAt = losers ? losers.get(ws.sid74) || 0 : 0;
+      if (lostAt && Date.now() - lostAt < REPLACE_GRACE_MS) {
+        losers.set(ws.sid74, Date.now());
+        try { ws.close(4001, 'replaced'); } catch (e) {}
+        return;
+      }
+    }
+  }
   for (const old of [...clients.get(user.id)]) {
     if (!ws.sid74 || old.sid74 !== ws.sid74) {
       try { old.close(4001, 'replaced'); } catch (e) {}
       clients.get(user.id).delete(old);
+      if (old.sid74) { // remember the loser so its retries cannot flip back
+        if (!sessLosers76.has(user.id)) sessLosers76.set(user.id, new Map());
+        sessLosers76.get(user.id).set(old.sid74, Date.now());
+      }
     }
   }
   clients.get(user.id).add(ws);

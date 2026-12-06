@@ -18970,8 +18970,8 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.6';
-var WHATS_NEW76='নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
+var WEB_VER76='7.6.1';
+var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
    only delegates to it and owns the Settings/About surface, so the two
@@ -19149,6 +19149,119 @@ if(typeof buildDock64==='function'){
   buildDock64=function(){ var r=__buildDock64_78.apply(this,arguments); dockFlow78(); return r; };
 }
 window.__v78={aiChatOn:aiChatOn78, dockFlow:dockFlow78, proxy:aiChatProxy78, cfg:function(){ return cfg78; }, applyAiMode:applyAiMode78};
+})();
+</script>
+<script>
+/* ================= v7.6.1 — module 79: takeover self-fight fix =================
+   Root cause of the owner lockout (2026-12-06 11:47): the v7.4 takeover
+   screen was wired to PeerJS 'unavailable-id' — which usually means the
+   user's OWN previous cloud registration has not expired yet, not another
+   device. Entering that screen also stopped the dup65 auto-retry loop and
+   gated initPeers, so the app could never heal itself: every
+   "এখানেই চালিয়ে যান" tap re-collided with the same lingering registration
+   and the screen returned within seconds. Logout looped too — it set a boot
+   flag (cc_takeover_out77) that re-showed the same screen after reload.
+   NOTE: module 77 lives inside a strict IIFE, so this module works through
+   the seams that ARE reachable: the global Peer constructor (filter
+   'unavailable-id' before any listener sees it), the global
+   showDup65/showDupWarn/dupChoice65 (quiet retry instead of the screen),
+   the __v77 handles (gate/exit/hygiene), a MutationObserver that vetoes
+   the overlay after the user has won here, and capture-phase clicks on
+   the overlay's own buttons (logout done properly). Only a genuine server
+   4001 'replaced' (a different sid won) can still raise the screen — once. */
+var wonLatch79=false, lostLatch79=false, peerDropped79=0;
+(function(){
+  var retryTimer79=null;
+  function gateOn79(){ try{ return !!(window.__v77&&__v77.gate()); }catch(e){ return false; } }
+  function hideDup79(){ var d=document.getElementById('dupWarn'); if(d) d.remove(); try{ if(typeof stopDup65==='function') stopDup65(); }catch(e){} }
+  function startRetry79(){
+    if(retryTimer79) return;
+    retryTimer79=setInterval(function(){
+      try{
+        if(typeof peerReady!=='undefined'&&peerReady){ clearInterval(retryTimer79); retryTimer79=null; hideDup79(); return; }
+        if(gateOn79()) return; /* genuinely replaced — stay quiet */
+        initPeers(true);
+      }catch(e){}
+    },6000);
+  }
+  /* 1) filter 'unavailable-id' at the Peer constructor: it is our own echo.
+        The error never reaches attachPeer/dup64/dup65/module-77 listeners;
+        instead a quiet backoff retry re-registers until the cloud frees
+        the ID (or the other side really goes away). All other errors pass. */
+  try{
+    var __Peer79=window.Peer;
+    if(typeof __Peer79==='function'&&!__Peer79.__filtered79){
+      var Peer79=function(id,opts){
+        var p=new __Peer79(id,opts);
+        try{
+          var __on=p.on.bind(p);
+          p.on=function(ev,fn){
+            if(ev==='error'&&typeof fn==='function'){
+              var wrapped=function(err){
+                if(err&&err.type==='unavailable-id'){ peerDropped79++; startRetry79(); return; }
+                return fn(err);
+              };
+              return __on(ev,wrapped);
+            }
+            return __on(ev,fn);
+          };
+        }catch(e){}
+        return p;
+      };
+      Peer79.prototype=__Peer79.prototype;
+      Peer79.__filtered79=true;
+      window.Peer=Peer79;
+    }
+  }catch(e){}
+  /* 2) dup banner / dup choice / tab warning -> quiet retry (globals; the
+        last assignment wins and every caller resolves them at call time) */
+  try{ showDup65=function(){ hideDup79(); startRetry79(); }; }catch(e){}
+  try{ showDupWarn=function(){ hideDup79(); startRetry79(); }; }catch(e){}
+  try{ dupChoice65=function(){ startRetry79(); }; }catch(e){}
+  /* 3) unstick a stale logout flag from the old build + clean any banner
+        raised before this module loaded */
+  var hadOutFlag=false;
+  try{ hadOutFlag=!!sessionStorage.getItem('cc_takeover_out77'); }catch(e){}
+  if(hadOutFlag){
+    try{ sessionStorage.removeItem('cc_takeover_out77'); }catch(e){}
+    try{ if(window.__v77&&__v77.exitReplaced) __v77.exitReplaced(); }catch(e){}
+    var ov0=document.getElementById('takeover77'); if(ov0) ov0.remove();
+  }
+  hideDup79();
+  setTimeout(hideDup79,600); setTimeout(hideDup79,1800);
+  /* 4) overlay veto: after the user wins here, the overlay may never
+        reappear in this page session (module 77 would re-show it after a
+        post-win 4001 — remove it in the same frame and reset its state) */
+  try{
+    var mo79=new MutationObserver(function(){
+      var ov=document.getElementById('takeover77'); if(!ov) return;
+      if(wonLatch79){ ov.remove(); try{ if(window.__v77&&__v77.exitReplaced) __v77.exitReplaced(); }catch(e){} }
+      else lostLatch79=true;
+    });
+    mo79.observe(document.body,{childList:true});
+  }catch(e){}
+  /* 5) overlay buttons: continue sets the won latch; logout is intercepted
+        (capture phase, before module 77's own handler) and done properly */
+  function doLogout79(){
+    var tok='';
+    try{ tok=localStorage.getItem('ca_srv_token65')||''; }catch(e){}
+    try{ localStorage.removeItem('ca_srv_token65'); }catch(e){}
+    try{ sessionStorage.setItem('cc_logged_out79','1'); sessionStorage.removeItem('cc_takeover_out77'); }catch(e){}
+    try{ if(window.__v77&&__v77.hygiene) __v77.hygiene(); }catch(e){} /* closes sockets + destroys peers */
+    try{ if(window.__v77&&__v77.exitReplaced) __v77.exitReplaced(); }catch(e){} /* ungates + removes overlay */
+    var ov=document.getElementById('takeover77'); if(ov) ov.remove();
+    if(tok){ try{ fetch('/api/logout',{method:'POST',headers:{'Authorization':'Bearer '+tok}}).catch(function(){}); }catch(e){} }
+    setTimeout(function(){ try{ location.reload(); }catch(e){} },80);
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target; if(!t||!t.id) return;
+    if(t.id==='takeoverGo77'){ wonLatch79=true; lostLatch79=false; }
+    else if(t.id==='takeoverOut77'){
+      ev.preventDefault(); ev.stopPropagation(); if(ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+      doLogout79();
+    }
+  },true);
+  window.__v79={ won:function(){ return wonLatch79; }, lost:function(){ return lostLatch79; }, dropped:function(){ return peerDropped79; }, logout:doLogout79, retrying:function(){ return !!retryTimer79; } };
 })();
 </script>
 </html>
