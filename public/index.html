@@ -19936,4 +19936,151 @@ try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
 window.__v78reels={ integrated:true, version:'7.8' };
 })();
 </script>
+<script>
+/* ============ v7.8.1 — 🔗 লিংক দিয়ে দেখুন / সার্চ প্যানেল (Watch পেজ, Cinema-র নিচে) ============ */
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function lpL(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+  function esc80(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var lpHls=null;
+
+  function lpErr(msg){
+    var e=el('lpErr80'); if(!e) return;
+    if(msg){ e.textContent=msg; e.style.display='block'; } else { e.textContent=''; e.style.display='none'; }
+  }
+  function lpStop(){
+    var v=el('lpVid80');
+    if(v){ try{ v.pause(); }catch(e){} v.removeAttribute('src'); try{ v.load(); }catch(e){} v.style.display=''; }
+    var f=el('lpFrame80'); if(f){ f.removeAttribute('src'); f.style.display='none'; }
+    if(lpHls){ try{ lpHls.destroy(); }catch(e){} lpHls=null; }
+  }
+  function lpShowBox(){
+    var b=el('lpBox80'); if(b){ b.style.display='block'; try{ b.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){} }
+  }
+  function lpLoadHls(cb){
+    if(window.Hls){ cb(true); return; }
+    var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';
+    s.onload=function(){ cb(!!window.Hls); };
+    s.onerror=function(){ cb(false); };
+    document.head.appendChild(s);
+  }
+  function lpPlayDirect(url,isHls){
+    var v=el('lpVid80'); if(!v) return;
+    var f=el('lpFrame80'); if(f){ f.removeAttribute('src'); f.style.display='none'; }
+    v.style.display='';
+    lpShowBox();
+    v.onerror=function(){ lpErr(lpL('ভিডিওটি চালানো যাচ্ছে না — লিংকটি হয়তো সরাসরি ভিডিও ফাইলের নয়, অথবা সোর্স সাইট এই অ্যাপে চালানোর অনুমতি দিচ্ছে না।','The video could not be played — the link may not be a direct video file, or the source site does not allow playback here.')); };
+    if(isHls){
+      if(v.canPlayType && v.canPlayType('application/vnd.apple.mpegurl')){ v.src=url; var p=v.play(); if(p&&p.catch) p.catch(function(){}); return; }
+      lpLoadHls(function(ok){
+        if(ok && window.Hls && Hls.isSupported()){
+          if(lpHls){ try{ lpHls.destroy(); }catch(e){} }
+          lpHls=new Hls({maxBufferLength:20}); lpHls.loadSource(url); lpHls.attachMedia(v);
+          lpHls.on(Hls.Events.ERROR,function(ev,data){ if(data&&data.fatal) lpErr(lpL('এই .m3u8 লিংকটি চালানো যাচ্ছে না — নেটওয়ার্ক বা সোর্সের সমস্যা হতে পারে।','This .m3u8 link could not be played — it may be a network or source problem.')); });
+          var p2=v.play(); if(p2&&p2.catch) p2.catch(function(){});
+        } else {
+          lpErr(lpL('এই ব্রাউজারে .m3u8 (HLS) সরাসরি চলবে না — .mp4 বা .webm লিংক দিয়ে চেষ্টা করুন।','HLS (.m3u8) cannot play directly in this browser — try an .mp4 or .webm link.'));
+        }
+      });
+      return;
+    }
+    v.src=url; var p=v.play(); if(p&&p.catch) p.catch(function(){});
+  }
+  function lpPlayEmbed(embedUrl){
+    lpStop();
+    var v=el('lpVid80'); if(v) v.style.display='none';
+    var f=el('lpFrame80'); if(!f) return;
+    f.style.display=''; f.src=embedUrl;
+    lpShowBox();
+  }
+  function lpPlay(){
+    lpErr('');
+    var inp=el('lpUrl80'); var raw=(inp?inp.value:'').trim();
+    if(!raw){ lpErr(lpL('আগে একটি ভিডিও লিংক বসান।','Paste a video link first.')); return; }
+    var u=null; try{ u=new URL(raw); }catch(e){}
+    if(!u||!/^https?:$/.test(u.protocol)){ lpErr(lpL('লিংকটি সঠিক নয় — পুরো লিংকটি (https://…) কপি করে বসান।','The link is not valid — paste the full link (https://…).')); return; }
+    var host=u.hostname.replace(/^www\./,'');
+    /* YouTube — অফিসিয়াল embed */
+    if(host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'||host==='youtu.be'||host==='youtube-nocookie.com'){
+      var vid='';
+      if(host==='youtu.be'){ vid=(u.pathname||'').split('/').filter(Boolean)[0]||''; }
+      else if(u.pathname==='/watch'){ vid=u.searchParams.get('v')||''; }
+      else { var m=u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/); if(m) vid=m[1]; }
+      if(!/^[\w-]{6,}$/.test(vid)){ lpErr(lpL('এই YouTube লিংক থেকে ভিডিও আইডি পাওয়া যায়নি — সঠিক ভিডিও লিংক বসান।','No video ID found in this YouTube link — paste a proper video link.')); return; }
+      lpPlayEmbed('https://www.youtube-nocookie.com/embed/'+encodeURIComponent(vid)+'?autoplay=1&rel=0');
+      return;
+    }
+    /* Vimeo — অফিসিয়াল embed */
+    if(host==='vimeo.com'||host==='player.vimeo.com'){
+      var vm=u.pathname.match(/(\d{6,})/);
+      if(!vm){ lpErr(lpL('এই Vimeo লিংক থেকে ভিডিও আইডি পাওয়া যায়নি — সঠিক ভিডিও লিংক বসান।','No video ID found in this Vimeo link — paste a proper video link.')); return; }
+      lpPlayEmbed('https://player.vimeo.com/video/'+vm[1]+'?autoplay=1');
+      return;
+    }
+    /* সরাসরি ভিডিও ফাইল */
+    var ext=(u.pathname||'').toLowerCase().match(/\.(mp4|webm|m3u8|mov|m4v|ogv)$/);
+    if(ext){ lpPlayDirect(u.href, ext[1]==='m3u8'); return; }
+    lpErr(lpL('এই লিংকটি সরাসরি ভিডিও ফাইল নয় — .mp4, .webm বা .m3u8 ফাইলের লিংক, অথবা YouTube/Vimeo লিংক বসান।','This link is not a direct video file — paste an .mp4, .webm or .m3u8 file link, or a YouTube/Vimeo link.'));
+  }
+  function lpSearchCinema(){
+    var q=(el('lpQ80')?el('lpQ80').value:'').trim();
+    if(!q){ if(typeof toast==='function') toast(lpL('আগে নাটক/মুভির নাম লিখুন','Type a drama/movie name first')); return; }
+    var inp=el('cin2Search'), btn=el('cin2SearchBtn'), sec=el('cinema2Sec');
+    if(inp&&btn&&sec){
+      inp.value=q; btn.click();
+      try{ sec.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+    } else {
+      var s65=el('cinemaSec65'); if(s65){ try{ s65.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }
+      if(typeof toast==='function') toast(lpL('সিনেমা ক্যাটালগ এখনো তৈরি হয়নি — একটু পরে আবার চেষ্টা করুন','The Cinema catalog is not ready yet — try again in a moment'));
+    }
+  }
+  function lpSearchWeb(){
+    var q=(el('lpQ80')?el('lpQ80').value:'').trim();
+    if(!q){ if(typeof toast==='function') toast(lpL('আগে নাটক/মুভির নাম লিখুন','Type a drama/movie name first')); return; }
+    window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank');
+  }
+  function bindLinkPanel80(){
+    var pb=el('lpPlayBtn80'); if(pb) pb.onclick=lpPlay;
+    var ui=el('lpUrl80'); if(ui) ui.addEventListener('keydown',function(e){ if(e.key==='Enter') lpPlay(); });
+    var cb=el('lpClose80'); if(cb) cb.onclick=function(){ lpStop(); var b=el('lpBox80'); if(b) b.style.display='none'; lpErr(''); };
+    var cin=el('lpCinBtn80'); if(cin) cin.onclick=lpSearchCinema;
+    var web=el('lpWebBtn80'); if(web) web.onclick=lpSearchWeb;
+    var qi=el('lpQ80'); if(qi) qi.addEventListener('keydown',function(e){ if(e.key==='Enter') lpSearchCinema(); });
+  }
+  function buildLinkPanel80(){
+    var page=el('page-watch'); if(!page||el('linkPanel80')) return;
+    var sec=document.createElement('div'); sec.id='linkPanel80';
+    sec.style.cssText='padding:4px 14px 2px';
+    sec.innerHTML=
+      '<div style="display:flex;align-items:center;gap:8px;margin:8px 0 4px"><span style="font-size:21px">🔗</span><b style="font-size:17px">'+lpL('লিংক দিয়ে দেখুন','Watch by Link')+'</b></div>'
+      +'<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:0 0 8px">'+lpL('সরাসরি ভিডিও ফাইলের লিংক (.mp4, .webm, .m3u8) অথবা YouTube/Vimeo লিংক বসালেই এখানেই চলবে।','Paste a direct video file link (.mp4, .webm, .m3u8) or a YouTube/Vimeo link and watch it right here.')+'</p>'
+      +'<div style="display:flex;gap:7px;margin-bottom:6px"><input id="lpUrl80" type="url" placeholder="'+esc80(lpL('ভিডিও লিংক বসান…','Paste video link…'))+'" style="flex:1;min-width:0;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(0,0,0,.16);font-size:14px">'
+      +'<button class="btn-sm" id="lpPlayBtn80">▶️ '+lpL('দেখুন','Watch')+'</button></div>'
+      +'<div id="lpErr80" style="display:none;font-size:13px;color:#f04438;line-height:1.5;margin:0 0 8px"></div>'
+      +'<div id="lpBox80" style="display:none;margin:0 0 10px">'
+      +'<video id="lpVid80" controls playsinline style="width:100%;border-radius:12px;background:#000;max-height:52vh"></video>'
+      +'<iframe id="lpFrame80" style="display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
+      +'<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn-sm ghost" id="lpClose80">✖ '+lpL('বন্ধ করুন','Close')+'</button></div>'
+      +'</div>'
+      +'<div style="display:flex;align-items:center;gap:8px;margin:10px 0 4px"><span style="font-size:19px">🔍</span><b style="font-size:16px">'+lpL('সার্চ করুন','Search')+'</b></div>'
+      +'<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:0 0 8px">'+lpL('নাটক, মুভি বা সিরিজের নাম লিখুন — প্রথমে অ্যাপের সিনেমা ক্যাটালগে খুঁজুন, চাইলে ওয়েবেও খুঁজতে পারবেন।','Type a drama, movie or series name — search the in-app Cinema catalog, or search the web.')+'</p>'
+      +'<div style="display:flex;gap:7px;margin-bottom:6px"><input id="lpQ80" type="search" placeholder="'+esc80(lpL('নাম লিখুন…','Type a name…'))+'" style="flex:1;min-width:0;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(0,0,0,.16);font-size:14px"></div>'
+      +'<div style="display:flex;gap:7px;margin-bottom:6px"><button class="btn-sm" id="lpCinBtn80" style="flex:1">🎬 '+lpL('সিনেমায় খুঁজুন','Search Cinema')+'</button><button class="btn-sm ghost" id="lpWebBtn80" style="flex:1">🌐 '+lpL('ওয়েবে খুঁজুন','Search Web')+'</button></div>';
+    var anchor=el('cinema2Sec')||el('cinemaSec65');
+    if(anchor&&anchor.parentNode===page){ if(anchor.nextSibling) page.insertBefore(sec,anchor.nextSibling); else page.appendChild(sec); }
+    else page.insertBefore(sec,page.firstChild);
+    bindLinkPanel80();
+  }
+  function lpPlace80(){
+    buildLinkPanel80();
+    var sec=el('linkPanel80'), c2=el('cinema2Sec');
+    if(!sec||!c2||sec.parentNode!==c2.parentNode) return;
+    var box=el('lpBox80'); if(box&&box.style.display!=='none') return; /* চালু ভিডিও থাকলে সরানো যাবে না */
+    if(sec.previousSibling!==c2 && (c2.compareDocumentPosition(sec)&4)){ c2.parentNode.insertBefore(sec,c2.nextSibling); }
+  }
+  try{ lpPlace80(); }catch(e){}
+  setInterval(function(){ try{ lpPlace80(); }catch(e){} },1500);
+  window.__lp80={ panel:true, version:'7.8.1' };
+})();
+</script>
 </html>
