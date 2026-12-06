@@ -227,6 +227,29 @@ function wsConnect(token) {
     const normalReg = await api('POST', '/api/register', { name: 'Normal Nina', identifier: 'normal_nina', password: 'secret123' });
     ck('register limit is per-identifier (fresh identifier still works)', normalReg.status === 201);
 
+    // --- v6.4: peer-id directory ---
+    const pidNoAuth = await api('POST', '/api/peer-id', { peerId: 'callchatbd-u-rahim_test__dev001' });
+    ck('POST /api/peer-id without token is 401', pidNoAuth.status === 401);
+    const pidBadTok = await api('POST', '/api/peer-id', { peerId: 'callchatbd-u-rahim_test__dev001' }, 'bogus-token');
+    ck('POST /api/peer-id with bad token is 401', pidBadTok.status === 401);
+    const pidBad = await api('POST', '/api/peer-id', { peerId: 'bad id with spaces!' }, tokA);
+    ck('POST /api/peer-id rejects malformed peerId (400)', pidBad.status === 400 && pidBad.body.error === 'bad_peer_id');
+    const pidPost = await api('POST', '/api/peer-id', { peerId: 'callchatbd-u-rahim_test__dev001' }, tokA);
+    ck('POST /api/peer-id stores caller peer id', pidPost.status === 200 && pidPost.body.ok === true && pidPost.body.peerId === 'callchatbd-u-rahim_test__dev001' && typeof pidPost.body.updatedAt === 'number');
+    const pidGet = await api('GET', '/api/peer-id/rahim_test', null, tokB);
+    ck('GET /api/peer-id/:username returns reported id', pidGet.status === 200 && pidGet.body.peerId === 'callchatbd-u-rahim_test__dev001' && pidGet.body.username === 'rahim_test');
+    const pidGetSelf = await api('GET', '/api/peer-id/@Rahim_Test', null, tokA);
+    ck('GET /api/peer-id accepts @-prefixed mixed-case username', pidGetSelf.status === 200 && pidGetSelf.body.peerId === 'callchatbd-u-rahim_test__dev001');
+    const pidUnknown = await api('GET', '/api/peer-id/no_such_user_zz', null, tokA);
+    ck('GET /api/peer-id unknown user is 404 unknown_user', pidUnknown.status === 404 && pidUnknown.body.error === 'unknown_user');
+    const pidNone = await api('GET', '/api/peer-id/offline_ola', null, tokA);
+    ck('GET /api/peer-id user without report is 404 no_peer_id', pidNone.status === 404 && pidNone.body.error === 'no_peer_id');
+    const pidGetNoAuth = await api('GET', '/api/peer-id/rahim_test');
+    ck('GET /api/peer-id without token is 401', pidGetNoAuth.status === 401);
+    const pidPost2 = await api('POST', '/api/peer-id', { peerId: 'callchatbd-u-rahim_test' }, tokA);
+    const pidGet2 = await api('GET', '/api/peer-id/rahim_test', null, tokB);
+    ck('POST /api/peer-id overwrite: latest report wins', pidPost2.status === 200 && pidGet2.status === 200 && pidGet2.body.peerId === 'callchatbd-u-rahim_test' && pidGet2.body.updatedAt >= pidGet.body.updatedAt);
+
     wsA.close(); wsB2.close();
   } catch (e) {
     ck('test run completed without exception', false, e.message);

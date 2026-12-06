@@ -10938,5 +10938,1719 @@ function openGames66(){
 window.__v66games={ludoNew66:ludoNew66,ludoMovable66:ludoMovable66,ludoApply66:ludoApply66,ludoRoll66:ludoRoll66,ludoBotPick66:ludoBotPick66,ludoAbs66:ludoAbs66,tttNew66:tttNew66,tttApply66:tttApply66,tttBotPick66:tttBotPick66,tttWinner66:tttWinner66,startGameSession66:startGameSession66,get game66(){ return game66; },openGames66:openGames66,acceptGame66:acceptGame66};
 
 </script>
+<script>
+/* ================= v6.4 HOTFIX (suffix 64) — ghost-session lockout fix =================
+   সমস্যা: আগের অ্যাপ/WebView সেশনের socket PeerJS cloud-এ বেঁচে থাকলে bare
+   peer ID 'callchatbd-u-<username>' unavailable-id হয়ে আটকে থাকে — কোনো
+   দৃশ্যমান ট্যাব না থাকলেও মিনিটের পর মিনিট অনলাইন হওয়া যায় না।
+   সমাধান: (১) ডিভাইস-ট্যাগযুক্ত নিজের peer ID (takeover মোডে),
+   (২) সার্ভার peer-id directory + লোকাল cache দিয়ে বন্ধুর বর্তমান ID resolve,
+   (৩) ~২০ সেকেন্ড পর "📱 এই ডিভাইসে চালু করুন" takeover অপশন।
+   পরিচয়/E2EE/চ্যাট — সবসময় username-ভিত্তিক key ('u:...') দিয়েই; raw peer ID
+   শুধু ডায়াল করার ঠিকানা, পরিচয় নয়। */
+(function(){
+'use strict';
+function L64(bn,en){ return lang==='bn'?bn:en; }
+if(!S.peerDir64) S.peerDir64={};
+
+/* ---------- device tag + registration mode ---------- */
+function deviceTag64(){
+  var tg='';
+  try{ tg=localStorage.getItem('ca_dev_tag64')||''; }catch(e){}
+  if(!/^[a-z0-9]{6}$/.test(tg)){
+    tg=''; var cs='abcdefghjkmnpqrstuvwxyz23456789';
+    for(var i=0;i<6;i++) tg+=cs.charAt(Math.floor(Math.random()*cs.length));
+    try{ localStorage.setItem('ca_dev_tag64',tg); }catch(e){}
+  }
+  return tg;
+}
+function regMode64(){ try{ return localStorage.getItem('ca_regmode64')==='tagged'?'tagged':'bare'; }catch(e){ return 'bare'; } }
+function setRegMode64(m){ try{ if(m==='tagged') localStorage.setItem('ca_regmode64','tagged'); else localStorage.removeItem('ca_regmode64'); }catch(e){} }
+
+/* ---------- peer id resolution (cache -> directory -> legacy) ---------- */
+var __peerIdFor64=peerIdFor;
+var peerIdMem64={}, peerSrc64={}, peerMemAt64={}, peerTry64={}, resolving64={};
+var dialById64={};
+function legacyId64(key){ return __peerIdFor64(key); }
+function cachePeerId64(key,pid){
+  if(!key||!pid) return;
+  peerIdMem64[key]=pid; peerSrc64[key]='cache'; peerMemAt64[key]=Date.now(); peerTry64[key]=0;
+  if(!S.peerDir64) S.peerDir64={};
+  var old=S.peerDir64[key];
+  if(!old||old.peerId!==pid){ S.peerDir64[key]={peerId:pid,at:Date.now()}; save(); }
+}
+function resolvePeerId64(key){
+  if(!key||key===myKey()) return Promise.resolve(peerIdFor(key));
+  var mem=peerIdMem64[key];
+  if(mem&&(peerSrc64[key]!=='legacy'||Date.now()-(peerMemAt64[key]||0)<60000)) return Promise.resolve(mem);
+  if(resolving64[key]) return resolving64[key];
+  var startAt=peerTry64[key]||0;
+  // source (a): persistent local cache (learned from previous contact / directory)
+  if(startAt<=0){
+    var ent=(S.peerDir64||{})[key];
+    if(ent&&ent.peerId){ peerIdMem64[key]=ent.peerId; peerSrc64[key]='cache'; peerMemAt64[key]=Date.now(); return Promise.resolve(ent.peerId); }
+  }
+  // source (b): server directory (only with a server-account token)
+  var tok=''; try{ tok=localStorage.getItem('ca_srv_token65')||''; }catch(e){}
+  var uname=key.indexOf('u:')===0?key.slice(2):'';
+  if(startAt<=1&&tok&&uname&&typeof fetch==='function'){
+    resolving64[key]=fetch('/api/peer-id/'+encodeURIComponent(uname),{headers:{'Authorization':'Bearer '+tok}}).then(function(r){ return r&&r.ok?r.json():null; }).then(function(j){
+      delete resolving64[key];
+      if(j&&j.peerId){ cachePeerId64(key,j.peerId); peerSrc64[key]='dir'; return j.peerId; }
+      peerIdMem64[key]=legacyId64(key); peerSrc64[key]='legacy'; peerMemAt64[key]=Date.now(); peerTry64[key]=2;
+      return peerIdMem64[key];
+    }).catch(function(){
+      delete resolving64[key];
+      peerIdMem64[key]=legacyId64(key); peerSrc64[key]='legacy'; peerMemAt64[key]=Date.now(); peerTry64[key]=2;
+      return peerIdMem64[key];
+    });
+    return resolving64[key];
+  }
+  // source (c): legacy bare id
+  peerIdMem64[key]=legacyId64(key); peerSrc64[key]='legacy'; peerMemAt64[key]=Date.now(); peerTry64[key]=2;
+  return Promise.resolve(peerIdMem64[key]);
+}
+var invAt64={};
+function invalidatePeer64(pid){
+  var key=dialById64[pid]||null;
+  if(!key){ for(var k in peerIdMem64){ if(peerIdMem64[k]===pid){ key=k; break; } } }
+  if(!key) return;
+  // একই ID-র জন্য ডাবল-ডায়াল (openChat + getConn) ডাবল error দেয় — একই pid
+  // অল্প সময়ে আবার এলে ল্যাডার এগিয়ে নেওয়া যাবে না, নইলে চলমান directory
+  // resolution-কে legacy দিয়ে overwrite করে ফেলে।
+  var nowI=Date.now();
+  if(invAt64[pid]&&nowI-invAt64[pid]<3000) return;
+  invAt64[pid]=nowI;
+  if(resolving64[key]) return; // পরের source-এর resolution ইতিমধ্যে চলছে
+  var src=peerSrc64[key];
+  if(!src&&S.peerDir64&&S.peerDir64[key]&&S.peerDir64[key].peerId===pid) src='cache';
+  var nextIdx=src==='cache'?1:(src==='dir'?2:3);
+  delete peerIdMem64[key]; delete peerSrc64[key]; delete peerMemAt64[key];
+  if(src==='cache'&&S.peerDir64&&S.peerDir64[key]){ delete S.peerDir64[key]; save(); }
+  peerTry64[key]=nextIdx;
+  var cn=conns[key];
+  if(cn){ try{ cn.close(); }catch(e){} delete conns[key]; }
+  resolvePeerId64(key).then(function(nid){
+    if(nid&&(pending[key]&&pending[key].length)){ try{ getConn(key); }catch(e){} }
+  });
+}
+/* peerIdFor override: নিজের main key -> মোড অনুযায়ী bare বা tagged;
+   অন্যের key -> resolve করা বর্তমান ID (না থাকলে legacy)। সব ডায়ালিং
+   (initPeers/getConn/startCall/group call) এই এক জায়গা দিয়েই যায়। */
+peerIdFor=function(key){
+  if(!key) return '';
+  var id;
+  if(key===myKey()){
+    id=__peerIdFor64(key);
+    if(regMode64()==='tagged') id=id+'__'+deviceTag64();
+  } else if(peerIdMem64[key]) id=peerIdMem64[key];
+  else id=__peerIdFor64(key);
+  dialById64[id]=key;
+  return id;
+};
+
+/* ---------- directory report ---------- */
+function reportPeerId64(pid){
+  var tok=''; try{ tok=localStorage.getItem('ca_srv_token65')||''; }catch(e){}
+  if(!tok||!pid||typeof fetch!=='function') return;
+  try{ fetch('/api/peer-id',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({peerId:pid})}).catch(function(){}); }catch(e){}
+}
+
+/* ---------- legacy reachability probe (tagged মোডে bare ID ফাঁকা হলে সেটাও ধরে রাখা) ---------- */
+function probeLegacy64(){
+  if(regMode64()!=='tagged'||!S.profile||typeof Peer==='undefined') return;
+  if(window.__legacyProbe64&&!window.__legacyProbe64.destroyed) return;
+  var bare=__peerIdFor64(myKey());
+  for(var i=0;i<peers.length;i++){ if(peers[i]&&peers[i].id===bare&&!peers[i].destroyed) return; }
+  try{
+    var p=new Peer(bare,{debug:0,config:ICE_CFG});
+    window.__legacyProbe64=p; peers.push(p); attachPeer(p,false);
+  }catch(e){}
+}
+setInterval(function(){ try{ if(peerReady) probeLegacy64(); }catch(e){} },60000);
+
+/* ---------- takeover flow ---------- */
+var dup64={firstFail:0,sheetShown:false};
+try{ window.__dupChoiceAfter='99'; }catch(e){} /* v62-র নিজের শিট যেন দ্বিতীয়বার না ওঠে — v64 শিটই একমাত্র */
+function dup64OnUnavailable(isMain){
+  if(!isMain) return;
+  if(regMode64()==='tagged') return; /* tagged ID নেওয়া থাকলে takeover অর্থহীন; v62 ব্যানার/রিট্রাই চলবে */
+  if(!dup64.firstFail) dup64.firstFail=Date.now();
+  if(Date.now()-dup64.firstFail>=20000&&!dup64.sheetShown){
+    dup64.sheetShown=true;
+    setTimeout(function(){ takeoverSheet64(); },500);
+  }
+}
+async function takeoverSheet64(){
+  if(peerReady||regMode64()==='tagged') return;
+  var pick=await sheetChoice62({title:L64('এই ইউজারনেম অন্য সেশনে আটকে আছে','This username is stuck in another session'),options:[
+    {label:L64('📱 এই ডিভাইসে চালু করুন','📱 Continue on this device'),value:'takeover'},
+    {label:L64('⏳ অপেক্ষা করুন — চেষ্টা চলতে থাকবে','⏳ Keep waiting — retries continue'),value:'wait'},
+    {label:L64('👤 অন্য ইউজারনেমে ঢুকুন','👤 Sign in with another username'),value:'switch'}]});
+  if(pick==='takeover'){
+    setRegMode64('tagged');
+    toast(L64('📱 এই ডিভাইসের নিজের আইডিতে চালু হচ্ছে…','📱 Starting with this device\u2019s own ID\u2026'));
+    try{ initPeers(true); }catch(e){}
+  } else if(pick==='switch'){
+    try{ stopDup65(); }catch(e){}
+    try{ if(S.profile){ S.profile.username=''; save(); renderProfile(); } }catch(e){}
+    var um=document.getElementById('userModal'); if(um) um.classList.add('open');
+  }
+}
+
+/* ---------- attachPeer chain: report + learn + invalidate + takeover ---------- */
+var __attachPeer64=attachPeer;
+attachPeer=function(p,isMain){
+  __attachPeer64(p,isMain);
+  p.on('open',function(){
+    if(isMain){
+      dup64.firstFail=0; dup64.sheetShown=false;
+      reportPeerId64(p.id);
+      setTimeout(function(){ try{ S.contacts.forEach(function(c){ if(c&&c.real&&!c.demo) resolvePeerId64(c.key); }); }catch(e){} },300);
+      setTimeout(function(){ try{ probeLegacy64(); }catch(e){} },1500);
+    }
+  });
+  p.on('error',function(err){
+    if(!err) return;
+    if(err.type==='peer-unavailable'){
+      var m=/peer\s+([A-Za-z0-9_\-:.]+)/i.exec(err.message||'');
+      if(m) invalidatePeer64(m[1]);
+    }
+    if(err.type==='unavailable-id'){
+      if(isMain) dup64OnUnavailable(true);
+      else if(window.__legacyProbe64===p){ /* probe ব্যর্থ — চুপচাপ সরিয়ে দাও, পরে আবার চেষ্টা হবে */
+        window.__legacyProbe64=null;
+        try{ p.destroy(); }catch(e){}
+        var ix=peers.indexOf(p); if(ix>=0) peers.splice(ix,1);
+      }
+    }
+  });
+  p.on('connection',function(conn){
+    conn.on('open',function(){ var info=conn.metadata&&conn.metadata.from; if(info&&info.key&&conn.peer) cachePeerId64(info.key,conn.peer); });
+  });
+  p.on('call',function(call){
+    var info=call.metadata&&call.metadata.from; if(info&&info.key&&call.peer) cachePeerId64(info.key,call.peer);
+  });
+};
+
+/* ---------- getConn / startCall: ডায়ালের আগে resolution warm করা ---------- */
+var __getConn64=getConn;
+getConn=function(key){
+  try{ if(key&&key!==myKey()&&!peerIdMem64[key]) resolvePeerId64(key); }catch(e){}
+  return __getConn64(key);
+};
+var __startCall64=startCall;
+startCall=async function(key,video){
+  try{
+    var c=contactByKey(key);
+    if(c&&!c.demo&&key!==myKey()&&!peerIdMem64[key]){
+      await Promise.race([resolvePeerId64(key),new Promise(function(r){ setTimeout(r,1200); })]);
+    }
+  }catch(e){}
+  return __startCall64(key,video);
+};
+/* wireConn সফল হলে ঐ key-র resolution আবার প্রথম source থেকে শুরু */
+var __wireConn64=wireConn;
+wireConn=function(key,conn){ peerTry64[key]=0; return __wireConn64(key,conn); };
+
+window.__v64={deviceTag64:deviceTag64,regMode64:regMode64,setRegMode64:setRegMode64,resolvePeerId64:resolvePeerId64,invalidatePeer64:invalidatePeer64,cachePeerId64:cachePeerId64,reportPeerId64:reportPeerId64,takeoverSheet64:takeoverSheet64,probeLegacy64:probeLegacy64,peerIdMem64:peerIdMem64,peerSrc64:peerSrc64,dup64:dup64};
+})();
+</script>
+<script>
+/* ================= v6.4 Phase 2 (suffix 64) — send/mic solid + UI/UX polish pass =================
+   send বাটন: আগে var(--grad) gradient (অনেক থিমে হালকা প্রান্ত) — এখন active accent-এর
+   deepened solid রঙ (--send64), সব state-এ full opacity, সাদা আইকন।
+   polish: FAB dock, এক-সারি chips, 4px spacing, ≥44px touch (chat-head ব্যতিক্রম 38px),
+   contrast, story row, chat rhythm, empty state, transitions, dark elevation। */
+(function(){
+'use strict';
+var css=[
+/* ---- tokens ---- */
+':root{--r64:16px;--sh64:0 1px 3px rgba(20,50,80,.10);--send64:#005d8f}',
+'.card{border-radius:var(--r64);box-shadow:var(--sh64)}',
+/* ---- send + mic: solid deep accent, always ---- */
+'#composer #sendBtn{background:var(--send64)!important;background-image:none!important;color:#fff!important;opacity:1!important;box-shadow:0 3px 10px rgba(10,40,70,.35)!important}',
+'#composerPill60 #micBtn{background:var(--send64)!important;background-image:none!important;color:#fff!important;opacity:1!important;width:42px!important;height:42px!important;min-height:42px;margin:1px 2px;box-shadow:0 2px 6px rgba(10,40,70,.30)!important;font-size:19px}',
+/* border-box-এ rows=1 textarea-র height line-height-এ আটকে padding-এ লেখা কাটা যেত — min-height দিয়ে ঠিক */
+'#msgInput{min-height:44px}',
+/* ---- FAB dock: একটাই tidy stack, bottom nav-এর ওপরে safe offset ---- */
+'#fabDock64{position:absolute;right:16px;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;z-index:6;align-items:center}',
+'#fabDock64 #fab,#fabDock64 #vcFab57{position:static!important;margin:0!important;box-shadow:0 6px 16px rgba(10,40,70,.30)!important}',
+'#page-chats,#page-contacts{padding-bottom:176px}',
+/* ---- chips: এক সারি, scrollable, folders সহ ---- */
+'#chatFilter{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:8px!important;padding:10px 14px 4px!important;align-items:center}',
+'#chatFilter::-webkit-scrollbar{display:none}',
+'#chatFilter .mact{height:40px;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto;font-size:13px;border-radius:999px}',
+'#chatFilter .mact.act{background:var(--blue)!important;color:#fff!important;border-color:transparent!important}',
+'.chipSep64{flex:0 0 auto;width:1px;height:22px;background:var(--line)}',
+'#folderBar40{display:none!important}',
+/* ---- spacing / type / contrast ---- */
+'.row{padding:12px 16px}',
+'.row .sub{color:#5a6f80;font-size:13px}',
+'.row .tm{color:#687d8d;font-size:11.5px}',
+'body.dark .row .sub{color:#a7bccb}',
+'body.dark .row .tm{color:#8fa5b5}',
+'.searchbar{border-radius:var(--r64)}',
+/* ---- touch targets ---- */
+'.btn-sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center}',
+'.menu button{min-height:48px}',
+'nav button{min-height:48px}',
+'.hbtn{width:40px;height:40px}',
+'#chatHead .icobtn{min-width:38px;min-height:38px}',
+/* ---- story row ---- */
+'#statusStrip{gap:12px;padding:12px 14px 6px}',
+'.st{width:64px}',
+'.st span{max-width:64px;color:var(--txt)}',
+'.st .ring{width:56px;height:56px}',
+/* ---- chat rhythm ---- */
+'#msgs .msg{margin:3px 0}',
+'.daysep{border-radius:999px;padding:4px 14px;font-size:11.5px;box-shadow:var(--sh64);margin:8px 0 6px}',
+/* ---- states & motion ---- */
+'.modal .sheet{animation:sheetUp64 .22s ease-out}',
+'@keyframes sheetUp64{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}',
+'.btn-sm,.btn-main,#fab,#vcFab57,.mact{transition:transform .15s ease}',
+'.btn-sm:active,.btn-main:active,#fabDock64 #fab:active,#fabDock64 #vcFab57:active,.mact:active{transform:scale(.96)}',
+'.empty64{text-align:center;padding:44px 28px;color:var(--mut)}',
+'.empty64 .et{font-size:16px;font-weight:700;color:var(--txt);margin-bottom:6px}',
+'.empty64 .es{font-size:13.5px;line-height:1.55;margin-bottom:14px}',
+/* ---- dark elevation (AMOLED brightness mode অপরিবর্তিত — সেটা brStyle66-এর pure black) ---- */
+'body.dark .card{background:#1e2a36;box-shadow:0 1px 4px rgba(0,0,0,.40)}',
+'body.dark .searchbar{background:#1e2a36}',
+'body.dark #composerPill60{background:#24313d}',
+'body.dark .row .sub{color:#a7bccb}'
+].join('\n');
+var st=document.createElement('style'); st.id='polishStyle64'; st.textContent=css; document.head.appendChild(st);
+
+/* ---------- send রঙ: active accent থেকে deepened solid ---------- */
+function deep64(hex){
+  var m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim()); if(!m) return null;
+  var n=parseInt(m[1],16), r=(n>>16)&255, g=(n>>8)&255, b=n&255, f=0.60;
+  r=Math.round(r*f); g=Math.round(g*f); b=Math.round(b*f);
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+function setSend64(){
+  try{
+    var shell=document.getElementById('shell');
+    var cs=getComputedStyle(shell||document.documentElement);
+    var acc=(cs.getPropertyValue('--blue')||'').trim();
+    var deep=deep64(acc)||'#005d8f';
+    document.documentElement.style.setProperty('--send64',deep);
+    return deep;
+  }catch(e){ return null; }
+}
+try{ var __at66=applyTheme66; applyTheme66=function(id,q){ var r=__at66(id,q); setTimeout(setSend64,30); return r; }; }catch(e){}
+try{ var __atOld=applyTheme; applyTheme=function(){ var r=__atOld(); setTimeout(setSend64,30); return r; }; }catch(e){}
+setTimeout(setSend64,350);
+
+/* ---------- FAB dock ---------- */
+function buildDock64(){
+  var shell=document.getElementById('shell'); if(!shell) return;
+  var fab=document.getElementById('fab'), vc=document.getElementById('vcFab57');
+  if(!fab&&!vc) return;
+  var dock=document.getElementById('fabDock64');
+  if(!dock){ dock=document.createElement('div'); dock.id='fabDock64'; shell.appendChild(dock); }
+  if(vc&&vc.parentNode!==dock) dock.appendChild(vc);
+  if(fab&&fab.parentNode!==dock) dock.appendChild(fab);
+}
+buildDock64();
+var dockTries64=0, dockIv64=setInterval(function(){ buildDock64(); if(++dockTries64>10) clearInterval(dockIv64); },900);
+
+/* ---------- chips merge + act sync + empty state ---------- */
+function mergeChips64(){
+  var filter=document.getElementById('chatFilter'), bar=document.getElementById('folderBar40');
+  if(filter&&bar&&bar.children.length){
+    var sep=document.createElement('span'); sep.className='chipSep64'; filter.appendChild(sep);
+    while(bar.children.length) filter.appendChild(bar.children[0]);
+  }
+  if(filter){
+    filter.querySelectorAll('[data-cf]').forEach(function(b){ b.classList.toggle('act',(window.__chatFilter||'all')===b.dataset.cf); });
+    filter.querySelectorAll('[data-fd]').forEach(function(b){ b.classList.toggle('act',(window.__folder40||'all')===b.dataset.fd); });
+  }
+}
+function emptyState64(){
+  var el=document.getElementById('chatList'); if(!el) return;
+  var rows=el.querySelectorAll('.row'), vis=0;
+  rows.forEach(function(r){ if(r.style.display!=='none') vis++; });
+  var ex=el.querySelector('.empty64');
+  if(vis===0){
+    if(!ex){
+      ex=document.createElement('div'); ex.className='empty64';
+      var filtered=(window.__chatFilter&&window.__chatFilter!=='all')||(window.__folder40&&window.__folder40!=='all');
+      ex.innerHTML='<div class="et">'+(filtered?'কিছু পাওয়া যায়নি':'এখনো কোনো চ্যাট নেই')+'</div><div class="es">'+(filtered?'এই ফিল্টারে কোনো চ্যাট নেই — অন্য ফিল্টার দেখুন।':'বন্ধু অ্যাড করলেই এখানে চ্যাট দেখা যাবে।')+'</div>'+(filtered?'':'<button class="btn-sm" id="emptyAdd64">➕ বন্ধু অ্যাড করুন</button>');
+      el.appendChild(ex);
+      var b=document.getElementById('emptyAdd64');
+      if(b) b.onclick=function(){ var m=document.getElementById('addModal'); if(m) m.classList.add('open'); };
+    }
+  } else if(ex) ex.remove();
+}
+try{
+  var __rcl64=renderChatList;
+  renderChatList=function(){ var r=__rcl64(); try{ mergeChips64(); emptyState64(); }catch(e){} return r; };
+}catch(e){}
+setTimeout(function(){ try{ mergeChips64(); }catch(e){} },600);
+
+window.__v64.setSend64=setSend64;
+window.__v64.deep64=deep64;
+window.__v64.mergeChips64=mergeChips64;
+window.__v64.buildDock64=buildDock64;
+})();
+</script>
+<style id="fontFace64">
+@font-face{font-family:'Hind Siliguri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/hindsilguri-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Hind Siliguri';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/hindsilguri-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Hind Siliguri';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/hindsilguri-600-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Hind Siliguri';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/hindsilguri-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Noto Sans Bengali';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/notobengali-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Noto Sans Bengali';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/notobengali-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Noto Sans Bengali';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/notobengali-600-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Noto Sans Bengali';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/notobengali-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Noto Serif Bengali';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/notoserifbengali-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Noto Serif Bengali';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/notoserifbengali-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Noto Serif Bengali';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/notoserifbengali-600-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Noto Serif Bengali';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/notoserifbengali-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Baloo Da 2';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/balooda2-500-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Baloo Da 2';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/balooda2-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Baloo Da 2';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/balooda2-700-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Baloo Da 2';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/balooda2-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Tiro Bangla';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/tirobangla-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Tiro Bangla';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/tirobangla-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Galada';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/galada-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Galada';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/galada-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Mina';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/mina-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Mina';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/mina-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Mina';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/mina-700-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Mina';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/mina-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Atma';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atma-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Atma';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atma-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Atma';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/atma-600-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Atma';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/atma-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Anek Bangla';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anekbangla-400-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Anek Bangla';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anekbangla-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Anek Bangla';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/anekbangla-600-bengali.woff2) format('woff2');unicode-range:U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1}
+@font-face{font-family:'Anek Bangla';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/anekbangla-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jetbrainsmono-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/jetbrainsmono-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/poppins-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/rubik-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/rubik-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/nunito-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/nunito-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dmsans-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/dmsans-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plusjakartasans-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plusjakartasans-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/outfit-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/outfit-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lexend-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/lexend-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Quicksand';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/quicksand-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Quicksand';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/quicksand-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
+<script>
+/* ================= v6.4 Phase 3A: 10 new themes + feature search + combo maker + pins + all-features ================= */
+(function(){
+'use strict';
+function L(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function el(id){ return document.getElementById(id); }
+function lum64(hex){ var c=String(hex||'#000000').replace('#',''); if(c.length===3) c=c.split('').map(function(x){return x+x;}).join(''); var r=parseInt(c.substr(0,2),16)/255,g=parseInt(c.substr(2,2),16)/255,b=parseInt(c.substr(4,2),16)/255; function f(v){ return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); } return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); }
+function contrast64(a,b){ var l1=lum64(a),l2=lum64(b); return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05); }
+function pickText64(bg){ return contrast64(bg,'#ffffff')>=contrast64(bg,'#16222e')?'#ffffff':'#16222e'; }
+function shade64(hex,amt){ var c=String(hex).replace('#',''); function cl(v){ return Math.max(0,Math.min(255,Math.round(v))); } function h(v){ var s=cl(v).toString(16); return s.length<2?'0'+s:s; } return '#'+h(parseInt(c.substr(0,2),16)+amt)+h(parseInt(c.substr(2,2),16)+amt)+h(parseInt(c.substr(4,2),16)+amt); }
+function fixAccent64(accent){ var txt=pickText64(accent); var a=accent,g=0; while(contrast64(a,txt)<4.5&&g<40){ a=shade64(a,txt==='#ffffff'?-14:14); g++; } return {accent:a,txt:txt,fixed:a!==accent}; }
+try{ window.__v64.pickText64=pickText64; window.__v64.contrast64=contrast64; window.__v64.shade64=shade64; window.__v64.fixAccent64=fixAccent64; }catch(e){}
+var V66=window.__v66p1||{};
+function themesArr64(){ return V66.THEMES66||[]; }
+
+/* ---------- 10 new original themes (total 32) ---------- */
+var NEWTHEMES64=[
+ {id:'matir', name:'মাটির ঘর', en:'Earthen Home', bg:'#faf0e6',card:'#fffaf3',hdr:'#a44a24',hdrTxt:'#ffffff',accent:'#b5502a',accent2:'#7a8c1f',bubIn:'#ffffff',bubInTxt:'#40260f',bubOut:'#b5502a',bubOutTxt:'#ffffff',mut:'#8a6a52'},
+ {id:'vorer', name:'ভোরের গোলাপি', en:'Dawn Rose', bg:'#fdf0f2',card:'#fffafa',hdr:'#b03a5b',hdrTxt:'#ffffff',accent:'#c0456a',accent2:'#e8a0b4',bubIn:'#ffffff',bubInTxt:'#40202c',bubOut:'#c0456a',bubOutTxt:'#ffffff',mut:'#9a7280'},
+ {id:'panna', name:'পান্না-সোনালি', en:'Emerald & Gold', bg:'#e7f2ec',card:'#f7fbf8',hdr:'#0b5340',hdrTxt:'#ffffff',accent:'#0d6e4f',accent2:'#c9a227',bubIn:'#ffffff',bubInTxt:'#123528',bubOut:'#0d6e4f',bubOutTxt:'#ffffff',mut:'#5f7f72'},
+ {id:'coffee', name:'কফি-ক্রিম', en:'Coffee & Cream', bg:'#f6efe7',card:'#fffaf2',hdr:'#5d4037',hdrTxt:'#ffffff',accent:'#6d4c41',accent2:'#a1887f',bubIn:'#ffffff',bubInTxt:'#33231b',bubOut:'#6d4c41',bubOutTxt:'#ffffff',mut:'#8d7468'},
+ {id:'sagor', name:'সাগর-বালি', en:'Sea & Sand', bg:'#e9f4f2',card:'#ffffff',hdr:'#0f6d6a',hdrTxt:'#ffffff',accent:'#0e7c74',accent2:'#d9a441',bubIn:'#ffffff',bubInTxt:'#14322f',bubOut:'#0e7c74',bubOutTxt:'#ffffff',mut:'#64837e'},
+ {id:'akashmegh', name:'আকাশ-মেঘ', en:'Sky & Cloud', bg:'#eef5fd',card:'#ffffff',hdr:'#1f5fa8',hdrTxt:'#ffffff',accent:'#2273c4',accent2:'#7db8ec',bubIn:'#ffffff',bubInTxt:'#16324a',bubOut:'#2273c4',bubOutTxt:'#ffffff',mut:'#6d87a0'},
+ {id:'beguni', name:'বেগুনি সন্ধ্যা', en:'Dusky Violet Dusk', bg:'#efecf5',card:'#faf8fd',hdr:'#5b4a8a',hdrTxt:'#ffffff',accent:'#6753a3',accent2:'#c48fb1',bubIn:'#ffffff',bubInTxt:'#2c2340',bubOut:'#6753a3',bubOutTxt:'#ffffff',mut:'#7e7398'},
+ {id:'shiuli', name:'শিউলি', en:'Shiuli Flower', bg:'#fdf8f2',card:'#ffffff',hdr:'#c25e10',hdrTxt:'#ffffff',accent:'#cf6608',accent2:'#7a9a3d',bubIn:'#ffffff',bubInTxt:'#3d2a10',bubOut:'#cf6608',bubOutTxt:'#ffffff',mut:'#8f7a5f'},
+ {id:'holud', name:'কাঁচা হলুদ', en:'Raw Turmeric', bg:'#fbf6dc',card:'#fffef4',hdr:'#8a6d00',hdrTxt:'#ffffff',accent:'#97790a',accent2:'#4e7a1e',bubIn:'#ffffff',bubInTxt:'#38300c',bubOut:'#97790a',bubOutTxt:'#ffffff',mut:'#8a7c46'},
+ {id:'bon', name:'গভীর বন', en:'Deep Forest', bg:'#e9efe6',card:'#f8faf5',hdr:'#2e4a22',hdrTxt:'#ffffff',accent:'#3c6030',accent2:'#8aa653',bubIn:'#ffffff',bubInTxt:'#1d2c16',bubOut:'#3c6030',bubOutTxt:'#ffffff',mut:'#6d7f60'}
+];
+NEWTHEMES64.forEach(function(t){ var a=themesArr64(); if(!a.some(function(x){ return x.id===t.id; })) a.push(t); });
+
+/* ---------- shared overlay sheet builder ---------- */
+function ovSheet64(id,title,bodyHtml){
+  var old=el(id); if(old) old.remove();
+  var ov=document.createElement('div'); ov.id=id; ov.className='fsOv64';
+  ov.innerHTML='<div class="fsSheet64"><div class="fsHead64"><b>'+title+'</b><button class="fsX64" aria-label="close">✕</button></div><div class="fsBody64">'+bodyHtml+'</div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('.fsX64').onclick=function(){ ov.remove(); };
+  ov.addEventListener('pointerdown',function(e){ if(e.target===ov) ov.remove(); });
+  return ov;
+}
+var st=document.createElement('style'); st.id='fsStyle64';
+st.textContent='.fsOv64{position:fixed;inset:0;background:rgba(8,16,22,.55);z-index:100002;display:flex;align-items:flex-end;justify-content:center}'
++'.fsSheet64{background:var(--card,#fff);color:var(--txt,#16222e);width:100%;max-width:520px;max-height:88vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;animation:sheetUp64 .22s ease}'
++'.fsHead64{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font-size:16px}'
++'.fsX64{width:40px;height:40px;border-radius:50%;background:var(--bg,#eef3f6);font-size:15px}'
++'.fsBody64{overflow-y:auto;padding:4px 16px 20px}'
++'.fsRow64{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 8px;border-bottom:1px solid var(--line,rgba(0,0,0,.07));min-height:52px;background:none}'
++'.fsRow64 .ic{font-size:20px;width:30px;text-align:center;flex:none}'
++'.fsRow64 .nm{font-weight:700;font-size:14.5px}'
++'.fsRow64 .en{font-size:11.5px;color:var(--mut,#5a6f80)}'
++'.fsRow64 .hid{font-size:10.5px;color:#b5502a;font-weight:700}'
++'.fsHi64{outline:3px solid var(--blue,#2273c4)!important;outline-offset:2px;border-radius:10px;transition:outline-color .3s}'
++'.fsIn64{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line,rgba(0,0,0,.15));font-size:15px;background:var(--bg,#f4f7f9);color:inherit;box-sizing:border-box}'
++'.swRow64{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}'
++'.sw64{width:40px;height:40px;border-radius:12px;border:2px solid rgba(0,0,0,.12);cursor:pointer;flex:none}'
++'.sw64.act{border-color:#16222e;box-shadow:0 0 0 2px #fff,0 0 0 4px #16222e}';
+document.head.appendChild(st);
+
+/* ---------- deep-link helpers ---------- */
+function scrl64(e){ try{ e.scrollIntoView({block:'center'}); }catch(err){} }
+function goEl64(id){ showPage('settings'); setTimeout(function(){ var e=el(id); if(e){ scrl64(e); e.classList.add('fsHi64'); setTimeout(function(){ e.classList.remove('fsHi64'); },1500); } },220); }
+function goFn64(fn,fallback){ if(typeof fn==='function'){ fn(); } else if(fallback){ fallback(); } }
+function goWin64(name,fallbackPage){ var f=window[name]; if(typeof f==='function'){ f(); } else if(fallbackPage){ showPage(fallbackPage); toast(L('ফিচারটি লোড হচ্ছে…','Feature loading…')); } }
+
+/* ---------- FEATURE INDEX ---------- */
+var FS64=[
+ {id:'theme',ic:'🎨',bn:'থিম',en:'Themes',el:'themeSwatches',kw:['theme','thim','থিম','কালার','color','colour','রঙ'],go:function(){ showPage('settings'); setTimeout(function(){ goFn64(V66.openThemeGallery66); },150); }},
+ {id:'combo',ic:'✨',bn:'নিজের কম্বিনেশন বানান',en:'Custom color combo',kw:['combo','combination','কম্বিনেশন','নিজের রঙ','custom color','kombination'],go:function(){ openComboMaker64(); }},
+ {id:'font',ic:'🔤',bn:'ফন্ট ও লেখার মাপ',en:'Font & text size',kw:['font','ফন্ট','লেখা','text size','akshar','ফন্ট লাইব্রেরি'],go:function(){ goWin64('openFontSheet64','settings'); }},
+ {id:'modes',ic:'📱',bn:'লেআউট মোড',en:'Layout modes',kw:['layout','লেআউট','mode','মোড','interface','ইন্টারফেস'],go:function(){ showPage('settings'); setTimeout(function(){ goFn64(V66.openModePicker66); },150); }},
+ {id:'bright',ic:'🔆',bn:'ডিসপ্লে মোড (ডে/ব্রাইট/নাইট/ডার্ক)',en:'Display brightness mode',el:'hubBright66',kw:['bright','brightness','ডার্ক মোড','dark mode','night','নাইট','আলো'],go:function(){ goEl64('hubBright66'); }},
+ {id:'dark',ic:'🌙',bn:'ডার্ক থিম',en:'Dark theme',el:'swDark',kw:['dark','ডার্ক','কালো থিম','night theme'],go:function(){ goEl64('swDark'); }},
+ {id:'record',ic:'📹',bn:'কল রেকর্ডের অনুমতি',en:'Call recording permission',el:'swRec66',kw:['record','recording','রেকর্ড','reco','কল রেকর্ড','record korte'],go:function(){ goEl64('swRec66'); }},
+ {id:'e2ee',ic:'🔒',bn:'এন্ড-টু-এন্ড এনক্রিপশন',en:'End-to-end encryption',el:'swE2ee',kw:['encryption','এনক্রিপশন','e2ee','নিরাপত্তা','security','gopon'],go:function(){ goEl64('swE2ee'); }},
+ {id:'ss',ic:'📸',bn:'স্ক্রিনশট সুরক্ষা',en:'Screenshot protection',el:'swSs',kw:['screenshot','স্ক্রিনশট','protection','সুরক্ষা'],go:function(){ goEl64('swSs'); }},
+ {id:'lock',ic:'🔐',bn:'অ্যাপ লক (PIN)',en:'App / chat lock',el:'swLock',kw:['lock','লক','pin','পিন','password','পাসওয়ার্ড'],go:function(){ goEl64('swLock'); }},
+ {id:'notif',ic:'🔔',bn:'নোটিফিকেশন',en:'Notifications',el:'swNotif',kw:['notification','নোটিফিকেশন','alert','ঘণ্টা'],go:function(){ goEl64('swNotif'); }},
+ {id:'status',ic:'📝',bn:'স্ট্যাটাস শেয়ারিং',en:'Status sharing',el:'hubStatus66',kw:['status','স্ট্যাটাস','story','স্টোরি'],go:function(){ goEl64('hubStatus66'); }},
+ {id:'games',ic:'🎮',bn:'গেমস',en:'Games',surf:'extra',kw:['game','গেম','খেলা','khela','games'],go:function(){ goFn64(window.openGames66,function(){ showPage('more'); }); }},
+ {id:'ludo',ic:'🎲',bn:'লুডু',en:'Ludo',surf:'extra',kw:['ludo','লুডু','লুডো','dice','ছক্কা'],go:function(){ goFn64(window.openGames66,function(){ showPage('more'); }); }},
+ {id:'cinema',ic:'🎬',bn:'সিনেমা',en:'Cinema',surf:'extra',kw:['cinema','সিনেমা','movie','মুভি','film','চলচ্চিত্র','sinema'],go:function(){ showPage('watch'); setTimeout(function(){ var s=el('cinemaSec65'); if(s) scrl64(s); },250); }},
+ {id:'watchparty',ic:'🍿',bn:'ওয়াচ পার্টি',en:'Watch Party',surf:'extra',kw:['watch party','ওয়াচ পার্টি','একসাথে দেখা','party'],go:function(){ showPage('watch'); setTimeout(function(){ var s=el('cinemaSec65'); if(s) scrl64(s); },250); }},
+ {id:'broadcast',ic:'📣',bn:'ব্রডকাস্ট তালিকা',en:'Broadcast lists',surf:'extra',kw:['broadcast','ব্রডকাস্ট','একসাথে পাঠান','mass message'],go:function(){ goFn64(window.__v65&&window.__v65.openBroadcast65,function(){ showPage('chats'); }); }},
+ {id:'mini',ic:'🧩',bn:'মিনি অ্যাপ',en:'Mini apps',surf:'extra',kw:['mini app','মিনি অ্যাপ','apps','ওয়েব অ্যাপ'],go:function(){ goFn64(window.openMiniApps66,function(){ showPage('settings'); }); }},
+ {id:'feed',ic:'📰',bn:'নিউজ ফিড',en:'News feed',surf:'extra',kw:['feed','ফিড','news','খবর','নিউজ'],go:function(){ showPage('discover'); setTimeout(function(){ var s=el('feedList66'); if(s) scrl64(s); },250); }},
+ {id:'groups',ic:'👥',bn:'গ্রুপ চ্যাট',en:'Groups',kw:['group','গ্রুপ','দল','grup'],go:function(){ showPage('chats'); toast(L('নতুন গ্রুপ: ➕ বোতাম থেকে বানান','New group: use the ➕ button')); }},
+ {id:'pages',ic:'📄',bn:'পেজ',en:'Pages',surf:'extra',kw:['page','পেজ','business page'],go:function(){ showPage('pages'); }},
+ {id:'market',ic:'🛍️',bn:'মার্কেট',en:'Marketplace',surf:'extra',kw:['market','মার্কেট','shop','দোকান','কেনাকাটা'],go:function(){ showPage('market'); }},
+ {id:'live',ic:'🔴',bn:'লাইভ',en:'Live',surf:'extra',kw:['live','লাইভ','সরাসরি'],go:function(){ showPage('live'); }},
+ {id:'calls',ic:'📞',bn:'কল লগ',en:'Call log',kw:['call log','কল লগ','call history','কলের ইতিহাস'],go:function(){ showPage('calls'); }},
+ {id:'contacts',ic:'👥',bn:'কন্ট্যাক্ট',en:'Contacts',kw:['contact','কন্ট্যাক্ট','বন্ধু','friend','add friend','বন্ধু যোগ'],go:function(){ showPage('contacts'); }},
+ {id:'level',ic:'📱',bn:'অ্যাপের স্তর (সহজ/নরমাল/পূর্ণ/বড় ও সহজ)',en:'App level',kw:['level','স্তর','simple','সহজ','senior','বড় ও সহজ','ধরন'],go:function(){ goWin64('openLevelSheet64','settings'); }},
+ {id:'customize',ic:'🏠',bn:'হোম সাজান',en:'Customize home',kw:['customize','সাজান','home','হোম','nav builder','ট্যাব সাজান'],go:function(){ goWin64('openCustomize64','settings'); }},
+ {id:'allfeatures',ic:'🧩',bn:'সব ফিচার',en:'All features',kw:['all features','সব ফিচার','sob feature','তালিকা'],go:function(){ openAllFeatures64(); }},
+ {id:'bgimg',ic:'🖼️',bn:'নিজের ছবি ব্যাকগ্রাউন্ড',en:'Personal background image',kw:['background','ব্যাকগ্রাউন্ড','wallpaper','ওয়ালপেপার','ছবি','photo bg'],go:function(){ goWin64('openBgSheet64','settings'); }},
+ {id:'livebg',ic:'🌊',bn:'লাইভ ব্যাকগ্রাউন্ড',en:'Live animated backgrounds',kw:['live background','লাইভ ব্যাকগ্রাউন্ড','animated','এনিমেশন','ঢেউ'],go:function(){ goWin64('openBgSheet64','settings'); }},
+ {id:'bubbles',ic:'💬',bn:'বাবলের রঙ',en:'Chat bubble colors',kw:['bubble','বাবল','message color','মেসেজের রঙ'],go:function(){ goWin64('openBubbleSheet64','settings'); }},
+ {id:'frost',ic:'🧊',bn:'ফ্রস্টেড প্যানেল',en:'Frosted glass panels',el:'frostRow64',kw:['frosted','ফ্রস্টেড','glass','গ্লাস','blur panel'],go:function(){ goEl64('frostRow64'); }},
+ {id:'touchfx',ic:'✨',bn:'টাচ ইফেক্ট',en:'Touch effects',kw:['touch effect','টাচ ইফেক্ট','ripple','হার্ট','heart effect','click effect'],go:function(){ goWin64('openFxSheet64','settings'); }},
+ {id:'archive',ic:'🗄️',bn:'আর্কাইভ করা চ্যাট',en:'Archived chats',kw:['archive','আর্কাইভ','লুকানো চ্যাট'],go:function(){ goWin64('openArchive64','chats'); }},
+ {id:'selfnote',ic:'📝',bn:'নিজের নোট',en:'Self notes',kw:['note','নোট','self chat','নিজের নোট','memo'],go:function(){ goWin64('openSelfNote64','more'); }},
+ {id:'blocklist',ic:'🚫',bn:'ব্লক করা তালিকা',en:'Blocked list',el:'blockedList',kw:['block','ব্লক','blocked','অবরুদ্ধ'],go:function(){ goEl64('blockedList'); }},
+ {id:'language',ic:'🌐',bn:'আমার ভাষা (অনুবাদের জন্য)',en:'My language',el:'myLangSel',kw:['language','ভাষা','translate','অনুবাদ','translator','onubad'],go:function(){ goEl64('myLangSel'); }},
+ {id:'avatar',ic:'🖼️',bn:'প্রোফাইল ছবি',en:'Profile photo',el:'avatarBtn',kw:['avatar','প্রোফাইল ছবি','photo','ছবি বদল'],go:function(){ goEl64('avatarBtn'); }},
+ {id:'business',ic:'🏪',bn:'ব্যবসার প্রোফাইল',en:'Business profile',el:'swBiz',kw:['business','ব্যবসা','shop profile','দোকান'],go:function(){ goEl64('swBiz'); }},
+ {id:'social',ic:'🔗',bn:'সোশ্যাল লিংক',en:'Social links',el:'socLinks',kw:['social','সোশ্যাল','link','লিংক','facebook link'],go:function(){ goEl64('socLinks'); }},
+ {id:'ai',ic:'🤖',bn:'AI সহকারী (নিজের কী)',en:'AI assistant (own key)',el:'aiCard41',kw:['ai','এআই','assistant','সহকারী','gemini','chatbot'],go:function(){ goEl64('aiCard41'); }},
+ {id:'easy',ic:'🔠',bn:'সহজ মোড (বড় লেখা ও বাটন)',en:'Easy Mode',el:'swEasy66',kw:['easy','সহজ মোড','big text','বড় লেখা'],go:function(){ goEl64('swEasy66'); }},
+ {id:'carmode',ic:'🚗',bn:'গাড়ি মোড',en:'Car mode',el:'swDrive57',kw:['car','গাড়ি','drive mode','ড্রাইভ'],go:function(){ goEl64('swDrive57'); }},
+ {id:'privmedia',ic:'🙈',bn:'আমার ভিডিও/শর্টস প্রাইভেট',en:'Media privacy',el:'swPrivMedia',kw:['private media','প্রাইভেট','privacy','গোপনীয়তা'],go:function(){ goEl64('swPrivMedia'); }},
+ {id:'aiprot',ic:'🛡️',bn:'AI সুরক্ষা',en:'AI protection',el:'swAi53',kw:['ai protection','AI সুরক্ষা','blur','ঝাপসা'],go:function(){ goEl64('swAi53'); }},
+ {id:'wsbeta',ic:'🧪',bn:'নিজের সার্ভার দিয়ে কল (বেটা)',en:'Server-signaling calls (beta)',el:'swWsBeta65',kw:['server call','সার্ভার কল','beta','বেটা','own server'],go:function(){ goEl64('swWsBeta65'); }},
+ {id:'backup',ic:'💾',bn:'ব্যাকআপ ও রিস্টোর',en:'Backup & restore',kw:['backup','ব্যাকআপ','restore','রিস্টোর','export','এক্সপোর্ট'],go:function(){ showPage('settings'); toast(L('সেটিংসে “ব্যাকআপ” অংশটি দেখুন','See the Backup section in Settings')); }},
+ {id:'stickers',ic:'😀',bn:'স্টিকার স্টুডিও',en:'Sticker studio',kw:['sticker','স্টিকার','emoji','ইমোজি'],go:function(){ showPage('chats'); toast(L('চ্যাটে 📎/ইমোজি বোতাম থেকে স্টিকার স্টুডিও','Sticker Studio is in the chat 📎/emoji panel')); }},
+ {id:'translator',ic:'🌍',bn:'মেসেজ অনুবাদ',en:'Message translator',kw:['translate','অনুবাদ','translator','অনুবাদক','onubad'],go:function(){ showPage('chats'); toast(L('যেকোনো মেসেজে লং-প্রেস → অনুবাদ','Long-press any message → Translate')); }},
+ {id:'profile',ic:'👤',bn:'আমার প্রোফাইল',en:'My profile',kw:['profile','প্রোফাইল','account','অ্যাকাউন্ট'],go:function(){ showPage('profile'); }},
+ {id:'settings',ic:'⚙️',bn:'সেটিংস',en:'Settings',kw:['settings','সেটিংস','seting','ব্যবস্থা'],go:function(){ showPage('settings'); }}
+];
+window.__fs64index=FS64;
+function fsById64(id){ for(var i=0;i<FS64.length;i++) if(FS64[i].id===id) return FS64[i]; return null; }
+
+/* ---------- search matching ---------- */
+function fsScore64(e,q){
+  var bn=e.bn.toLowerCase(), en=e.en.toLowerCase();
+  if(bn.indexOf(q)===0||en.indexOf(q)===0) return 100;
+  for(var i=0;i<e.kw.length;i++){ var k=e.kw[i].toLowerCase(); if(k===q) return 85; }
+  if(bn.indexOf(q)>=0||en.indexOf(q)>=0) return 70;
+  for(var j=0;j<e.kw.length;j++){ var k2=e.kw[j].toLowerCase(); if(k2.indexOf(q)===0) return 60; if(k2.indexOf(q)>=0) return 45; }
+  return 0;
+}
+function fsSearch64(q){
+  q=String(q||'').toLowerCase().trim(); if(!q) return [];
+  var out=[];
+  FS64.forEach(function(e){ var s=fsScore64(e,q); if(s>0) out.push({e:e,s:s}); });
+  out.sort(function(a,b){ return b.s-a.s; });
+  return out.slice(0,8).map(function(x){ return x.e; });
+}
+function fsNearest64(q){
+  q=String(q||'').toLowerCase().trim(); if(q.length<2) return [];
+  function grams(s){ var g={}; for(var i=0;i<s.length-1;i++) g[s.substr(i,2)]=1; return g; }
+  var qg=grams(q), scored=[];
+  FS64.forEach(function(e){ var words=[e.bn.toLowerCase(),e.en.toLowerCase()].concat(e.kw.map(function(k){return k.toLowerCase();})); var best=0;
+    words.forEach(function(w){ var wg=grams(w),c=0; for(var k in qg) if(wg[k]) c++; if(c>best) best=c; });
+    if(best>0) scored.push({e:e,s:best}); });
+  scored.sort(function(a,b){ return b.s-a.s; });
+  return scored.slice(0,3).map(function(x){ return x.e; });
+}
+window.__fs64={search:fsSearch64,nearest:fsNearest64,byId:fsById64};
+
+/* ---------- search UI ---------- */
+function fsRecents64(){ try{ return JSON.parse(localStorage.getItem('ca_fs_recent64')||'[]'); }catch(e){ return []; } }
+function fsPushRecent64(id){ var r=fsRecents64().filter(function(x){ return x!==id; }); r.unshift(id); r=r.slice(0,5); try{ localStorage.setItem('ca_fs_recent64',JSON.stringify(r)); }catch(e){} }
+var FS_POPULAR64=['theme','font','games','cinema','record','level','broadcast','dark'];
+function fsRowHtml64(e){
+  var hidden=e.surf==='extra'&&typeof window.__lvlHidden64==='function'&&window.__lvlHidden64(e.id);
+  return '<button class="fsRow64" data-fs64="'+e.id+'"><span class="ic">'+e.ic+'</span><span style="flex:1;min-width:0"><span class="nm">'+esc(e.bn)+'</span><br><span class="en">'+esc(e.en)+'</span>'+(hidden?' <span class="hid">'+L('এই স্তরে লুকানো — তবু খুলুন','Hidden in this level — open anyway')+'</span>':'')+'</span><span style="color:var(--mut)">›</span></button>';
+}
+function fsRunGo64(id){ var e=fsById64(id); if(!e) return; fsPushRecent64(id); var ov=el('fsOv64'); if(ov) ov.remove(); var ov2=el('allFeatOv64'); if(ov2) ov2.remove(); setTimeout(function(){ try{ e.go(); }catch(err){} },60); }
+function openFeatureSearch64(){
+  var ov=ovSheet64('fsOv64','🔍 '+L('ফিচার সার্চ','Feature Search'),
+    '<input class="fsIn64" id="fsIn64" type="text" autocomplete="off" placeholder="'+L('ফিচারের নাম লিখুন — বাংলা বা English…','Type a feature name — Bangla or English…')+'">'
+    +'<div id="fsRes64" style="margin-top:6px"></div>');
+  var input=ov.querySelector('#fsIn64'), res=ov.querySelector('#fsRes64');
+  function bindRows(){ res.querySelectorAll('[data-fs64]').forEach(function(b){ b.onclick=function(){ fsRunGo64(b.getAttribute('data-fs64')); }; }); }
+  function renderHome(){
+    var rec=fsRecents64().map(fsById64).filter(Boolean);
+    var html='';
+    if(rec.length) html+='<div style="font-weight:700;font-size:13px;margin:8px 0 2px">🕘 '+L('সাম্প্রতিক','Recent')+'</div>'+rec.map(fsRowHtml64).join('');
+    html+='<div style="font-weight:700;font-size:13px;margin:10px 0 2px">⭐ '+L('জনপ্রিয় ফিচার','Popular features')+'</div>'+FS_POPULAR64.map(fsById64).filter(Boolean).map(fsRowHtml64).join('');
+    res.innerHTML=html; bindRows();
+  }
+  function renderQ(){
+    var q=input.value;
+    if(!q.trim()){ renderHome(); return; }
+    var found=fsSearch64(q);
+    if(found.length){ res.innerHTML=found.map(fsRowHtml64).join(''); }
+    else{
+      var near=fsNearest64(q);
+      res.innerHTML='<p style="color:var(--mut);font-size:13.5px;padding:10px 4px">'+L('কিছু পাওয়া যায়নি।','Nothing found.')+'</p>'
+        +(near.length?'<div style="font-weight:700;font-size:13px;margin:4px 0 2px">'+L('কাছাকাছি:','Close matches:')+'</div>'+near.map(fsRowHtml64).join(''):'');
+    }
+    bindRows();
+  }
+  input.addEventListener('input',renderQ);
+  renderHome();
+  setTimeout(function(){ try{ input.focus(); }catch(e){} },80);
+}
+window.openFeatureSearch64=openFeatureSearch64;
+
+/* ---------- সব ফিচার (all features) + pins ---------- */
+function pins64(){ if(!S.settings.pins64) S.settings.pins64=[]; return S.settings.pins64; }
+function togglePin64(id){ var p=pins64(); var i=p.indexOf(id); if(i>=0) p.splice(i,1); else p.push(id); save(); renderPins64(); return i<0; }
+function renderPins64(){
+  var row=el('pinRow64'); if(!row) return;
+  var p=pins64();
+  if(!p.length){ row.style.display='none'; row.innerHTML=''; return; }
+  row.innerHTML=p.map(function(id){ var e=fsById64(id); if(!e) return ''; return '<button class="pinChip64" data-pin64="'+id+'">'+e.ic+' '+esc(e.bn)+'</button>'; }).join('');
+  row.querySelectorAll('[data-pin64]').forEach(function(b){ b.onclick=function(){ fsRunGo64(b.getAttribute('data-pin64')); }; });
+}
+window.__pins64={list:pins64,toggle:togglePin64,render:renderPins64};
+function openAllFeatures64(){
+  var ov=ovSheet64('allFeatOv64','🧩 '+L('সব ফিচার','All features'),
+    '<p style="font-size:12.5px;color:var(--mut);margin:2px 0 6px">'+L('📌 চাপলে হোমে শর্টকাট হিসেবে পিন হবে।','Tap 📌 to pin a feature as a home shortcut.')+'</p>'
+    +FS64.map(function(e){ var pinned=pins64().indexOf(e.id)>=0;
+      return '<div class="fsRow64" style="cursor:default"><button data-fs64="'+e.id+'" style="display:flex;align-items:center;gap:11px;flex:1;text-align:left;background:none;min-height:44px"><span class="ic">'+e.ic+'</span><span><span class="nm">'+esc(e.bn)+'</span><br><span class="en">'+esc(e.en)+'</span></span></button><button class="btn-sm '+(pinned?'':'ghost')+'" data-pin64="'+e.id+'" style="flex:none">'+(pinned?'📌 পিন করা':'📌 পিন')+'</button></div>'; }).join(''));
+  ov.querySelectorAll('[data-fs64]').forEach(function(b){ b.onclick=function(){ fsRunGo64(b.getAttribute('data-fs64')); }; });
+  ov.querySelectorAll('[data-pin64]').forEach(function(b){ b.onclick=function(){ togglePin64(b.getAttribute('data-pin64')); openAllFeatures64(); }; });
+}
+window.openAllFeatures64=openAllFeatures64;
+
+/* ---------- combo maker ---------- */
+var SWATCHES64=['#0b5340','#006a4e','#1f5fa8','#2273c4','#0f6d6a','#b5502a','#c25e10','#97790a','#6753a3','#b03a5b','#5d4037','#2e4a22','#111820','#3d5a80','#cf6608','#7a8c1f'];
+window.__v64.SWATCHES64=SWATCHES64;
+function combos64(){ if(!S.settings.combos64) S.settings.combos64=[]; return S.settings.combos64; }
+function comboTheme64(c){
+  var dark=lum64(c.bg)<0.35;
+  var card=dark?shade64(c.bg,18):'#ffffff';
+  var bubIn=dark?shade64(c.bg,30):'#ffffff';
+  var fx=fixAccent64(c.accent);
+  return {id:'combo:'+c.id,name:c.name,en:'My Combo',bg:c.bg,card:card,hdr:c.hdr,hdrTxt:pickText64(c.hdr),accent:fx.accent,accent2:shade64(fx.accent,-24),bubIn:bubIn,bubInTxt:pickText64(bubIn),bubOut:fx.accent,bubOutTxt:fx.txt,mut:dark?'#a9bcb0':'#5f7268'};
+}
+function registerCombos64(){
+  var a=themesArr64(); if(!a.length) return;
+  for(var i=a.length-1;i>=0;i--) if(a[i].id.indexOf('combo:')===0) a.splice(i,1);
+  combos64().forEach(function(c){ a.push(comboTheme64(c)); });
+}
+function applyCombo64(cid){ registerCombos64(); if(V66.applyTheme66) V66.applyTheme66('combo:'+cid); }
+function saveCombo64(c){
+  var list=combos64();
+  if(list.length>=5) return null;
+  if(!c.id) c.id='c'+Date.now().toString(36);
+  if(!c.name) c.name=L('আমার কম্বিনেশন','My Combo')+' '+(list.length+1);
+  list.push(c); save(); registerCombos64();
+  return c;
+}
+function deleteCombo64(cid){ S.settings.combos64=combos64().filter(function(c){ return c.id!==cid; }); if(S.settings.theme66==='combo:'+cid&&V66.applyTheme66) V66.applyTheme66(''); save(); registerCombos64(); }
+window.__combo64={list:combos64,theme:comboTheme64,register:registerCombos64,apply:applyCombo64,save:saveCombo64,del:deleteCombo64};
+var curCombo64=null;
+function openComboMaker64(prefill){
+  curCombo64=prefill||{hdr:'#0b5340',accent:'#0d6e4f',bg:'#e7f2ec',base:'light'};
+  var ov=ovSheet64('comboOv64','✨ '+L('নিজের কম্বিনেশন বানান','Make your own combo'),
+    '<div style="font-weight:700;font-size:13.5px;margin-top:4px">🖥️ '+L('হেডারের রঙ','Header color')+'</div><div class="swRow64" data-role="hdr"></div>'
+    +'<div style="font-weight:700;font-size:13.5px;margin-top:8px">🎯 '+L('অ্যাকসেন্ট রঙ','Accent color')+'</div><div class="swRow64" data-role="accent"></div>'
+    +'<div style="font-weight:700;font-size:13.5px;margin-top:8px">🌄 '+L('পটভূমি','Background')+'</div><div class="swRow64" data-role="bg"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-sm" id="cmbBaseL64" style="flex:1">☀️ '+L('লাইট বেস','Light base')+'</button><button class="btn-sm" id="cmbBaseD64" style="flex:1">🌙 '+L('ডার্ক বেস','Dark base')+'</button></div>'
+    +'<div id="cmbPrev64" style="margin-top:12px;border:1.5px solid var(--line,rgba(0,0,0,.12));border-radius:14px;overflow:hidden"></div>'
+    +'<div id="cmbNote64" style="font-size:12.5px;margin-top:8px"></div>'
+    +'<button class="btn-main" id="cmbSave64" style="width:100%;margin-top:10px">💾 '+L('সেভ করে চালু করুন','Save & apply')+'</button>'
+    +'<div style="font-weight:700;font-size:13.5px;margin:14px 0 4px">🎨 '+L('আমার কম্বিনেশনসমূহ','My combos')+'</div><div id="cmbList64"></div>');
+  function paintSw(){
+    ov.querySelectorAll('.swRow64').forEach(function(row){
+      var role=row.getAttribute('data-role');
+      row.innerHTML=SWATCHES64.map(function(s){ return '<button class="sw64'+(curCombo64[role]===s?' act':'')+'" data-sw="'+s+'" style="background:'+s+'" aria-label="'+s+'"></button>'; }).join('');
+      row.querySelectorAll('[data-sw]').forEach(function(b){ b.onclick=function(){ curCombo64[role]=b.getAttribute('data-sw'); if(role==='bg') curCombo64.base=lum64(curCombo64.bg)<0.35?'dark':'light'; paintSw(); paintPrev(); }; });
+    });
+    ov.querySelector('#cmbBaseL64').className='btn-sm'+(curCombo64.base==='light'?' act':'');
+    ov.querySelector('#cmbBaseD64').className='btn-sm'+(curCombo64.base==='dark'?' act':'');
+  }
+  function paintPrev(){
+    var probe={id:'probe',name:'x',hdr:curCombo64.hdr,accent:curCombo64.accent,bg:curCombo64.bg};
+    if(curCombo64.base==='dark'&&lum64(probe.bg)>0.35) probe.bg='#22303c';
+    if(curCombo64.base==='light'&&lum64(probe.bg)<0.35) probe.bg='#f2f5f3';
+    curCombo64.bg=probe.bg;
+    var t=comboTheme64(probe);
+    var ok=contrast64(t.hdr,t.hdrTxt)>=4.5&&contrast64(t.accent,t.bubOutTxt)>=4.5&&contrast64(t.bubIn,t.bubInTxt)>=4.5;
+    var fx=fixAccent64(curCombo64.accent);
+    ov.querySelector('#cmbPrev64').innerHTML='<div style="background:'+t.hdr+';color:'+t.hdrTxt+';padding:8px 12px;font-weight:700;font-size:13px">💬 '+L('কল অল','Call All')+'</div>'
+      +'<div style="background:'+t.bg+';padding:10px 12px"><div style="background:'+t.bubIn+';color:'+t.bubInTxt+';border-radius:11px;padding:6px 10px;font-size:12.5px;max-width:80%">আসসালামু আলাইকুম</div>'
+      +'<div style="background:'+t.accent+';color:'+t.bubOutTxt+';border-radius:11px;padding:6px 10px;font-size:12.5px;max-width:80%;margin:6px 0 0 auto;text-align:right">ওয়ালাইকুম আসসালাম</div></div>';
+    ov.querySelector('#cmbNote64').innerHTML=(ok?'✅ <b>'+L('পড়া যায়','Readable')+'</b> — ':'')+(fx.fixed?L('লেখা পড়া যায় এমন করতে অ্যাকসেন্ট রঙ একটু গাঢ় করা হয়েছে।','Accent was deepened slightly so text stays readable.'):'');
+    paintSwBaseOnly();
+  }
+  function paintSwBaseOnly(){ ov.querySelector('#cmbBaseL64').className='btn-sm'+(curCombo64.base==='light'?' act':''); ov.querySelector('#cmbBaseD64').className='btn-sm'+(curCombo64.base==='dark'?' act':''); }
+  function paintList(){
+    var list=combos64();
+    ov.querySelector('#cmbList64').innerHTML=list.length?list.map(function(c){ var t=comboTheme64(c); return '<div class="fsRow64"><span style="display:flex;gap:4px;flex:none"><span style="width:18px;height:18px;border-radius:6px;background:'+t.hdr+'"></span><span style="width:18px;height:18px;border-radius:6px;background:'+t.accent+'"></span><span style="width:18px;height:18px;border-radius:6px;background:'+t.bg+';border:1px solid rgba(0,0,0,.15)"></span></span><span style="flex:1"><span class="nm">'+esc(c.name)+'</span></span><button class="btn-sm" data-capply="'+c.id+'">'+L('চালু','Apply')+'</button><button class="btn-sm ghost" data-cren="'+c.id+'">✏️</button><button class="btn-sm ghost" data-cdel="'+c.id+'">🗑️</button></div>'; }).join(''):'<p style="color:var(--mut);font-size:13px">'+L('এখনো কোনো কম্বিনেশন সেভ হয়নি।','No combos saved yet.')+'</p>';
+    ov.querySelectorAll('[data-capply]').forEach(function(b){ b.onclick=function(){ applyCombo64(b.getAttribute('data-capply')); toast('🎨 '+L('কম্বিনেশন চালু হয়েছে','Combo applied')); }; });
+    ov.querySelectorAll('[data-cdel]').forEach(function(b){ b.onclick=function(){ deleteCombo64(b.getAttribute('data-cdel')); paintList(); toast('🗑️ '+L('মুছে ফেলা হয়েছে','Deleted')); }; });
+    ov.querySelectorAll('[data-cren]').forEach(function(b){ b.onclick=function(){ var c=combos64().filter(function(x){ return x.id===b.getAttribute('data-cren'); })[0]; if(!c||typeof sheetInput62!=='function') return; sheetInput62({title:L('নাম বদলান','Rename'),value:c.name,ok:L('সেভ','Save'),cb:function(v){ if(v&&v.trim()){ c.name=v.trim(); save(); paintList(); } }}); }; });
+  }
+  ov.querySelector('#cmbBaseL64').onclick=function(){ curCombo64.base='light'; paintPrev(); };
+  ov.querySelector('#cmbBaseD64').onclick=function(){ curCombo64.base='dark'; paintPrev(); };
+  ov.querySelector('#cmbSave64').onclick=function(){
+    var fx=fixAccent64(curCombo64.accent);
+    var saved=saveCombo64({hdr:curCombo64.hdr,accent:fx.accent,bg:curCombo64.bg,base:curCombo64.base});
+    if(!saved){ toast('⚠️ '+L('সর্বোচ্চ ৫টি কম্বিনেশন রাখা যায় — আগে একটা মুছুন','Max 5 combos — delete one first')); return; }
+    applyCombo64(saved.id); paintList(); toast('🎨 '+L('কম্বিনেশন সেভ ও চালু হয়েছে','Combo saved & applied'));
+  };
+  paintSw(); paintPrev(); paintList();
+}
+window.openComboMaker64=openComboMaker64;
+
+/* ---------- gallery injection: combo + font + bubbles + background buttons ---------- */
+function injectGalleryExtras64(m){
+    if(!m) return;
+    var sheet=m.querySelector('.sheet'); if(!sheet||el('tgExtra64')) return;
+    var box=document.createElement('div'); box.id='tgExtra64'; box.style.cssText='margin-top:14px;border-top:1px solid var(--line,rgba(0,0,0,.08));padding-top:12px';
+    box.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      +'<button class="btn-sm" id="tgCombo64">✨ '+L('নিজের কম্বিনেশন','My combo')+'</button>'
+      +'<button class="btn-sm" id="tgFont64">🔤 '+L('ফন্ট ও লেখার মাপ','Font & size')+'</button>'
+      +'<button class="btn-sm" id="tgBub64">💬 '+L('বাবলের রঙ','Bubble colors')+'</button>'
+      +'<button class="btn-sm" id="tgBg64">🖼️ '+L('ব্যাকগ্রাউন্ড','Background')+'</button></div>'
+      +'<div id="tgCombos64" style="margin-top:10px"></div>';
+    sheet.appendChild(box);
+    var list=combos64();
+    if(list.length){ box.querySelector('#tgCombos64').innerHTML='<div style="font-weight:700;font-size:13px;margin-bottom:6px">🎨 '+L('আমার কম্বিনেশন','My combos')+'</div>'+list.map(function(c){ var t=comboTheme64(c); return '<button class="btn-sm ghost" data-tcombo="'+c.id+'" style="margin:0 6px 6px 0"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:'+t.accent+';vertical-align:-1px"></span> '+esc(c.name)+'</button>'; }).join('');
+      box.querySelectorAll('[data-tcombo]').forEach(function(b){ b.onclick=function(){ applyCombo64(b.getAttribute('data-tcombo')); m.remove(); toast('🎨 '+L('কম্বিনেশন চালু হয়েছে','Combo applied')); }; });
+    }
+    box.querySelector('#tgCombo64').onclick=function(){ m.remove(); openComboMaker64(); };
+    box.querySelector('#tgFont64').onclick=function(){ m.remove(); goWin64('openFontSheet64','settings'); };
+    box.querySelector('#tgBub64').onclick=function(){ m.remove(); goWin64('openBubbleSheet64','settings'); };
+    box.querySelector('#tgBg64').onclick=function(){ m.remove(); goWin64('openBgSheet64','settings'); };
+}
+try{ var __mo64=new MutationObserver(function(){ var mm=el('themeModal66'); if(mm) injectGalleryExtras64(mm); }); __mo64.observe(document.body,{childList:true}); }catch(e){}
+
+/* ---------- header search button + settings search card ---------- */
+function buildSearchBtns64(){
+  var add=el('addBtnHead');
+  if(add&&add.parentNode&&!el('fsBtn64')){ var b=document.createElement('button'); b.className='hbtn'; b.id='fsBtn64'; b.textContent='🔍'; b.title=L('ফিচার সার্চ','Feature Search'); add.parentNode.insertBefore(b,add); b.onclick=function(){ openFeatureSearch64(); }; }
+  var pg=el('page-settings');
+  if(pg&&!el('fsCard64')){ var card=document.createElement('div'); card.className='card'; card.id='fsCard64'; card.innerHTML='<button class="btn-main" id="fsOpen64" style="width:100%">🔍 '+L('ফিচার সার্চ — যা খুঁজছেন লিখলেই পাবেন','Feature Search')+'</button>'; pg.insertBefore(card,pg.firstChild); card.querySelector('#fsOpen64').onclick=function(){ openFeatureSearch64(); }; }
+}
+registerCombos64();
+if(S.settings.theme66&&String(S.settings.theme66).indexOf('combo:')===0){ try{ if(V66.applyTheme66) V66.applyTheme66(S.settings.theme66,true); }catch(e){} }
+setTimeout(buildSearchBtns64,700);
+setTimeout(buildSearchBtns64,2200);
+window.__ovSheet64=ovSheet64;
+window.__v64.fsSearch=fsSearch64;
+window.__v64.openFeatureSearch64=openFeatureSearch64;
+})();
+
+</script>
+<script>
+/* ================= v6.4 Phase 3B-1: font library (self-hosted) + text size + app levels + home customize + nav builder ================= */
+(function(){
+'use strict';
+function L(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function el(id){ return document.getElementById(id); }
+var ovSheet64=window.__ovSheet64;
+var pickText64=window.__v64.pickText64;
+
+/* ---------- CSS: font var, senior, pins/shortcuts rows, level cards ---------- */
+var st=document.createElement('style'); st.id='lvlStyle64';
+st.textContent='body{font-family:var(--font-main,\'Hind Siliguri\',\'Noto Sans Bengali\',system-ui,sans-serif)!important}'
++'#pinRow64{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}'
++'#pinRow64::-webkit-scrollbar{display:none}'
++'.pinChip64{flex:none;padding:9px 14px;border-radius:999px;background:var(--card,#fff);border:1.5px solid var(--line,rgba(0,0,0,.12));font-weight:700;font-size:13px;min-height:44px}'
++'#fullShortcuts64{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}'
++'.scChip64{flex:none;padding:9px 14px;border-radius:14px;background:var(--card,#fff);border:1.5px solid var(--line,rgba(0,0,0,.12));font-weight:700;font-size:13px;min-height:44px}'
++'body.senior64 .btn-sm{min-height:52px;font-size:15px}'
++'body.senior64 nav button{font-size:14.5px;padding-top:10px;padding-bottom:10px}'
++'body.senior64 .row{padding-top:15px;padding-bottom:15px}'
++'body.senior64 #sendBtn,body.senior64 #micBtn{width:50px!important;height:50px!important}'
++'body.senior64 #shell{--mut:#3d4f5d;--line:#93a9ba}'
++'body.dark.senior64 #shell{--mut:#c3d2dd;--line:#3d5265}'
++'.fontCard64{border:2px solid var(--line,rgba(0,0,0,.1));border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;background:var(--card,#fff)}'
++'.fontCard64.act{border-color:var(--blue,#2273c4)}'
++'.lvlCard64{border:2px solid var(--line,rgba(0,0,0,.1));border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;background:var(--card,#fff)}'
++'.lvlCard64.act{border-color:var(--blue,#2273c4)}'
++'.lvlDots64{display:flex;gap:5px;margin-top:8px}'
++'.lvlDots64 span{height:8px;flex:1;border-radius:99px;background:var(--line,rgba(0,0,0,.15))}'
++'.lvlDots64 span.on{background:var(--blue,#2273c4)}';
+document.head.appendChild(st);
+
+/* ---------- FONT LIBRARY (self-hosted woff2 under fonts/, SIL OFL) ---------- */
+var BN_STACK=function(fam,serif){ return "'"+fam+"','Noto Sans Bengali','Hind Siliguri',"+(serif?'serif':'system-ui,sans-serif'); };
+var LAT_STACK=function(fam){ return "'"+fam+"','Noto Sans Bengali','Hind Siliguri',system-ui,sans-serif"; };
+var FONTS64=[
+ {id:'default',name:'ডিফল্ট',en:'Default (system)',fam:null,weights:[],stack:"'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif"},
+ {id:'hind',name:'Hind Siliguri',en:'Hind Siliguri',fam:'Hind Siliguri',weights:[400,600],stack:BN_STACK('Hind Siliguri')},
+ {id:'noto',name:'Noto Sans Bengali',en:'Noto Sans Bengali',fam:'Noto Sans Bengali',weights:[400,600],stack:BN_STACK('Noto Sans Bengali')},
+ {id:'notoserif',name:'Noto Serif Bengali',en:'Noto Serif Bengali',fam:'Noto Serif Bengali',weights:[400,600],stack:BN_STACK('Noto Serif Bengali',true)},
+ {id:'baloo',name:'Baloo Da 2 (গোলগাল)',en:'Baloo Da 2',fam:'Baloo Da 2',weights:[500,700],stack:BN_STACK('Baloo Da 2')},
+ {id:'tiro',name:'Tiro Bangla (সেরিফ)',en:'Tiro Bangla',fam:'Tiro Bangla',weights:[400],stack:BN_STACK('Tiro Bangla',true)},
+ {id:'galada',name:'Galada (ডিসপ্লে)',en:'Galada',fam:'Galada',weights:[400],stack:BN_STACK('Galada')},
+ {id:'mina',name:'Mina',en:'Mina',fam:'Mina',weights:[400,700],stack:BN_STACK('Mina')},
+ {id:'atma',name:'Atma',en:'Atma',fam:'Atma',weights:[400,600],stack:BN_STACK('Atma')},
+ {id:'anek',name:'Anek Bangla',en:'Anek Bangla',fam:'Anek Bangla',weights:[400,600],stack:BN_STACK('Anek Bangla')},
+ {id:'mono',name:'Mono (টেক লুক)',en:'JetBrains Mono',fam:'JetBrains Mono',weights:[400,600],stack:"'JetBrains Mono','Noto Sans Bengali',ui-monospace,monospace"},
+ {id:'inter',name:'Inter',en:'Inter',fam:'Inter',weights:[400,600],stack:LAT_STACK('Inter')},
+ {id:'poppins',name:'Poppins',en:'Poppins',fam:'Poppins',weights:[400,600],stack:LAT_STACK('Poppins')},
+ {id:'manrope',name:'Manrope',en:'Manrope',fam:'Manrope',weights:[400,600],stack:LAT_STACK('Manrope')},
+ {id:'rubik',name:'Rubik',en:'Rubik',fam:'Rubik',weights:[400,600],stack:LAT_STACK('Rubik')},
+ {id:'nunito',name:'Nunito',en:'Nunito',fam:'Nunito',weights:[400,700],stack:LAT_STACK('Nunito')},
+ {id:'dmsans',name:'DM Sans',en:'DM Sans',fam:'DM Sans',weights:[400,700],stack:LAT_STACK('DM Sans')},
+ {id:'jakarta',name:'Plus Jakarta Sans',en:'Plus Jakarta Sans',fam:'Plus Jakarta Sans',weights:[400,600],stack:LAT_STACK('Plus Jakarta Sans')},
+ {id:'outfit',name:'Outfit',en:'Outfit',fam:'Outfit',weights:[400,600],stack:LAT_STACK('Outfit')},
+ {id:'lexend',name:'Lexend',en:'Lexend',fam:'Lexend',weights:[400,600],stack:LAT_STACK('Lexend')},
+ {id:'quicksand',name:'Quicksand',en:'Quicksand',fam:'Quicksand',weights:[500,700],stack:LAT_STACK('Quicksand')}
+];
+function fontById64(id){ for(var i=0;i<FONTS64.length;i++) if(FONTS64[i].id===id) return FONTS64[i]; return FONTS64[0]; }
+function fontsReady64(){ try{ return JSON.parse(localStorage.getItem('ca_fonts_ready64')||'[]'); }catch(e){ return []; } }
+function markFontReady64(id){ var r=fontsReady64(); if(r.indexOf(id)<0){ r.push(id); try{ localStorage.setItem('ca_fonts_ready64',JSON.stringify(r)); }catch(e){} } }
+function loadFont64(id){
+  var f=fontById64(id);
+  if(!f.fam) return Promise.resolve(false);
+  if(!document.fonts||!document.fonts.load) return Promise.resolve(false);
+  var jobs=f.weights.map(function(w){ return document.fonts.load(w+' 16px "'+f.fam+'"','কল অল'); });
+  return Promise.all(jobs).then(function(){ markFontReady64(id); return true; }).catch(function(){ return false; });
+}
+function applyFont64(id,quiet){
+  var f=fontById64(id);
+  document.documentElement.style.setProperty('--font-main',f.stack);
+  S.settings.font64=id;
+  if(f.fam) loadFont64(id);
+  if(!quiet) save();
+}
+var TS64={s:0.92,m:1,l:1.08,xl:1.16};
+var TSNAMES64={s:'ছোট',m:'মাঝারি',l:'বড়',xl:'বেশি বড়'};
+function applyTs64(key,quiet){
+  if(!TS64[key]) key='m';
+  var v=TS64[key];
+  document.documentElement.style.setProperty('--ts64',String(v));
+  document.documentElement.style.fontSize=(16*v)+'px';
+  var shell=el('shell'); if(shell) shell.style.zoom=String(v);
+  S.settings.ts64=key;
+  if(!quiet) save();
+}
+function openFontSheet64(){
+  var ov=ovSheet64('fontOv64','🔤 '+L('ফন্ট লাইব্রেরি','Font Library'),
+    '<input class="fsIn64" id="fontQ64" type="text" autocomplete="off" placeholder="'+L('ফন্ট খুঁজুন…','Search fonts…')+'">'
+    +'<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:8px 0">'+L('ফন্ট অ্যাপের সার্ভার থেকেই নামে, একবার নামলে ক্যাশে থাকে। ফন্ট না নামলে ডিফল্ট ফন্টেই দেখা যাবে। সব ফন্ট ওপেন লাইসেন্সের (SIL OFL)।','Fonts download from the app server itself and stay cached. If a font cannot load, the default font is shown. All fonts are open-licensed (SIL OFL).')+'</p>'
+    +'<div style="font-weight:700;font-size:13.5px;margin:6px 0">✏️ '+L('লেখার মাপ','Text size')+'</div>'
+    +'<div style="display:flex;gap:6px;margin-bottom:12px" id="tsRow64">'
+    +Object.keys(TS64).map(function(k){ return '<button class="btn-sm'+(S.settings.ts64===k?' act':'')+'" data-ts64="'+k+'" style="flex:1">'+TSNAMES64[k]+'</button>'; }).join('')+'</div>'
+    +'<div id="fontList64"></div>');
+  var list=ov.querySelector('#fontList64');
+  function stateLabel(f){
+    if(S.settings.font64===f.id) return '<span style="color:#0d6e4f;font-weight:700">✓ '+L('ব্যবহৃত হচ্ছে','In use')+'</span>';
+    if(!f.fam) return '<span style="color:var(--mut)">'+L('সিস্টেম ফন্ট','System font')+'</span>';
+    if(fontsReady64().indexOf(f.id)>=0) return '<span style="color:#0d6e4f;font-weight:700">✓ '+L('প্রস্তুত','Ready')+'</span>';
+    return '<span style="color:var(--mut)">⬇ '+L('নামিয়ে ব্যবহার','Download to use')+'</span>';
+  }
+  function paint(q){
+    q=String(q||'').toLowerCase().trim();
+    var items=FONTS64.filter(function(f){ return !q||f.name.toLowerCase().indexOf(q)>=0||f.en.toLowerCase().indexOf(q)>=0; });
+    list.innerHTML=items.length?items.map(function(f){
+      return '<div class="fontCard64'+(S.settings.font64===f.id?' act':'')+'" data-font64="'+f.id+'">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:13.5px">'+esc(f.name)+'</b><span style="font-size:11.5px" data-fstate="'+f.id+'">'+stateLabel(f)+'</span></div>'
+      +'<div style="font-family:'+f.stack+';font-size:17px;margin-top:6px;line-height:1.45">কল অল — বন্ধুদের সঙ্গে কথা বলুন ১২৩</div>'
+      +'<div style="font-family:'+f.stack+';font-size:13px;color:var(--mut)">Call All — talk with friends 123</div></div>';
+    }).join(''):'<p style="color:var(--mut);font-size:13.5px">'+L('এই নামে ফন্ট নেই।','No font with that name.')+'</p>';
+    list.querySelectorAll('[data-font64]').forEach(function(card){
+      card.onclick=function(){
+        var id=card.getAttribute('data-font64'); var f=fontById64(id);
+        if(!f.fam){ applyFont64(id); paint(ov.querySelector('#fontQ64').value); return; }
+        var stEl=card.querySelector('[data-fstate]');
+        if(stEl) stEl.textContent='⏳ '+L('নামছে…','Downloading…');
+        loadFont64(id).then(function(){ applyFont64(id); paint(ov.querySelector('#fontQ64').value); toast('🔤 '+f.name+' '+L('চালু হয়েছে','applied')); });
+      };
+    });
+  }
+  ov.querySelector('#fontQ64').addEventListener('input',function(){ paint(this.value); });
+  ov.querySelectorAll('[data-ts64]').forEach(function(b){ b.onclick=function(){ applyTs64(b.getAttribute('data-ts64')); ov.querySelectorAll('[data-ts64]').forEach(function(x){ x.classList.toggle('act',x===b); }); }; });
+  paint('');
+}
+window.openFontSheet64=openFontSheet64;
+
+/* ---------- APP LEVELS ---------- */
+var LEVELS64={
+ simple:{ic:'🌱',bn:'সহজ',en:'Simple',desc:'শুধু চ্যাট, কল আর কন্ট্যাক্ট — বাড়তি কিছু নেই, কারো বিরক্তি নেই।',tabs:3},
+ normal:{ic:'🙂',bn:'নরমাল',en:'Normal',desc:'এখনকার পরিচিত অভিজ্ঞতা — সব প্রধান অংশ যেমন আছে।',tabs:6},
+ full:{ic:'🚀',bn:'পূর্ণ',en:'Full',desc:'সবকিছু সামনে — সিনেমা, গেমস, ফিড, মিনি অ্যাপ, ব্রডকাস্ট শর্টকাটসহ।',tabs:6},
+ senior:{ic:'👴',bn:'বড় ও সহজ',en:'Senior / Easy',desc:'সহজের মতো কম অংশ, কিন্তু বড় লেখা, বড় বোতাম আর পরিষ্কার কনট্রাস্ট — বয়স্কদের জন্য।',tabs:3}
+};
+var NAV_CANDIDATES64=[
+ {page:'shorts',bn:'শর্টস'},{page:'watch',bn:'ওয়াচ'},{page:'discover',bn:'আবিষ্কার'},
+ {page:'contacts',bn:'কন্ট্যাক্ট'},{page:'calls',bn:'কল'},{page:'more',bn:'আরও'}
+];
+var ALL_TABS64=['chats','shorts','watch','discover','contacts','calls','more'];
+function level64(){ return LEVELS64[S.settings.level64]?S.settings.level64:'normal'; }
+function ensureCallsNav64(){
+  var nav=document.querySelector('nav'); if(!nav) return null;
+  if(!nav.querySelector('button[data-page="contacts"]')){
+    var cb=document.createElement('button'); cb.setAttribute('data-page','contacts');
+    cb.innerHTML='<span class="ic">👥</span><span>কন্ট্যাক্ট</span>';
+    var moreB=nav.querySelector('button[data-page="more"]');
+    nav.insertBefore(cb,moreB||null);
+    cb.onclick=function(){ showPage('contacts'); nav.querySelectorAll('button').forEach(function(x){ x.classList.toggle('act',x===cb); }); };
+  }
+  var b=nav.querySelector('button[data-page="calls"]');
+  if(!b){
+    b=document.createElement('button'); b.setAttribute('data-page','calls');
+    b.innerHTML='<span class="ic">📞</span><span>কল</span>';
+    var more=nav.querySelector('button[data-page="more"]');
+    nav.insertBefore(b,more||null);
+    b.onclick=function(){ showPage('calls'); nav.querySelectorAll('button').forEach(function(x){ x.classList.toggle('act',x===b); }); };
+  }
+  return b;
+}
+function effectiveNav64(){
+  if(S.settings.navCustom64&&S.settings.navTabs64&&S.settings.navTabs64.length) return S.settings.navTabs64.slice();
+  var lv=level64();
+  if(lv==='simple'||lv==='senior') return ['chats','calls','contacts'];
+  return ALL_TABS64.slice();
+}
+function applyNav64(){
+  ensureCallsNav64();
+  var list=effectiveNav64();
+  var nav=document.querySelector('nav'); if(!nav) return;
+  var btns={};
+  nav.querySelectorAll('button[data-page]').forEach(function(b){ btns[b.getAttribute('data-page')]=b; });
+  Object.keys(btns).forEach(function(p){ btns[p].style.display=list.indexOf(p)>=0?'':'none'; });
+  list.forEach(function(p){ if(btns[p]) nav.appendChild(btns[p]); });
+  var gear=el('lvlGear64'); if(gear) gear.style.display=(level64()==='simple'||level64()==='senior')?'':'none';
+}
+function setNavTabs64(list){
+  if(!list||list.indexOf('chats')<0) return false;
+  if(list.length<3||list.length>5) return false;
+  S.settings.navTabs64=list.slice(); S.settings.navCustom64=true; save(); applyNav64();
+  return true;
+}
+/* home sections */
+var HOME_SECTIONS64=[
+ {id:'stories',bn:'স্ট্যাটাস সারি',find:function(){ return el('statusStrip'); }},
+ {id:'filters',bn:'ফিল্টার চিপস',reorder:true,find:function(){ return el('chatFilter'); }},
+ {id:'pins',bn:'পিন করা শর্টকাট',reorder:true,find:function(){ return el('pinRow64'); }},
+ {id:'shortcuts',bn:'ফিচার শর্টকাট সারি',reorder:true,find:function(){ return el('fullShortcuts64'); }},
+ {id:'cinema',bn:'সিনেমা (ওয়াচ পেজে)',find:function(){ return el('cinemaSec65'); }},
+ {id:'feed',bn:'নিউজ ফিড',find:function(){ return el('feedList66'); }},
+ {id:'games',bn:'গেমস শর্টকাট (আরও পেজে)',find:function(){ return document.querySelector('#moreGrid [data-go="games"]'); }},
+ {id:'ai',bn:'AI কার্ড (সেটিংসে)',find:function(){ return el('aiCard41'); }}
+];
+var PRESET_HIDDEN64={simple:['cinema','feed','games','ai','shortcuts'],senior:['cinema','feed','games','ai','shortcuts'],normal:[],full:[]};
+function effectiveHidden64(){
+  if(S.settings.homeCustom64) return (S.settings.homeHidden64||[]).slice();
+  return (PRESET_HIDDEN64[level64()]||[]).slice();
+}
+function sectionById64(id){ for(var i=0;i<HOME_SECTIONS64.length;i++) if(HOME_SECTIONS64[i].id===id) return HOME_SECTIONS64[i]; return null; }
+function applyHome64(){
+  var hidden=effectiveHidden64();
+  HOME_SECTIONS64.forEach(function(s){ var e=s.find(); if(e) e.style.display=hidden.indexOf(s.id)>=0?'none':''; });
+  var order=S.settings.homeCustom64?(S.settings.homeOrder64||[]):['filters','pins','shortcuts'];
+  var parent=el('page-chats'), list=el('chatList');
+  if(parent&&list){
+    order.forEach(function(id){ var s=sectionById64(id); if(!s) return; var e=s.find(); if(e&&e.parentNode===parent) parent.insertBefore(e,list); });
+  }
+}
+function hideSection64(id,hide){
+  var h=(S.settings.homeHidden64||[]).slice();
+  if(!S.settings.homeCustom64){ h=effectiveHidden64(); }
+  var i=h.indexOf(id);
+  if(hide&&i<0) h.push(id);
+  if(!hide&&i>=0) h.splice(i,1);
+  S.settings.homeHidden64=h; S.settings.homeCustom64=true; save(); applyHome64();
+}
+window.__lvlHidden64=function(featureId){
+  var map={cinema:'cinema',watchparty:'cinema',feed:'feed',games:'games',ludo:'games',ai:'ai'};
+  var hidden=effectiveHidden64();
+  if(map[featureId]) return hidden.indexOf(map[featureId])>=0;
+  if(['broadcast','mini','pages','market','live'].indexOf(featureId)>=0){
+    var lv=level64();
+    if((lv==='simple'||lv==='senior')&&!S.settings.homeCustom64) return true;
+  }
+  return false;
+};
+function applyLevel64(lv,quiet){
+  if(!LEVELS64[lv]) lv='normal';
+  var prev=level64();
+  S.settings.level64=lv;
+  document.body.setAttribute('data-level',lv);
+  if(lv==='senior'){
+    if(prev!=='senior'&&S.settings.ts64!=='xl'){ S.settings.tsBeforeSenior64=S.settings.ts64||'m'; }
+    document.body.classList.add('senior64');
+    applyTs64('xl',true); S.settings.tsBySenior64=true;
+  }else{
+    document.body.classList.remove('senior64');
+    if(prev==='senior'&&S.settings.tsBySenior64){ applyTs64(S.settings.tsBeforeSenior64||'m',true); S.settings.tsBySenior64=false; }
+  }
+  applyNav64(); applyHome64(); syncLevelLabel64();
+  if(!quiet) save();
+}
+function syncLevelLabel64(){ var s=el('lvlName64'); if(s) s.textContent=LEVELS64[level64()].bn; var s2=el('lvlNameHdr64'); if(s2) s2.textContent=LEVELS64[level64()].bn; }
+function openLevelSheet64(firstRun){
+  var cur=level64();
+  var ov=ovSheet64('lvlOv64','📱 '+L('অ্যাপের ধরন/স্তর','App level'),
+    '<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:2px 0 10px">'+L('স্তর শুধু শুরুটা ঠিক করে দেয় — কোনো ফিচারই বন্ধ হয় না। পরে “হোম সাজান” থেকে নিজের মতো বদলে নিতে পারবেন, আর সার্চ দিয়ে সব ফিচার সবসময় পাওয়া যাবে।','A level only sets the starting look — nothing is ever disabled. Customize later from “Customize home”, and Search always finds every feature.')+'</p>'
+    +Object.keys(LEVELS64).map(function(k){ var d=LEVELS64[k];
+      var dots=''; for(var i=0;i<6;i++) dots+='<span class="'+(i<d.tabs?'on':'')+'"></span>';
+      return '<button class="lvlCard64'+(cur===k?' act':'')+'" data-lvl64="'+k+'"><span style="font-size:19px">'+d.ic+'</span> <b style="font-size:15px">'+d.bn+'</b>'+(cur===k?' <span style="color:#0d6e4f;font-weight:700;font-size:12px">✓ '+L('এখনকার','Current')+'</span>':'')+'<div style="font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:3px">'+d.desc+'</div><div class="lvlDots64">'+dots+'</div></button>';
+    }).join('')
+    +(firstRun?'<button class="btn-ghost" id="lvlSkip64" style="width:100%">'+L('পরে সিদ্ধান্ত নেব (নরমাল থাকবে)','Decide later (stays Normal)')+'</button>':''));
+  ov.querySelectorAll('[data-lvl64]').forEach(function(b){ b.onclick=function(){ applyLevel64(b.getAttribute('data-lvl64')); toast('📱 '+L('স্তর বদলেছে: ','Level: ')+LEVELS64[level64()].bn); ov.remove(); }; });
+  var sk=ov.querySelector('#lvlSkip64'); if(sk) sk.onclick=function(){ ov.remove(); };
+}
+window.openLevelSheet64=openLevelSheet64;
+
+/* ---------- customize home + nav builder ---------- */
+function resetCustom64(){
+  S.settings.homeCustom64=false; S.settings.navCustom64=false;
+  delete S.settings.homeHidden64; delete S.settings.homeOrder64; delete S.settings.navTabs64;
+  applyNav64(); applyHome64(); save();
+}
+function openCustomize64(){
+  var hidden=effectiveHidden64();
+  var order=S.settings.homeCustom64?(S.settings.homeOrder64||['filters','pins','shortcuts']):['filters','pins','shortcuts'];
+  var navList=effectiveNav64();
+  var pins=(window.__pins64?window.__pins64.list():[]);
+  var ov=ovSheet64('custOv64','🏠 '+L('হোম সাজান','Customize home'),
+    '<div style="font-weight:700;font-size:13.5px;margin:4px 0 2px">👁️ '+L('কোন অংশ দেখা যাবে','Sections on/off')+'</div>'
+    +HOME_SECTIONS64.map(function(s){ var h=hidden.indexOf(s.id)>=0;
+      return '<div class="fsRow64"><span style="flex:1"><span class="nm">'+s.bn+'</span></span>'
+      +(s.reorder?'<button class="btn-sm ghost" data-up64="'+s.id+'">↑</button><button class="btn-sm ghost" data-dn64="'+s.id+'">↓</button>':'')
+      +'<button class="btn-sm'+(h?' ghost':'')+'" data-vis64="'+s.id+'">'+(h?L('🙈 লুকানো','🙈 Hidden'):L('👁️ দেখানো','👁️ Shown'))+'</button></div>'; }).join('')
+    +'<p style="font-size:11.5px;color:var(--mut);margin:4px 0 0">'+L('↑↓ দিয়ে সাজান (ড্র্যাগের বিকল্প হিসেবে)। বদল সঙ্গে সঙ্গে কার্যকর হয়।','Use ↑↓ to reorder (accessible alternative to drag). Changes apply live.')+'</p>'
+    +'<div style="font-weight:700;font-size:13.5px;margin:14px 0 2px">📌 '+L('পিন করা শর্টকাট','Pinned shortcuts')+'</div>'
+    +(pins.length?pins.map(function(id){ var e=window.__fs64?window.__fs64.byId(id):null; return '<div class="fsRow64"><span style="flex:1"><span class="nm">'+(e?esc(e.bn):id)+'</span></span><button class="btn-sm ghost" data-unpin64="'+id+'">✕ '+L('সরান','Remove')+'</button></div>'; }).join(''):'<p style="font-size:12.5px;color:var(--mut)">'+L('কিছু পিন করা নেই — “সব ফিচার” তালিকা থেকে 📌 করুন।','Nothing pinned — pin from the All Features list.')+'</p>')
+    +'<div style="font-weight:700;font-size:13.5px;margin:14px 0 2px">🧭 '+L('নিচের নেভিগেশন (৩–৫টি ট্যাব, চ্যাট সবসময় প্রথমে)','Bottom nav (3–5 tabs, Chats always first)')+'</div>'
+    +'<div class="fsRow64"><span style="flex:1"><span class="nm">💬 চ্যাট</span></span><span style="font-size:12px;color:var(--mut)">'+L('সবসময় থাকবে','Always on')+'</span></div>'
+    +NAV_CANDIDATES64.map(function(c){ var on=navList.indexOf(c.page)>=0;
+      return '<div class="fsRow64"><span style="flex:1"><span class="nm">'+c.bn+'</span></span><button class="btn-sm'+(on?'':' ghost')+'" data-nav64="'+c.page+'">'+(on?L('আছে','On'):L('নেই','Off'))+'</button></div>'; }).join('')
+    +'<button class="btn-ghost" id="custReset64" style="width:100%;margin-top:14px">↩️ '+L('এই স্তরের ডিফল্টে ফেরত','Reset to this level’s default')+'</button>');
+  ov.querySelectorAll('[data-vis64]').forEach(function(b){ b.onclick=function(){ hideSection64(b.getAttribute('data-vis64'),hidden.indexOf(b.getAttribute('data-vis64'))<0); openCustomize64(); }; });
+  function move(id,dir){
+    var o=(S.settings.homeOrder64||['filters','pins','shortcuts']).slice();
+    if(!S.settings.homeCustom64){ o=['filters','pins','shortcuts']; }
+    var i=o.indexOf(id); var j=i+dir; if(i<0||j<0||j>=o.length) return;
+    var t=o[i]; o[i]=o[j]; o[j]=t;
+    S.settings.homeOrder64=o; S.settings.homeCustom64=true; save(); applyHome64(); openCustomize64();
+  }
+  ov.querySelectorAll('[data-up64]').forEach(function(b){ b.onclick=function(){ move(b.getAttribute('data-up64'),-1); }; });
+  ov.querySelectorAll('[data-dn64]').forEach(function(b){ b.onclick=function(){ move(b.getAttribute('data-dn64'),1); }; });
+  ov.querySelectorAll('[data-unpin64]').forEach(function(b){ b.onclick=function(){ if(window.__pins64) window.__pins64.toggle(b.getAttribute('data-unpin64')); openCustomize64(); }; });
+  ov.querySelectorAll('[data-nav64]').forEach(function(b){ b.onclick=function(){
+    var page=b.getAttribute('data-nav64'); var list=effectiveNav64().slice(); var i=list.indexOf(page);
+    if(i>=0){ if(list.length<=3){ toast('⚠️ '+L('কমপক্ষে ৩টি ট্যাব লাগবে','At least 3 tabs required')); return; } list.splice(i,1); }
+    else{ if(list.length>=5){ toast('⚠️ '+L('সর্বোচ্চ ৫টি ট্যাব রাখা যায় — বাকিগুলো “আরও”-তে থাকবে','Max 5 tabs — the rest stay under More')); return; } list.push(page); }
+    if(setNavTabs64(list)) openCustomize64();
+  }; });
+  ov.querySelector('#custReset64').onclick=function(){
+    if(typeof sheetChoice62==='function'){
+      sheetChoice62(L('ডিফল্টে ফেরত যাবেন?','Reset to default?'),[{id:'yes',label:'↩️ '+L('হ্যাঁ, ডিফল্টে ফেরত','Yes, reset')},{id:'no',label:L('না, থাক','No, keep mine')}],function(id){ if(id==='yes'){ resetCustom64(); toast('↩️ '+L('স্তরের ডিফল্ট ফিরে এসেছে','Level default restored')); openCustomize64(); } });
+    } else { resetCustom64(); openCustomize64(); }
+  };
+}
+window.openCustomize64=openCustomize64;
+window.__lvl64={apply:applyLevel64,setNavTabs:setNavTabs64,hideSection:hideSection64,reset:resetCustom64,effectiveHidden:effectiveHidden64,effectiveNav:effectiveNav64,sections:HOME_SECTIONS64,levels:LEVELS64};
+window.__font64={apply:applyFont64,ts:applyTs64,list:FONTS64,load:loadFont64};
+})();
+
+</script>
+<script>
+/* ================= v6.4 Phase 3B-2: home rows, personal backgrounds, live backgrounds, bubble colors, frosted panels, settings extras ================= */
+(function(){
+'use strict';
+function L(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function el(id){ return document.getElementById(id); }
+var ovSheet64=window.__ovSheet64;
+var SW=window.__v64.SWATCHES64||['#0b5340','#2273c4','#b5502a','#111820'];
+var pickText64=window.__v64.pickText64;
+
+/* ---------- home rows (shortcuts + pins) ---------- */
+function ensureHomeRows64(){
+  var page=el('page-chats'), list=el('chatList');
+  if(!page||!list) return;
+  if(!el('fullShortcuts64')){ var s=document.createElement('div'); s.id='fullShortcuts64'; page.insertBefore(s,list); }
+  if(!el('pinRow64')){ var p=document.createElement('div'); p.id='pinRow64'; page.insertBefore(p,list); }
+  renderShortcuts64();
+  if(window.__pins64) window.__pins64.render();
+}
+function renderShortcuts64(){
+  var row=el('fullShortcuts64'); if(!row) return;
+  var items=[['cinema','🎬','সিনেমা'],['games','🎮','গেমস'],['feed','📰','ফিড'],['mini','🧩','মিনি অ্যাপ'],['broadcast','📣','ব্রডকাস্ট']];
+  row.innerHTML=items.map(function(x){ return '<button class="scChip64" data-sc64="'+x[0]+'">'+x[1]+' '+x[2]+'</button>'; }).join('');
+  row.querySelectorAll('[data-sc64]').forEach(function(b){ b.onclick=function(){ var e=window.__fs64?window.__fs64.byId(b.getAttribute('data-sc64')):null; if(e) try{ e.go(); }catch(err){} }; });
+}
+
+/* ---------- personal + live backgrounds ---------- */
+function bgCfg64(){
+  if(!S.settings.bg64) S.settings.bg64={data:'',scope:'app',fit:'cover',blur:0,dark:30,live:''};
+  return S.settings.bg64;
+}
+function bgFitSize64(w,h){ var m=Math.max(w,h); var s=m>1080?1080/m:1; return {w:Math.max(1,Math.round(w*s)),h:Math.max(1,Math.round(h*s))}; }
+var bgStyle=document.createElement('style'); bgStyle.id='bgStyle64';
+bgStyle.textContent='#shell{position:relative}'
++'#bgLayer64{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}'
++'#bgImg64{position:absolute;inset:-16px;background-position:center;background-repeat:no-repeat}'
++'#bgShade64{position:absolute;inset:0;background:#000;opacity:0}'
++'#shell .page{position:relative;z-index:1}'
++'body[data-bg64="app"] #shell .page{background:transparent!important}'
++'body[data-bg64="home"] #page-chats,body[data-bg64="home"] #page-contacts,body[data-bg64="home"] #page-calls{background:transparent!important}'
++'body[data-bg64="chats"] #chatWin{background:transparent!important}'
++'.livebg64{animation:bgDrift64 26s ease-in-out infinite alternate;background-size:180% 180%}'
++'@keyframes bgDrift64{from{background-position:0% 40%}to{background-position:100% 60%}}'
++'.live-nodir{background-image:linear-gradient(135deg,#0f6d6a,#2273c4 45%,#7db8ec)}'
++'.live-vor{background-image:linear-gradient(160deg,#f6c9a0,#e8a0b4 50%,#fdf0f2)}'
++'.live-bali{background-image:linear-gradient(150deg,#d9a441,#e8cf9a 55%,#b5502a)}'
++'.live-rat{background-color:#0a1420;background-image:radial-gradient(2px 2px at 20% 30%,#ffffff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#ffe9a8,transparent),radial-gradient(2px 2px at 85% 65%,#ffffff,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#cfe4ff,transparent),radial-gradient(1px 1px at 55% 50%,#ffffff,transparent);animation-duration:44s}'
++'body[data-bright="dark"] .livebg64,body[data-bright="night"] .livebg64{opacity:.55}'
++'#bgLayer64.bgPaused64 .livebg64{animation-play-state:paused}'
++'@media (prefers-reduced-motion: reduce){.livebg64{animation:none!important}}'
++'body.frost64 header,body.frost64 nav{backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);background:rgba(255,255,255,.72)}'
++'body.frost64 .fsSheet64,body.frost64 .modal .sheet{backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);background:rgba(255,255,255,.85)}'
++'body.dark.frost64 header,body.dark.frost64 nav{background:rgba(10,16,22,.62)}'
++'body.dark.frost64 .fsSheet64,body.dark.frost64 .modal .sheet{background:rgba(10,16,22,.8)}';
+document.head.appendChild(bgStyle);
+function ensureBgLayer64(){
+  var shell=el('shell'); if(!shell) return null;
+  var layer=el('bgLayer64');
+  if(!layer){ layer=document.createElement('div'); layer.id='bgLayer64'; layer.innerHTML='<div id="bgImg64"></div><div id="bgShade64"></div>'; shell.insertBefore(layer,shell.firstChild); }
+  return layer;
+}
+function applyBg64(){
+  var cfg=bgCfg64(); var layer=ensureBgLayer64(); if(!layer) return;
+  var img=el('bgImg64'), shade=el('bgShade64');
+  var active=!!(cfg.data||cfg.live);
+  document.body.setAttribute('data-bg64',active?cfg.scope:'');
+  img.className=''; img.style.backgroundImage=''; img.style.filter='';
+  if(cfg.live){ img.className='livebg64 live-'+cfg.live; }
+  else if(cfg.data){ img.style.backgroundImage='url("'+cfg.data+'")'; img.style.backgroundSize=cfg.fit||'cover'; img.style.filter=cfg.blur?('blur('+cfg.blur+'px)'):'';
+    img.style.backgroundRepeat='no-repeat'; img.style.backgroundPosition='center'; }
+  shade.style.opacity=active?String((cfg.dark||0)/100):'0';
+  layer.style.display=active?'':'none';
+}
+function setBg64(patch){
+  var cfg=bgCfg64(); var prev=JSON.parse(JSON.stringify(cfg));
+  for(var k in patch) cfg[k]=patch[k];
+  save();
+  if(cfg.data){
+    var raw=null; try{ raw=localStorage.getItem('callchat_v2'); }catch(e){}
+    if(!raw||raw.indexOf(cfg.data.slice(0,80))<0){ S.settings.bg64=prev; save(); applyBg64(); return false; }
+  }
+  applyBg64(); return true;
+}
+function removeBg64(){ setBg64({data:'',live:''}); }
+function setLiveBg64(id){ return setBg64({live:id||'',data:''}); }
+function processBgFile64(file,cb){
+  var url=URL.createObjectURL(file); var img=new Image();
+  img.onload=function(){
+    var dim=bgFitSize64(img.width,img.height);
+    var cv=document.createElement('canvas'); cv.width=dim.w; cv.height=dim.h;
+    var ctx=cv.getContext('2d'); URL.revokeObjectURL(url);
+    if(!ctx){ cb(null); return; }
+    ctx.drawImage(img,0,0,dim.w,dim.h);
+    cb(cv.toDataURL('image/jpeg',0.82));
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+  img.src=url;
+}
+var LIVEBG64=[['nodir','🌊','নদীর ঢেউ'],['vor','🌅','ভোরের আকাশ'],['bali','🏜️','বালির টিলা'],['rat','🌌','রাতের তারা']];
+function openBgSheet64(){
+  var cfg=bgCfg64();
+  var cid=(typeof currentChatId==='function')?currentChatId():null;
+  var ov=ovSheet64('bgOv64','🖼️ '+L('ব্যাকগ্রাউন্ড','Background'),
+    '<div id="bgPrev64" style="height:150px;border-radius:14px;border:1.5px solid var(--line,rgba(0,0,0,.12));overflow:hidden;position:relative;background:var(--bg,#eef3f6)"></div>'
+    +'<input type="file" id="bgFile64" accept="image/*" hidden>'
+    +'<button class="btn-main" id="bgPick64" style="width:100%;margin-top:10px">📷 '+L('নিজের ছবি বাছুন','Pick your own image')+'</button>'
+    +'<p style="font-size:12px;color:var(--mut);margin:6px 0 0">🔒 '+L('ছবি শুধু আপনার ডিভাইসেই থাকে — কোথাও আপলোড হয় না।','The image stays only on your device — never uploaded.')+'</p>'
+    +'<div style="font-weight:700;font-size:13.5px;margin:12px 0 4px">'+L('কোথায় দেখা যাবে','Scope')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap" id="bgScope64">'
+    +'<button class="btn-sm" data-scope="thischat" '+(cid?'':'disabled style="opacity:.45"')+'>💬 '+L('এই চ্যাটে','This chat')+'</button>'
+    +'<button class="btn-sm" data-scope="chats">💬 '+L('সব চ্যাটে','All chats')+'</button>'
+    +'<button class="btn-sm" data-scope="home">🏠 '+L('হোম ও তালিকা','Home & lists')+'</button>'
+    +'<button class="btn-sm" data-scope="app">📱 '+L('পুরো অ্যাপ','Whole app')+'</button></div>'
+    +'<div style="font-weight:700;font-size:13.5px;margin:12px 0 4px">'+L('ফিট','Fit')+'</div><div style="display:flex;gap:6px" id="bgFit64"><button class="btn-sm" data-fit="cover" style="flex:1">Cover</button><button class="btn-sm" data-fit="contain" style="flex:1">Contain</button></div>'
+    +'<label style="font-size:13px;font-weight:700;display:block;margin-top:12px">'+L('অস্পষ্টতা (blur)','Blur')+': <span id="bgBlurV64"></span></label><input type="range" id="bgBlur64" min="0" max="12" step="1" style="width:100%">'
+    +'<label style="font-size:13px;font-weight:700;display:block;margin-top:8px">'+L('অন্ধকার আবরণ (লেখা পড়ার জন্য)','Dark overlay (for readability)')+': <span id="bgDarkV64"></span></label><input type="range" id="bgDark64" min="0" max="75" step="1" style="width:100%">'
+    +'<div style="font-weight:700;font-size:13.5px;margin:14px 0 4px">🎞️ '+L('লাইভ ব্যাকগ্রাউন্ড','Live backgrounds')+'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="bgLive64">'
+    +LIVEBG64.map(function(x){ return '<button class="btn-sm ghost" data-live="'+x[0]+'" style="min-height:48px">'+x[1]+' '+x[2]+'</button>'; }).join('')
+    +'</div><p style="font-size:11.5px;color:var(--mut);margin:6px 0 0">'+L('অ্যাপ লুকালে এনিমেশন থেমে যায়। বেশি এনিমেশন দুর্বল ফোনে ব্যাটারি খরচ বাড়াতে পারে।','Animation pauses when the app is hidden. Heavy animation may cost battery on weak phones.')+'</p>'
+    +'<button class="btn-ghost" id="bgRemove64" style="width:100%;margin-top:12px">🗑️ '+L('ব্যাকগ্রাউন্ড সরান','Remove background')+'</button>');
+  var prev=ov.querySelector('#bgPrev64');
+  function paintPrev(){
+    var c=bgCfg64();
+    var inner='';
+    if(c.live) inner='<div class="livebg64 live-'+c.live+'" style="position:absolute;inset:0"></div>';
+    else if(c.data) inner='<img src="'+c.data+'" style="width:100%;height:100%;object-fit:'+(c.fit||'cover')+';filter:blur('+(c.blur||0)+'px)">';
+    inner+='<div style="position:absolute;inset:0;background:#000;opacity:'+((c.dark||0)/100)+'"></div>'
+      +'<div style="position:absolute;left:10px;bottom:10px;background:#fff;color:#16222e;border-radius:11px;padding:5px 10px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,.25)">আসসালামু আলাইকুম</div>';
+    prev.innerHTML=inner;
+    ov.querySelectorAll('[data-scope]').forEach(function(b){ b.classList.toggle('act',b.getAttribute('data-scope')===c.scope); });
+    ov.querySelectorAll('[data-fit]').forEach(function(b){ b.classList.toggle('act',b.getAttribute('data-fit')===(c.fit||'cover')); });
+    ov.querySelector('#bgBlur64').value=c.blur||0; ov.querySelector('#bgBlurV64').textContent=(c.blur||0)+'px';
+    ov.querySelector('#bgDark64').value=c.dark||0; ov.querySelector('#bgDarkV64').textContent=(c.dark||0)+'%';
+  }
+  ov.querySelector('#bgPick64').onclick=function(){ ov.querySelector('#bgFile64').click(); };
+  ov.querySelector('#bgFile64').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    processBgFile64(f,function(du){
+      if(!du){ toast('⚠️ '+L('ছবিটা পড়া যায়নি — অন্য ছবি দিন','Could not read that image — try another')); return; }
+      var ok=setBg64({data:du,live:''});
+      if(!ok){ toast('⚠️ '+L('জায়গা শেষ — ছোট ছবি বাছুন','Storage full — pick a smaller image')); return; }
+      paintPrev(); toast('🖼️ '+L('ব্যাকগ্রাউন্ড সেট হয়েছে','Background set'));
+    });
+  });
+  ov.querySelectorAll('[data-scope]').forEach(function(b){ b.onclick=function(){
+    var sc=b.getAttribute('data-scope');
+    if(sc==='thischat'){ var c2=(typeof currentChatId==='function')?currentChatId():null; if(!c2){ toast(L('আগে একটি চ্যাট খুলুন','Open a chat first')); return; }
+      if(!bgCfg64().data){ toast(L('আগে নিজের ছবি বাছুন','Pick your image first')); return; }
+      if(!S.chatBg) S.chatBg={}; S.chatBg[c2]='__custom64'; save(); if(typeof applyChatBg43==='function') applyChatBg43(); toast('🖼️ '+L('এই চ্যাটে সেট হয়েছে','Set for this chat')); return; }
+    setBg64({scope:sc}); paintPrev();
+  }; });
+  ov.querySelectorAll('[data-fit]').forEach(function(b){ b.onclick=function(){ setBg64({fit:b.getAttribute('data-fit')}); paintPrev(); }; });
+  ov.querySelector('#bgBlur64').addEventListener('input',function(){ setBg64({blur:+this.value}); ov.querySelector('#bgBlurV64').textContent=this.value+'px'; paintPrevSoft(); });
+  ov.querySelector('#bgDark64').addEventListener('input',function(){ setBg64({dark:+this.value}); ov.querySelector('#bgDarkV64').textContent=this.value+'%'; paintPrevSoft(); });
+  function paintPrevSoft(){ var c=bgCfg64(); var img=prev.querySelector('img'); if(img){ img.style.filter='blur('+(c.blur||0)+'px)'; } var sh=prev.children[prev.children.length-1]; }
+  ov.querySelectorAll('[data-live]').forEach(function(b){ b.onclick=function(){ setLiveBg64(b.getAttribute('data-live')); paintPrev(); toast('🎞️ '+L('লাইভ ব্যাকগ্রাউন্ড চালু','Live background on')); }; });
+  ov.querySelector('#bgRemove64').onclick=function(){ removeBg64(); paintPrev(); toast('🗑️ '+L('ব্যাকগ্রাউন্ড সরানো হয়েছে','Background removed')); };
+  paintPrev();
+}
+window.openBgSheet64=openBgSheet64;
+/* per-chat wallpaper: custom image source + precedence */
+try{
+  var __abg64=applyChatBg43;
+  applyChatBg43=function(){
+    __abg64();
+    var box=el('msgs'); if(!box) return;
+    var cid=(typeof currentChatId==='function')?currentChatId():null;
+    var cfg=bgCfg64();
+    box.style.backgroundImage=''; box.style.boxShadow='';
+    if(cid&&S.chatBg&&S.chatBg[cid]==='__custom64'&&cfg.data){
+      box.style.backgroundImage='url("'+cfg.data+'")';
+      box.style.backgroundSize=cfg.fit||'cover'; box.style.backgroundPosition='center';
+      box.style.boxShadow='inset 0 0 0 9999px rgba(0,0,0,'+((cfg.dark||0)/160)+')';
+    }
+  };
+  var __obp64=openBgPicker43;
+  openBgPicker43=function(){
+    __obp64();
+    setTimeout(function(){
+      var ov=el('bg43'); if(!ov) return; var sheet=ov.querySelector('.sheet'); if(!sheet||el('bg43custom64')) return;
+      var b=document.createElement('button'); b.className='btn-main'; b.id='bg43custom64'; b.style.cssText='width:100%;margin-top:10px';
+      b.textContent='🖼️ '+L('নিজের ছবি','My own image');
+      b.onclick=function(){ ov.remove(); openBgSheet64(); };
+      sheet.appendChild(b);
+    },60);
+  };
+}catch(e){}
+
+/* ---------- custom bubble colors ---------- */
+function applyBub64(){
+  var st=el('bubStyle64'); if(!st){ st=document.createElement('style'); st.id='bubStyle64'; document.head.appendChild(st); }
+  var b=S.settings.bub64;
+  st.textContent=b?('#msgs .msg.me{background:'+b.out+'!important;color:'+b.outTxt+'!important}#msgs .msg:not(.me){background:'+b.inn+'!important;color:'+b.inTxt+'!important}'):'';
+}
+function setBubbles64(out,inn){
+  S.settings.bub64={out:out,inn:inn,outTxt:pickText64(out),inTxt:pickText64(inn)};
+  save(); applyBub64();
+  return S.settings.bub64;
+}
+function resetBubbles64(){ delete S.settings.bub64; save(); applyBub64(); }
+function openBubbleSheet64(){
+  var cur=S.settings.bub64||{out:'#0d6e4f',inn:'#ffffff'};
+  var sel={out:cur.out,inn:cur.inn};
+  var ov=ovSheet64('bubOv64','💬 '+L('বাবলের রঙ','Bubble colors'),
+    '<div style="font-weight:700;font-size:13.5px;margin-top:4px">'+L('নিজের বাবল','Your bubble')+'</div><div class="swRow64" data-brole="out"></div>'
+    +'<div style="font-weight:700;font-size:13.5px;margin-top:8px">'+L('অন্যের বাবল','Their bubble')+'</div><div class="swRow64" data-brole="inn"></div>'
+    +'<div style="background:var(--bg,#eef3f6);border-radius:14px;padding:12px;margin-top:12px"><div id="bubInPrev64" style="border-radius:11px;padding:6px 10px;font-size:12.5px;max-width:80%;box-shadow:0 1px 2px rgba(0,0,0,.1)">আসসালামু আলাইকুম</div><div id="bubOutPrev64" style="border-radius:11px;padding:6px 10px;font-size:12.5px;max-width:80%;margin:6px 0 0 auto;text-align:right">ওয়ালাইকুম আসসালাম</div></div>'
+    +'<p style="font-size:12px;color:var(--mut);margin:8px 0 0">✓ '+L('লেখার রঙ নিজে থেকেই পড়া যায় এমন রাখা হয়। এই রঙ যেকোনো থিমের উপরেই কাজ করে।','Text color is auto-derived so it always stays readable. Works on top of any theme.')+'</p>'
+    +'<button class="btn-main" id="bubSave64" style="width:100%;margin-top:10px">💾 '+L('সেভ করুন','Save')+'</button>'
+    +'<button class="btn-ghost" id="bubReset64" style="width:100%;margin-top:8px">↩️ '+L('থিমের রঙে ফেরত','Back to theme colors')+'</button>');
+  function paint(){
+    ov.querySelectorAll('.swRow64').forEach(function(row){
+      var role=row.getAttribute('data-brole');
+      row.innerHTML=SW.map(function(s){ return '<button class="sw64'+(sel[role]===s?' act':'')+'" data-bsw="'+s+'" style="background:'+s+'"></button>'; }).join('');
+      row.querySelectorAll('[data-bsw]').forEach(function(b){ b.onclick=function(){ sel[role]=b.getAttribute('data-bsw'); paint(); }; });
+    });
+    var ip=ov.querySelector('#bubInPrev64'), op=ov.querySelector('#bubOutPrev64');
+    ip.style.background=sel.inn; ip.style.color=pickText64(sel.inn);
+    op.style.background=sel.out; op.style.color=pickText64(sel.out);
+  }
+  ov.querySelector('#bubSave64').onclick=function(){ setBubbles64(sel.out,sel.inn); toast('💬 '+L('বাবলের রঙ সেভ হয়েছে','Bubble colors saved')); ov.remove(); };
+  ov.querySelector('#bubReset64').onclick=function(){ resetBubbles64(); toast('↩️ '+L('থিমের রঙ ফিরে এসেছে','Theme colors restored')); ov.remove(); };
+  paint();
+}
+window.openBubbleSheet64=openBubbleSheet64;
+
+/* ---------- frosted panels ---------- */
+function frostSupported64(){ try{ return !!(window.CSS&&CSS.supports&&(CSS.supports('backdrop-filter','blur(6px)')||CSS.supports('-webkit-backdrop-filter','blur(6px)'))); }catch(e){ return false; } }
+function applyFrost64(){
+  if(S.settings.frost64&&frostSupported64()){ document.body.classList.add('frost64'); return true; }
+  document.body.classList.remove('frost64');
+  return !S.settings.frost64;
+}
+
+/* ---------- settings extras + about cards, header gear ---------- */
+function buildExtras64(){
+  var pg=el('page-settings'); if(!pg||el('extrasCard64')) return;
+  var gearAnchor=el('addBtnHead');
+  if(gearAnchor&&gearAnchor.parentNode&&!el('lvlGear64')){ var g=document.createElement('button'); g.className='hbtn'; g.id='lvlGear64'; g.textContent='⚙️'; g.style.display='none'; g.title=L('সেটিংস','Settings'); gearAnchor.parentNode.insertBefore(g,gearAnchor); g.onclick=function(){ showPage('settings'); }; }
+  var card=document.createElement('div'); card.className='card'; card.id='extrasCard64';
+  card.innerHTML='<h4 style="margin:0 0 10px">🎛️ '+L('সাজসজ্জা ও ধরন','Appearance & style')+'</h4>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+    +'<button class="btn-sm" id="exLvl64">📱 '+L('অ্যাপের স্তর','Level')+': <b id="lvlName64"></b></button>'
+    +'<button class="btn-sm" id="exCust64">🏠 '+L('হোম সাজান','Customize home')+'</button>'
+    +'<button class="btn-sm" id="exAll64">🧩 '+L('সব ফিচার','All features')+'</button>'
+    +'<button class="btn-sm" id="exFont64">🔤 '+L('ফন্ট ও লেখার মাপ','Font & size')+'</button>'
+    +'<button class="btn-sm" id="exBg64">🖼️ '+L('ব্যাকগ্রাউন্ড','Background')+'</button>'
+    +'<button class="btn-sm" id="exFx64">✨ '+L('টাচ ইফেক্ট','Touch effects')+'</button></div>'
+    +'<div class="switch" id="frostRow64" style="margin-top:12px"><span>🧊 '+L('ফ্রস্টেড প্যানেল (গ্লাস ইফেক্ট)','Frosted panels (glass)')+'</span><span class="tg"></span></div>'
+    +'<p style="font-size:11.5px;color:var(--mut);margin:6px 0 0">'+L('ফ্রস্টেড চালু থাকলে হেডার/নেভিগেশন/শিট ঝাপসা গ্লাসের মতো দেখায় — দুর্বল ফোনে ব্যাটারি বেশি খরচ হতে পারে।','Frosted makes header/nav/sheets look like blurred glass — may cost battery on weak phones.')+'</p>';
+  var hub=el('hubCard66'); if(hub&&hub.parentNode) hub.parentNode.insertBefore(card,hub.nextSibling); else pg.appendChild(card);
+  card.querySelector('#exLvl64').onclick=function(){ window.openLevelSheet64(false); };
+  card.querySelector('#exCust64').onclick=function(){ window.openCustomize64(); };
+  card.querySelector('#exAll64').onclick=function(){ window.openAllFeatures64(); };
+  card.querySelector('#exFont64').onclick=function(){ openFontSheet64(); };
+  card.querySelector('#exBg64').onclick=function(){ openBgSheet64(); };
+  card.querySelector('#exFx64').onclick=function(){ if(typeof window.openFxSheet64==='function') window.openFxSheet64(); else toast(L('লোড হচ্ছে…','Loading…')); };
+  if(typeof bindSwitch==='function'){
+    bindSwitch('frostRow64',function(){ return !!S.settings.frost64; },function(v){
+      if(v&&!frostSupported64()){ S.settings.frost64=false; toast('⚠️ '+L('এই ফোনে ফ্রস্টেড ইফেক্ট সাপোর্ট নেই','Frosted effect is not supported on this phone')); return; }
+      S.settings.frost64=v; applyFrost64();
+    });
+  }
+  var about=document.createElement('div'); about.className='card'; about.id='aboutCard64';
+  about.innerHTML='<h4 style="margin:0 0 6px">ℹ️ '+L('সম্পর্কে','About')+'</h4>'
+    +'<p style="font-size:12.5px;color:var(--mut);line-height:1.6;margin:0">'+L('কল অল — সংস্করণ ৬.৪','Call All — version 6.4')+'<br>'+L('ব্যবহৃত ফন্টগুলো ওপেন লাইসেন্সের (SIL OFL) — প্রতিটি ফন্টের লাইসেন্স সার্ভারের fonts/licenses ফোল্ডারে রাখা আছে।','The fonts used are open-licensed (SIL OFL) — each license is kept in the server’s fonts/licenses folder.')+'</p>';
+  pg.appendChild(about);
+  if(typeof syncLevelLabel64==='function') syncLevelLabel64();
+}
+function syncLevelLabel64(){ var s=el('lvlName64'); if(s&&window.__lvl64) s.textContent=window.__lvl64.levels[S.settings.level64]?window.__lvl64.levels[S.settings.level64].bn:''; }
+
+/* ---------- boot ---------- */
+function bootB64(){
+  ensureHomeRows64(); buildExtras64();
+  if(window.__lvl64) window.__lvl64.apply(S.settings.level64||'normal',true);
+  if(S.settings.font64&&S.settings.font64!=='default') window.__font64.apply(S.settings.font64,true);
+  if(S.settings.ts64) window.__font64.ts(S.settings.ts64,true);
+  applyBg64(); applyBub64(); applyFrost64();
+  document.addEventListener('visibilitychange',function(){ var layer=el('bgLayer64'); if(layer) layer.classList.toggle('bgPaused64',document.hidden); });
+  setTimeout(function(){
+    try{
+      if(!localStorage.getItem('ca_level_asked64')){
+        var emptyProfile=!(S.chats&&Object.keys(S.chats).length)&&!(S.contacts&&S.contacts.length);
+        localStorage.setItem('ca_level_asked64','1');
+        if(emptyProfile&&S.profile&&S.profile.username) window.openLevelSheet64(true);
+      }
+    }catch(e){}
+  },1600);
+}
+setTimeout(bootB64,500);
+setTimeout(function(){ ensureHomeRows64(); buildExtras64(); },2400);
+window.__bg64={fitSize:bgFitSize64,set:setBg64,apply:applyBg64,remove:removeBg64,setLive:setLiveBg64,bubbles:setBubbles64,resetBubbles:resetBubbles64,frost:applyFrost64,frostSupported:frostSupported64,cfg:bgCfg64};
+})();
+
+</script>
+<script>
+/* ================= v6.4 Phase 4: touch effects + chat management + staples (voice speed, delete-for-everyone, self notes) ================= */
+(function(){
+'use strict';
+function L(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function el(id){ return document.getElementById(id); }
+var ovSheet64=window.__ovSheet64;
+
+/* ================= ITEM T: TOUCH EFFECTS (pointerdown — touch + mouse + pen) ================= */
+if(S.settings.fx64===undefined) S.settings.fx64='ripple';
+var fxCanvas=null, fxCtx=null, fxParts=[], fxRaf=false;
+function fxEnsureCanvas(){
+  if(fxCanvas) return fxCanvas;
+  fxCanvas=document.createElement('canvas'); fxCanvas.id='fxCanvas64';
+  fxCanvas.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:99990';
+  document.body.appendChild(fxCanvas);
+  function rs(){ fxCanvas.width=window.innerWidth; fxCanvas.height=window.innerHeight; }
+  rs(); window.addEventListener('resize',rs);
+  fxCtx=fxCanvas.getContext('2d');
+  return fxCanvas;
+}
+function fxAccent(){ var sh=el('shell'); if(sh){ var v=getComputedStyle(sh).getPropertyValue('--blue'); if(v&&v.trim()) return v.trim(); } return '#2273c4'; }
+function fxReduced(){ try{ return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+function fxEnabled(){ var t=S.settings.fx64||'ripple'; if(t==='off') return false; if(fxReduced()&&!S.settings.fxOverride64) return false; return true; }
+function callActive64(){
+  var sels=['#callScr','#callScreen','#callWin','#callUI','#callBox','#callModal'];
+  for(var i=0;i<sels.length;i++){ var e=document.querySelector(sels[i]); if(e&&(e.classList.contains('open')||e.classList.contains('show')||e.classList.contains('act'))) return true; }
+  return false;
+}
+function spawnFx64(x,y){
+  if(!fxEnabled()) return;
+  if(fxParts.length>140) return;
+  fxEnsureCanvas();
+  var type=S.settings.fx64||'ripple'; var i;
+  if(type==='ripple'){ fxParts.push({t:'r',x:x,y:y,r:6,a:0.55}); }
+  else if(type==='heart'){ for(i=0;i<5;i++) fxParts.push({t:'h',x:x+(Math.random()*34-17),y:y+(Math.random()*10-5),vy:-(0.8+Math.random()*0.9),s:0.55+Math.random()*0.5,a:1,ph:Math.random()*6.28}); }
+  else if(type==='star'){ for(i=0;i<8;i++){ var an=Math.random()*6.28,sp=0.6+Math.random()*1.3; fxParts.push({t:'s',x:x,y:y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-0.4,a:1,r:3+Math.random()*3.5}); } }
+  else if(type==='bubble'){ for(i=0;i<6;i++) fxParts.push({t:'b',x:x+(Math.random()*38-19),y:y+6,vy:-(0.55+Math.random()*0.7),r:4+Math.random()*6,a:0.85,ph:Math.random()*6.28}); }
+  if(!fxCtx){ setTimeout(function(){ fxParts.length=0; },1150); return; }
+  fxRun64();
+}
+function fxHeartPath(ctx,s){
+  ctx.beginPath();
+  ctx.moveTo(0,s*0.9);
+  ctx.bezierCurveTo(-s*1.25,s*0.05,-s*0.7,-s*0.85,0,-s*0.28);
+  ctx.bezierCurveTo(s*0.7,-s*0.85,s*1.25,s*0.05,0,s*0.9);
+  ctx.closePath();
+}
+function fxRun64(){
+  if(!fxCtx) return;
+  if(fxRaf) return; fxRaf=true;
+  function frame(){
+    if(document.hidden){ fxRaf=false; return; }
+    fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+    var acc=fxAccent();
+    for(var i=fxParts.length-1;i>=0;i--){
+      var p=fxParts[i];
+      if(p.t==='r'){ p.r+=2.3; p.a-=0.021; fxCtx.beginPath(); fxCtx.arc(p.x,p.y,p.r,0,6.29); fxCtx.strokeStyle=acc; fxCtx.globalAlpha=Math.max(0,p.a); fxCtx.lineWidth=2; fxCtx.stroke();
+        fxCtx.beginPath(); fxCtx.arc(p.x,p.y,p.r*0.62,0,6.29); fxCtx.globalAlpha=Math.max(0,p.a*0.6); fxCtx.stroke(); }
+      else if(p.t==='h'){ p.y+=p.vy; p.ph+=0.05; p.x+=Math.sin(p.ph)*0.45; p.s+=0.006; p.a-=0.016;
+        fxCtx.save(); fxCtx.translate(p.x,p.y); fxCtx.globalAlpha=Math.max(0,p.a); fxCtx.fillStyle='#e6466e'; fxHeartPath(fxCtx,p.s*15); fxCtx.fill(); fxCtx.restore(); }
+      else if(p.t==='s'){ p.x+=p.vx; p.y+=p.vy; p.vy+=0.012; p.a-=0.03;
+        fxCtx.save(); fxCtx.translate(p.x,p.y); fxCtx.globalAlpha=Math.max(0,p.a); fxCtx.fillStyle='#f2b705';
+        fxCtx.beginPath(); fxCtx.moveTo(0,-p.r*1.7); fxCtx.quadraticCurveTo(p.r*0.28,-p.r*0.28,p.r*1.7,0); fxCtx.quadraticCurveTo(p.r*0.28,p.r*0.28,0,p.r*1.7); fxCtx.quadraticCurveTo(-p.r*0.28,p.r*0.28,-p.r*1.7,0); fxCtx.quadraticCurveTo(-p.r*0.28,-p.r*0.28,0,-p.r*1.7); fxCtx.fill(); fxCtx.restore(); }
+      else if(p.t==='b'){ p.y+=p.vy; p.ph+=0.07; p.x+=Math.sin(p.ph)*0.5; p.a-=0.011;
+        fxCtx.beginPath(); fxCtx.arc(p.x,p.y,p.r,0,6.29); fxCtx.strokeStyle=acc; fxCtx.globalAlpha=Math.max(0,p.a); fxCtx.lineWidth=1.6; fxCtx.stroke();
+        fxCtx.beginPath(); fxCtx.arc(p.x-p.r*0.32,p.y-p.r*0.32,p.r*0.28,0,6.29); fxCtx.globalAlpha=Math.max(0,p.a*0.8); fxCtx.stroke(); }
+      if(p.a<=0) fxParts.splice(i,1);
+    }
+    fxCtx.globalAlpha=1;
+    if(fxParts.length){ requestAnimationFrame(frame); }
+    else{ fxRaf=false; fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height); }
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener('pointerdown',function(e){
+  if(!fxEnabled()) return;
+  var t=e.target; if(!t||!t.closest) return;
+  if(!(t.closest('#mainEl')||t.closest('#chatWin'))) return;
+  if(callActive64()) return;
+  spawnFx64(e.clientX||0,e.clientY||0);
+},{passive:true});
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&fxParts.length) fxRun64(); });
+var FXOPTS64=[['ripple','💧','পানির ফোঁটা','Water-drop ripple'],['heart','💗','ভাসমান হার্ট','Floating hearts'],['star','✨','ঝিলমিল তারা','Twinkling stars'],['bubble','🫧','বুদবুদ','Bubbles'],['off','🚫','বন্ধ','Off']];
+function openFxSheet64(){
+  var cur=S.settings.fx64||'ripple';
+  var ov=ovSheet64('fxOv64','✨ '+L('টাচ ইফেক্ট','Touch effects'),
+    '<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:2px 0 8px">'+L('চ্যাটে বা হোমে টাচ/ক্লিক করলেই ছোঁয়ার জায়গায় ইফেক্ট খেলবে। কল স্ক্রিনে ইফেক্ট চলে না (মনোযোগের জন্য)। ভারী ইফেক্ট দুর্বল ফোনে ব্যাটারি খরচ বাড়াতে পারে।','Effects play where you tap/click in chats and home. They never run on the call screen. Heavy effects may cost battery on weak phones.')+'</p>'
+    +FXOPTS64.map(function(o){ return '<button class="fsRow64" data-fx64="'+o[0]+'"><span class="ic">'+o[1]+'</span><span style="flex:1"><span class="nm">'+o[2]+'</span><br><span class="en">'+o[3]+'</span></span>'+(cur===o[0]?'<span style="color:#0d6e4f;font-weight:800">✓</span>':'')+'</button>'; }).join('')
+    +(fxReduced()?'<div class="fsRow64"><span style="flex:1"><span class="nm">'+L('ডিভাইসে reduced-motion চালু আছে','Reduced-motion is ON on this device')+'</span><br><span class="en">'+L('তাই ইফেক্ট বন্ধ আছে — চাইলে জোর করে চালু করুন','Effects are off — you can force-enable')+'</span></span><button class="btn-sm" id="fxOvr64">'+(S.settings.fxOverride64?L('চালু আছে','On'):L('চালু করুন','Enable'))+'</button></div>':''));
+  ov.querySelectorAll('[data-fx64]').forEach(function(b){ b.onclick=function(){ S.settings.fx64=b.getAttribute('data-fx64'); save(); toast('✨ '+L('টাচ ইফেক্ট বদলেছে','Touch effect changed')); ov.remove(); }; });
+  var o=ov.querySelector('#fxOvr64'); if(o) o.onclick=function(){ S.settings.fxOverride64=!S.settings.fxOverride64; save(); openFxSheet64(); };
+}
+window.openFxSheet64=openFxSheet64;
+window.__fx64={spawn:spawnFx64,parts:function(){ return fxParts; },enabled:fxEnabled,set:function(v){ S.settings.fx64=v; save(); }};
+
+/* ================= ITEM M: CHAT MANAGEMENT ================= */
+if(!S.archived64) S.archived64={};
+function renderArchBar64(){
+  var page=el('page-chats'), list=el('chatList'); if(!page||!list) return;
+  var n=Object.keys(S.archived64||{}).length;
+  var bar=el('archBar64');
+  if(!n){ if(bar) bar.remove(); return; }
+  if(!bar){ bar=document.createElement('div'); bar.id='archBar64'; bar.style.cssText='padding:10px 14px 0'; page.insertBefore(bar,list); }
+  bar.innerHTML='<button class="btn-sm ghost" id="archOpen64" style="width:100%;min-height:44px">🗄️ '+L('আর্কাইভ করা চ্যাট','Archived chats')+' ('+n+')</button>';
+  bar.querySelector('#archOpen64').onclick=function(){ openArchive64(); };
+}
+function archiveChat64(cid,on){
+  if(!S.archived64) S.archived64={};
+  if(on) S.archived64[cid]=1; else delete S.archived64[cid];
+  save(); renderChatList();
+}
+try{
+  var __rclC64=renderChatList;
+  renderChatList=function(){
+    if(S.archived64){ var changed=false; Object.keys(S.archived64).forEach(function(cid){ if((S.unread[cid]||0)>0&&!S.settings.keepArchived64){ delete S.archived64[cid]; changed=true; } }); if(changed) save(); }
+    var r=__rclC64.apply(this,arguments);
+    var elc=el('chatList');
+    if(elc&&S.archived64){ elc.querySelectorAll('[data-open]').forEach(function(b){ if(S.archived64[b.getAttribute('data-open')]){ var row=b.closest('.row'); if(row) row.remove(); } }); }
+    renderArchBar64();
+    return r;
+  };
+}catch(e){}
+function chatName64(cid){
+  if(!cid) return '';
+  if(cid.indexOf('grp:')===0){ var g=(typeof groupById==='function')?groupById(cid.slice(4)):null; return g?g.name:cid; }
+  var c=(typeof contactByKey==='function')?contactByKey(cid):null; return c?c.name:cid;
+}
+function openArchive64(){
+  var keys=Object.keys(S.archived64||{});
+  var ov=ovSheet64('archOv64','🗄️ '+L('আর্কাইভ করা চ্যাট','Archived chats'),
+    '<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:2px 0 6px">'+L('নতুন মেসেজ এলে আর্কাইভ করা চ্যাট আবার মূল তালিকায় ফিরে আসে।','An archived chat returns to the main list when a new message arrives.')+'</p>'
+    +'<div class="fsRow64"><span style="flex:1"><span class="nm">'+L('নতুন মেসেজ এলেও আর্কাইভে রাখুন','Keep archived even with new messages')+'</span></span><button class="btn-sm" id="archKeep64">'+(S.settings.keepArchived64?L('চালু','On'):L('বন্ধ','Off'))+'</button></div>'
+    +(keys.length?keys.map(function(cid){ return '<div class="fsRow64"><span style="flex:1"><span class="nm">'+esc(chatName64(cid))+'</span></span><button class="btn-sm" data-unarch64="'+esc(cid)+'">'+L('ফেরান','Unarchive')+'</button></div>'; }).join(''):'<p style="color:var(--mut);font-size:13.5px;padding:8px 4px">'+L('কোনো চ্যাট আর্কাইভ করা নেই।','No archived chats.')+'</p>'));
+  ov.querySelector('#archKeep64').onclick=function(){ S.settings.keepArchived64=!S.settings.keepArchived64; save(); openArchive64(); };
+  ov.querySelectorAll('[data-unarch64]').forEach(function(b){ b.onclick=function(){ archiveChat64(b.getAttribute('data-unarch64'),false); openArchive64(); }; });
+}
+window.openArchive64=openArchive64;
+function markUnread64(cid){ if(!S.unread) S.unread={}; S.unread[cid]=Math.max(1,S.unread[cid]||0); save(); renderChatList(); }
+function clearChat64(cid,keepStar){
+  var msgs=S.chats[cid]||[];
+  var starIds=(S.starred62&&S.starred62[cid])||[];
+  S.chats[cid]=keepStar?msgs.filter(function(m){ return m.star||m.starred||starIds.indexOf(m.id)>=0; }):[];
+  save();
+  if(typeof currentChatId==='function'&&currentChatId()===cid&&typeof renderMsgs==='function') renderMsgs();
+  renderChatList();
+}
+function deleteChat64(cid){
+  delete S.chats[cid]; if(S.unread) delete S.unread[cid]; if(S.archived64) delete S.archived64[cid];
+  save(); renderChatList();
+}
+function blockChat64(cid,on){
+  if(!S.blocked) S.blocked=[];
+  if(on){ if(S.blocked.indexOf(cid)<0) S.blocked.push(cid); if(S.unread) S.unread[cid]=0; }
+  else S.blocked=S.blocked.filter(function(x){ return x!==cid; });
+  save(); if(typeof renderAll==='function') renderAll(); else renderChatList();
+}
+function showBlockBar64(cid){
+  var win=el('chatWin'); if(!win) return;
+  var bar=el('blockBar64'); var comp=el('composer');
+  var blocked=(typeof isBlocked==='function')?isBlocked(cid):(S.blocked||[]).indexOf(cid)>=0;
+  if(!blocked){ if(bar) bar.remove(); if(comp) comp.style.display=''; return; }
+  if(!bar){ bar=document.createElement('div'); bar.id='blockBar64'; bar.style.cssText='display:flex;gap:10px;align-items:center;padding:10px 14px;background:#fdecec;color:#7a1f1f;font-size:13.5px';
+    if(comp&&comp.parentNode) comp.parentNode.insertBefore(bar,comp); else win.appendChild(bar); }
+  bar.innerHTML='<span style="flex:1">🚫 '+L('আপনি এই ব্যবহারকারীকে ব্লক করেছেন — মেসেজ পাঠানো যাবে না।','You blocked this user — messaging is off.')+'</span><button class="btn-sm" id="unblockBtn64">'+L('আনব্লক','Unblock')+'</button>';
+  bar.querySelector('#unblockBtn64').onclick=function(){ blockChat64(cid,false); showBlockBar64(cid); toast('✅ '+L('আনব্লক হয়েছে','Unblocked')); };
+  if(comp) comp.style.display='none';
+}
+try{
+  var __ocC64=openChat;
+  openChat=function(cid){ var r=__ocC64.apply(this,arguments); setTimeout(function(){ showBlockBar64(cid); },150); return r; };
+}catch(e){}
+function leaveGroup64(gid){
+  var key='grp:'+gid;
+  if(S.groups) S.groups=S.groups.filter(function(g){ return (g.id||g)!==gid; });
+  delete S.chats[key]; if(S.unread) delete S.unread[key]; if(S.archived64) delete S.archived64[key];
+  save(); if(typeof renderAll==='function') renderAll(); else renderChatList();
+}
+function openChatMenu64(cid,isGroup){
+  if(!cid) return;
+  var archived=!!(S.archived64&&S.archived64[cid]);
+  var blocked=!isGroup&&((typeof isBlocked==='function')?isBlocked(cid):(S.blocked||[]).indexOf(cid)>=0);
+  var hasUnread=(S.unread&&S.unread[cid])>0;
+  var opts=[];
+  opts.push({id:'arch',label:(archived?'🗄️ '+L('আর্কাইভ থেকে ফেরান','Unarchive'):'🗄️ '+L('আর্কাইভ করুন','Archive'))});
+  opts.push({id:'unread',label:(hasUnread?'✅ '+L('পঠিত হিসেবে চিহ্নিত করুন','Mark as read'):'🔵 '+L('অপঠিত হিসেবে চিহ্নিত করুন','Mark as unread'))});
+  opts.push({id:'wall',label:'🎨 '+L('ওয়ালপেপার','Wallpaper')});
+  if(isGroup){
+    opts.push({id:'ginfo',label:'ℹ️ '+L('গ্রুপ তথ্য','Group info')});
+    opts.push({id:'gadmin',label:'🛠️ '+L('অ্যাডমিন টুলস','Admin tools')});
+  } else if(blocked){ opts.push({id:'block',label:'✅ '+L('আনব্লক করুন','Unblock')}); }
+  else { opts.push({id:'block',label:'🚫 '+L('ব্লক করুন','Block')}); }
+  opts.push({id:'clear',label:'🧹 '+L('এই চ্যাটের সব মেসেজ মুছুন','Clear all messages in this chat')});
+  if(isGroup) opts.push({id:'leave',label:'🚪 '+L('গ্রুপ ছাড়ুন','Leave group')});
+  opts.push({id:'del',label:'🗑️ '+L('চ্যাট মুছে ফেলুন','Delete chat')});
+  opts.push({id:'cancel',label:L('বাতিল','Cancel')});
+  if(typeof sheetChoice62!=='function') return;
+  sheetChoice62('💬 '+chatName64(cid),opts,function(id){
+    if(!id||id==='cancel') return;
+    if(id==='arch'){ archiveChat64(cid,!archived); toast(archived?'🗄️ '+L('আর্কাইভ থেকে ফিরেছে','Unarchived'):'🗄️ '+L('আর্কাইভ হয়েছে','Archived')); }
+    else if(id==='unread'){ if(hasUnread){ S.unread[cid]=0; save(); renderChatList(); } else markUnread64(cid); toast('🔵 '+L('হয়ে গেছে','Done')); }
+    else if(id==='wall'){ if(isGroup){ if(typeof openGroup==='function') openGroup(cid.slice(4)); } else if(typeof openChat==='function') openChat(cid); setTimeout(function(){ if(typeof openBgPicker43==='function') openBgPicker43(); },350); }
+    else if(id==='block'){ blockChat64(cid,!blocked); showBlockBar64(cid); toast(blocked?'✅ '+L('আনব্লক হয়েছে','Unblocked'):'🚫 '+L('ব্লক করা হয়েছে','Blocked')); }
+    else if(id==='clear'){
+      sheetChoice62('🧹 '+L('সব মেসেজ মুছবেন?','Clear all messages?'),[
+        {id:'star',label:'⭐ '+L('স্টার করা মেসেজ রেখে বাকি মুছুন','Keep starred, clear the rest')},
+        {id:'all',label:'🗑️ '+L('সবই মুছুন (স্টারসহ)','Clear everything (incl. starred)')},
+        {id:'cancel',label:L('বাতিল','Cancel')}],function(c2){
+        if(c2==='star'){ clearChat64(cid,true); toast('🧹 '+L('মুছে ফেলা হয়েছে (স্টার রয়ে গেছে)','Cleared (starred kept)')); }
+        else if(c2==='all'){ clearChat64(cid,false); toast('🧹 '+L('সব মেসেজ মুছে ফেলা হয়েছে','All messages cleared')); }
+      });
+    }
+    else if(id==='del'){
+      sheetChoice62('🗑️ '+L('চ্যাট মুছে ফেলবেন?','Delete this chat?'),[{id:'yes',label:'🗑️ '+L('হ্যাঁ, মুছুন','Yes, delete')},{id:'cancel',label:L('বাতিল','Cancel')}],function(c2){ if(c2==='yes'){ deleteChat64(cid); toast('🗑️ '+L('চ্যাট মুছে ফেলা হয়েছে','Chat deleted')); } });
+    }
+    else if(id==='leave'){
+      sheetChoice62('🚪 '+L('গ্রুপ ছাড়বেন?','Leave this group?'),[{id:'yes',label:'🚪 '+L('হ্যাঁ, ছাড়ুন','Yes, leave')},{id:'cancel',label:L('বাতিল','Cancel')}],function(c2){ if(c2==='yes'){ leaveGroup64(cid.slice(4)); toast('🚪 '+L('গ্রুপ ছেড়েছেন','You left the group')); } });
+    }
+    else if(id==='ginfo'||id==='gadmin'){ if(typeof openGroup==='function') openGroup(cid.slice(4)); toast('ℹ️ '+L('গ্রুপের তথ্য ও টুলস উপরের অংশে','Group info & tools are at the top')); }
+  });
+}
+window.openChatMenu64=openChatMenu64;
+try{
+  var __opv64=openChatPreview42;
+  openChatPreview42=function(cid,isGroup){
+    __opv64.apply(this,arguments);
+    setTimeout(function(){
+      var ov=el('prev42'); if(!ov) return; var sheet=ov.querySelector('.sheet'); if(!sheet||el('prevMenuBtn64')) return;
+      var b=document.createElement('button'); b.className='btn-main'; b.id='prevMenuBtn64'; b.style.cssText='width:100%;margin-top:8px';
+      b.textContent='⋮ '+L('চ্যাট মেনু','Chat menu');
+      b.onclick=function(){ ov.remove(); openChatMenu64(isGroup?('grp:'+cid):cid,isGroup); };
+      sheet.appendChild(b);
+    },60);
+  };
+}catch(e){}
+function buildChatBtns64(){
+  var head=el('chatHead'); if(!head) return;
+  if(!el('vspdBtn64')){
+    var v=document.createElement('button'); v.className='hbtn'; v.id='vspdBtn64'; v.style.cssText='font-size:12.5px;font-weight:800;min-width:40px';
+    v.textContent=(S.settings.voiceSpeed64||1)+'×'; v.title=L('ভয়েস মেসেজের গতি','Voice message speed');
+    v.onclick=function(){ cycleVoiceSpeed64(); };
+    head.appendChild(v);
+  }
+  if(!el('chatMenuBtn64')){
+    var b=document.createElement('button'); b.className='hbtn'; b.id='chatMenuBtn64'; b.textContent='⋮'; b.title=L('চ্যাট মেনু','Chat menu');
+    b.onclick=function(){ var cid=(typeof currentChatId==='function')?currentChatId():null; var isG=(typeof activeGroup!=='undefined'&&!!activeGroup); if(cid) openChatMenu64(cid,isG); };
+    head.appendChild(b);
+  }
+}
+
+/* ================= ITEM S: voice speed, delete-for-everyone, self notes ================= */
+var VSPEEDS64=[1,1.25,1.5,2,0.5];
+function setVoiceSpeed64(v){
+  S.settings.voiceSpeed64=v; save();
+  var b=el('vspdBtn64'); if(b) b.textContent=v+'×';
+  if(window.__lastAu64){ try{ window.__lastAu64.playbackRate=v; }catch(e){} }
+}
+function cycleVoiceSpeed64(){
+  var cur=S.settings.voiceSpeed64||1; var i=VSPEEDS64.indexOf(cur);
+  var nxt=VSPEEDS64[(i+1)%VSPEEDS64.length];
+  setVoiceSpeed64(nxt); toast('⏩ '+L('ভয়েস গতি: ','Voice speed: ')+nxt+'×');
+}
+document.addEventListener('click',function(){
+  setTimeout(function(){
+    var ae=document.activeElement;
+    var n=document.querySelector('[data-playing="1"]');
+    var cand=(n&&n._au)?n._au:(window.__lastAu64||null);
+    if(cand){ try{ cand.playbackRate=S.settings.voiceSpeed64||1; }catch(e){} }
+  },60);
+},false);
+document.addEventListener('play',function(e){ if(e.target&&e.target.tagName==='AUDIO'){ window.__lastAu64=e.target; try{ e.target.playbackRate=S.settings.voiceSpeed64||1; }catch(err){} } },true);
+document.addEventListener('click',function(e){
+  var n=e.target;
+  for(var i=0;i<4&&n;i++){ if(n._au){ window.__lastAu64=n._au; var au=n._au; setTimeout(function(){ try{ au.playbackRate=S.settings.voiceSpeed64||1; }catch(err){} },40); break; } n=n.parentElement; }
+},false);
+function dfe64(cid,m,sendFn){
+  if(!m) return {ok:false,reason:'nomsg'};
+  if(Date.now()-(m.ts||0)>24*3600*1000) return {ok:false,reason:'window'};
+  m.deleted=true; m.text='এই মেসেজ মুছে ফেলা হয়েছে';
+  save();
+  if(typeof renderMsgs==='function'&&typeof currentChatId==='function'&&currentChatId()===cid) renderMsgs();
+  var send=sendFn||function(payload){ try{ var c=(typeof conns!=='undefined')?conns[cid]:null; if(c&&c.open) c.send(payload); }catch(e){} };
+  send({type:'delall64',mid:m.id,from:(typeof myInfo==='function')?myInfo():{key:''}});
+  return {ok:true};
+}
+try{
+  var __apC64=attachPeer;
+  attachPeer=function(p,isMain){
+    var r=__apC64.apply(this,arguments);
+    try{
+      p.on('connection',function(conn){
+        conn.on('data',function(d){
+          if(d&&d.type==='delall64'&&d.from&&d.from.key){
+            var arr=S.chats[d.from.key]||[];
+            for(var i=0;i<arr.length;i++){ if(arr[i].id===d.mid){ arr[i].deleted=true; arr[i].text='এই মেসেজ মুছে ফেলা হয়েছে'; save(); if(typeof currentChatId==='function'&&currentChatId()===d.from.key&&typeof renderMsgs==='function') renderMsgs(); break; } }
+          }
+        });
+      });
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+try{
+  var __rmC64=renderMsgs;
+  renderMsgs=function(){
+    var r=__rmC64.apply(this,arguments);
+    try{
+      var cid=(typeof currentChatId==='function')?currentChatId():null;
+      var arr=cid?(S.chats[cid]||[]):[];
+      var els=document.querySelectorAll('#msgs .msg');
+      for(var i=0;i<els.length&&i<arr.length;i++){ els[i].__m64=arr[i]; els[i].__cid64=cid; }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+var msgLpTimer64=null;
+document.addEventListener('pointerdown',function(e){
+  var t=e.target; if(!t||!t.closest) return;
+  var mEl=t.closest('#msgs .msg.me'); if(!mEl||!mEl.__m64) return;
+  clearTimeout(msgLpTimer64);
+  msgLpTimer64=setTimeout(function(){
+    if(document.querySelector('.modal.open')||el('fsOv64')) return;
+    var m=mEl.__m64, cid=mEl.__cid64; if(!m||m.from!=='me') return;
+    if(typeof sheetChoice62!=='function') return;
+    sheetChoice62('🗑️ '+L('মেসেজ মুছুন','Delete message'),[
+      {id:'all',label:'🗑️ '+L('সবার জন্য মুছুন (২৪ ঘণ্টার মধ্যে)','Delete for everyone (within 24h)')},
+      {id:'me',label:'👤 '+L('শুধু আমার জন্য মুছুন','Delete for me')},
+      {id:'cancel',label:L('বাতিল','Cancel')}],function(id){
+      if(id==='all'){ var res=dfe64(cid,m); if(!res.ok) toast('⚠️ '+L('২৪ ঘণ্টা পার হলে সবার জন্য মোছা যায় না','Cannot delete for everyone after 24 hours')); else toast('🗑️ '+L('সবার জন্য মোছা হয়েছে','Deleted for everyone')); }
+      else if(id==='me'){ var arr=S.chats[cid]||[]; var ix=arr.indexOf(m); if(ix>=0) arr.splice(ix,1); save(); if(typeof renderMsgs==='function') renderMsgs(); }
+    });
+  },900);
+},{passive:true});
+document.addEventListener('pointerup',function(){ clearTimeout(msgLpTimer64); },{passive:true});
+function openSelfNote64(){
+  if(!S.chats['self']) S.chats['self']=[];
+  var ov=ovSheet64('noteOv64','📝 '+L('নিজের নোট','My notes'),
+    '<p style="font-size:12.5px;color:var(--mut);margin:2px 0 6px">'+L('শুধু এই ডিভাইসে থাকে — কারো কাছে যায় না।','Stays only on this device — never sent to anyone.')+'</p>'
+    +'<div id="noteList64" style="max-height:46vh;overflow-y:auto"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><input class="fsIn64" id="noteIn64" type="text" placeholder="'+L('নোট লিখুন…','Write a note…')+'" style="flex:1"><button class="btn-main" id="noteAdd64" style="flex:none;padding:0 18px">➕</button></div>');
+  var list=ov.querySelector('#noteList64');
+  function paint(){
+    var arr=S.chats['self']||[];
+    list.innerHTML=arr.length?arr.map(function(m,i){ return '<div class="fsRow64"><span style="flex:1"><span style="font-size:14px">'+esc(m.text||'')+'</span><br><span class="en">'+esc(typeof fmtTime==='function'?fmtTime(m.ts):'')+'</span></span><button class="btn-sm ghost" data-ndel64="'+i+'">✕</button></div>'; }).join(''):'<p style="color:var(--mut);font-size:13.5px">'+L('এখনো নোট নেই।','No notes yet.')+'</p>';
+    list.querySelectorAll('[data-ndel64]').forEach(function(b){ b.onclick=function(){ S.chats['self'].splice(+b.getAttribute('data-ndel64'),1); save(); paint(); }; });
+  }
+  function add(){ var inp=ov.querySelector('#noteIn64'); var v=inp.value.trim(); if(!v) return; S.chats['self'].push({id:'m'+Date.now().toString(36),from:'me',kind:'text',text:v,ts:Date.now()}); save(); inp.value=''; paint(); }
+  ov.querySelector('#noteAdd64').onclick=add;
+  ov.querySelector('#noteIn64').addEventListener('keydown',function(e){ if(e.key==='Enter') add(); });
+  paint();
+}
+window.openSelfNote64=openSelfNote64;
+function buildMoreNote64(){
+  var grid=el('moreGrid'); if(!grid||el('moreNote64')) return;
+  var b=document.createElement('button'); b.id='moreNote64'; b.innerHTML='<span class="gi">📝</span>'+L('নিজের নোট','My notes');
+  b.onclick=function(){ openSelfNote64(); };
+  grid.appendChild(b);
+}
+setTimeout(function(){ buildChatBtns64(); buildMoreNote64(); renderArchBar64(); },700);
+setTimeout(function(){ buildChatBtns64(); buildMoreNote64(); },2600);
+window.__chat64={archive:archiveChat64,clear:clearChat64,del:deleteChat64,unread:markUnread64,block:blockChat64,menu:openChatMenu64,dfe:dfe64,leaveGroup:leaveGroup64,showBlockBar:showBlockBar64,name:chatName64};
+window.__voice64={set:setVoiceSpeed64,cycle:cycleVoiceSpeed64};
+})();
+
+</script>
 </body>
 </html>

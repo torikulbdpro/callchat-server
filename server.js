@@ -294,6 +294,27 @@ const server = http.createServer(async (req, res) => {
       const found = store.searchUsers(q, user.id, 20).map(u => Object.assign(publicUser(u, clients), { contact: contactInfo(u) }));
       return sendJson(res, 200, { users: found });
     }
+    // v6.4 peer-id directory: a client reports the PeerJS peer ID it just
+    // registered (bare legacy id, or a device-tagged id after a ghost-session
+    // takeover) so friends can resolve its CURRENT id instead of assuming
+    // the bare one. Both routes require a server-account token.
+    if (req.method === 'POST' && url.pathname === '/api/peer-id') {
+      const { user } = await requireAuth(req);
+      const b = await readBody(req);
+      const peerId = String(b.peerId || '').trim();
+      if (!peerId || peerId.length > 80 || !/^[A-Za-z0-9_\-:.]+$/.test(peerId)) throw new ApiError(400, 'bad_peer_id', 'peerId must be 1-80 chars of [A-Za-z0-9_-.:]');
+      const rec = await store.setPeerId(store.peerKeyFor(user), peerId);
+      return sendJson(res, 200, { ok: true, peerId: rec.peerId, updatedAt: rec.updatedAt });
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/api/peer-id/')) {
+      await requireAuth(req);
+      const name = decodeURIComponent(url.pathname.slice('/api/peer-id/'.length));
+      const target = store.findByIdentifier(name);
+      if (!target) throw new ApiError(404, 'unknown_user', 'No such user');
+      const rec = store.getPeerId(store.peerKeyFor(target));
+      if (!rec) throw new ApiError(404, 'no_peer_id', 'This user has not reported a peer id yet');
+      return sendJson(res, 200, { username: target.username || '', ccid: target.ccid, peerId: rec.peerId, updatedAt: rec.updatedAt });
+    }
     if (req.method === 'GET' && url.pathname === '/api/history') {
       const { user } = await requireAuth(req);
       return sendJson(res, 200, { messages: store.historyFor(user.id, 500) });

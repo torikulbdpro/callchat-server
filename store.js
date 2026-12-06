@@ -15,7 +15,7 @@ class Store {
     this.dir = dataDir;
     this.file = path.join(dataDir, 'callchat-db.json');
     this.tmp = this.file + '.tmp';
-    this.data = { users: [], messages: [], sessions: [] };
+    this.data = { users: [], messages: [], sessions: [], peerIds: {} };
     this._chain = Promise.resolve();
     fs.mkdirSync(dataDir, { recursive: true });
     if (fs.existsSync(this.file)) {
@@ -108,6 +108,25 @@ class Store {
     const set = new Set(ids);
     for (const m of this.data.messages) if (set.has(m.id)) m.delivered = true;
     return this.save();
+  }
+
+  // ---- peer id directory (v6.4) ----
+  // Maps a user's directory key (username, or CC-ID lowercased when the
+  // account has no username) to the PeerJS peer ID their app most recently
+  // registered with. Lets a caller resolve a contact's CURRENT peer id
+  // (e.g. a device-tagged id after a ghost-session takeover) instead of
+  // assuming the legacy bare id.
+  peerKeyFor(u) { return u.username || String(u.ccid || '').toLowerCase(); }
+  setPeerId(key, peerId) {
+    if (!key || !peerId) return Promise.resolve(null);
+    if (!this.data.peerIds || typeof this.data.peerIds !== 'object') this.data.peerIds = {};
+    const rec = { peerId: String(peerId), updatedAt: Date.now() };
+    this.data.peerIds[String(key).toLowerCase()] = rec;
+    return this.save().then(() => rec);
+  }
+  getPeerId(key) {
+    if (!key || !this.data.peerIds) return null;
+    return this.data.peerIds[String(key).toLowerCase()] || null;
   }
 
   // ---- sessions ----
