@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>কল অল — Call All | ফ্রি কল, মেসেজ, শর্টস ও ভিডিও</title>
-<meta name="theme-color" content="#0096e6">
+<meta name="theme-color" content="#2452BE">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232452BE'/%3E%3Cstop offset='.55' stop-color='%23356AE6'/%3E%3Cstop offset='1' stop-color='%2316A89A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='120' height='120' rx='30' fill='url(%23g)'/%3E%3Cpath d='M64 26c-19.9 0-36 13.4-36 30 0 9.4 5.2 17.8 13.2 23.2L38 94l16.4-8.6c3 .7 6.2 1.1 9.6 1.1 19.9 0 36-13.4 36-30S83.9 26 64 26z' fill='%23fff'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -274,6 +275,104 @@ body.dark .quizopt{background:#24313d}
 .guide li{margin:0 0 9px 18px;font-size:14px;line-height:1.65}
 select.langsel{padding:9px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;font-size:14px}
 </style>
+<style id="dsStyle70">
+/* ================= v7.0 DESIGN SYSTEM (suffix 70) =================
+   Token layer + structural redesign. Legacy vars (--blue/--bg/--txt/--mut/--line)
+   remain the theme-driven source; spec tokens alias them so all 32 themes,
+   4 brightness modes, 11 layouts and 4 levels inherit ONE component system. */
+#shell{
+  --brand-primary:#356AE6;--brand-primary-dark:#2452BE;--brand-soft:#EAF0FF;--brand-secondary:#16A89A;
+  --success:#16A36A;--warning:#E8A23A;--danger:#DC4C55;
+  --app-bg:#F7F8FC;--surface:#FFFFFF;--surface-elevated:#FFFFFF;
+  --text-primary:#172033;--text-secondary:#7C8495;--border-subtle:#E4E8F0;
+  --message-outgoing:#356AE6;--message-incoming:#FFFFFF;
+  --nav-background:#FFFFFF;--nav-active:#356AE6;
+  --sp-xs:4px;--sp-sm:8px;--sp-md:12px;--sp-lg:16px;--sp-xl:20px;--sp-2xl:24px;--sp-3xl:32px;--sp-4xl:40px;
+  --r-badge:8px;--r-input:12px;--r-btn:13px;--r-card:16px;--r-card-lg:20px;--r-sheet:24px;--r-dialog:20px;--r-bubble:18px;
+  --sh-1:0 1px 3px rgba(23,32,51,.08);--sh-2:0 4px 14px rgba(23,32,51,.12);--sh-3:0 12px 32px rgba(23,32,51,.18);
+  --nav-height:68px;--screen-padding:16px;--touch-target:48px;
+  --ds-accent:var(--blue);--ds-bg:var(--bg);--ds-txt:var(--txt);--ds-mut:var(--mut);--ds-line:var(--line);
+}
+/* default (no theme66) brand palette — theme66/brStyle66 runtime styles override these when active */
+#shell{--blue:#356AE6;--bg:#F7F8FC;--txt:#172033;--mut:#7C8495;--line:#E4E8F0;--green:#16A36A;--red:#DC4C55;--grad:linear-gradient(135deg,#356AE6,#16A89A)}
+body{font-size:15px;line-height:1.5}
+#shell .page{padding-left:0;padding-right:0}
+/* ---------- header ---------- */
+header{background:linear-gradient(90deg,var(--brand-primary-dark),var(--brand-primary));padding:12px 14px 11px;gap:10px}
+header .ttl{font-size:20px;letter-spacing:.1px}
+header .ttl small{font-size:11.5px}
+.hbtn{width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;transition:background .15s ease,transform .12s ease}
+.hbtn:active{transform:scale(.94)}
+.brandMark70{display:inline-flex;vertical-align:-4px;margin-right:7px}
+.brandMark70 svg{width:24px;height:24px;display:block}
+header .ttl{overflow:hidden}
+@media (max-width:400px){.brandMark70{margin-right:5px}.brandMark70 svg{width:21px;height:21px}header .ttl{font-size:18px}}
+/* ---------- bottom navigation (§3.1 — highest priority) ---------- */
+nav{min-height:calc(var(--nav-height) + env(safe-area-inset-bottom));padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;background:var(--nav-background);border-top:1px solid var(--border-subtle);box-shadow:0 -2px 10px rgba(23,32,51,.05)}
+nav button{flex:1 1 0;min-width:0;min-height:54px;padding:5px 0 4px;gap:0;font-size:12px;line-height:1.25;color:var(--text-secondary);border-radius:14px;transition:color .18s ease;user-select:none;-webkit-user-select:none}
+nav button .ic{width:48px;height:29px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:3px;transition:background .18s ease}
+nav button .ic svg{width:24px;height:24px;display:block}
+nav button.act{color:var(--nav-active);font-weight:600}
+nav button.act .ic{background:var(--brand-soft)}
+nav button:active .ic{background:var(--brand-soft)}
+nav .nbadge{top:1px;right:calc(50% - 24px);min-width:19px;height:19px;border-radius:10px;font-size:10.5px}
+body[data-level="senior"] nav button{font-size:14px;min-height:60px}
+body[data-level="senior"] nav button .ic svg{width:27px;height:27px}
+body[data-level="senior"] nav button .ic{height:32px;width:52px}
+body[data-bright="dark"] nav,body[data-bright="night"] nav{--nav-background:transparent;--brand-soft:rgba(127,166,255,.18)}
+/* ---------- chat list rows (§4.1) ---------- */
+.row{min-height:72px;padding:10px 16px;gap:12px}
+#page-chats .row .av,#page-contacts .row .av{width:50px!important;height:50px!important;font-size:19px}
+.row .nm{font-size:16px}
+.row .sub{font-size:13.5px;margin-top:2px}
+.row .tm{font-size:11.5px}
+.searchbar{border-radius:var(--r-input);padding:11px 14px;margin:10px 16px 6px;box-shadow:var(--sh-1)}
+.unread{background:var(--success);min-width:21px;height:21px;border-radius:11px}
+/* ---------- chat screen (§4.2) ---------- */
+#chatHead{min-height:62px;padding:8px 12px;gap:10px}
+#chatHead .av{width:40px!important;height:40px!important}
+#chatHead .nm{font-size:16.5px}
+#chatHead .stt{font-size:12px}
+#msgs{gap:8px;padding:16px 12px}
+.msg{max-width:78%;border-radius:var(--r-bubble);padding:10px 12px 7px;font-size:15px;line-height:1.5;box-shadow:var(--sh-1)}
+.msg.me{border-bottom-right-radius:6px}
+.msg.them{border-bottom-left-radius:6px}
+.msg .mt{font-size:11px}
+.daysep{border-radius:var(--r-badge);font-size:11.5px;padding:4px 12px}
+/* ---------- composer (§4.2) ---------- */
+#composer{gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#composerPill60{border-radius:26px;box-shadow:var(--sh-1);min-height:52px}
+#composerPill60 .cbtn{width:44px;height:48px;min-width:44px}
+#composer #micBtn,#composer #sendBtn{width:52px;height:52px;min-width:52px;box-shadow:var(--sh-2)}
+#sendBtn{background:var(--send64,#005d8f)}
+/* ---------- sheets, menus, dialogs (§3.3/3.4) ---------- */
+.modal .sheet{border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--sh-3)}
+.modal .sheet::before{content:'';display:block;width:42px;height:4.5px;border-radius:3px;background:var(--border-subtle);margin:0 auto 14px}
+.attachSheet60{border-radius:var(--r-sheet) var(--r-sheet) 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--sh-3)}
+.attachSheet60::before{content:'';display:block;width:42px;height:4.5px;border-radius:3px;background:var(--border-subtle);margin:0 auto 12px}
+.attachGrid60{gap:10px}
+.attachItem60{min-height:86px;padding:12px 4px;font-size:12.5px;border-radius:var(--r-card)}
+.attachIco60{width:54px;height:54px}
+.btn-main{border-radius:var(--r-btn);min-height:50px;font-size:16px}
+.btn-sm{min-height:40px;border-radius:10px}
+input,textarea,select{border-radius:var(--r-input)}
+/* ---------- FAB (§3.5) ---------- */
+#fabDock64{right:16px;gap:12px}
+#fabDock64 #fab,#fabDock64 #vcFab57{width:54px!important;height:54px!important;border-radius:50%!important;box-shadow:var(--sh-2)!important;font-size:23px}
+/* ---------- call screen (§4.3) ---------- */
+#callBtns{gap:16px;padding:18px 12px calc(24px + env(safe-area-inset-bottom))}
+#callBtns .cbtn2{min-width:56px;min-height:56px;border-radius:50%}
+#callBtns #endBtn{background:var(--danger)!important}
+/* ---------- generic cards / sections (§5) ---------- */
+.card,.hubCard64,.setCard64{border-radius:var(--r-card)}
+.page h2,.page h3{letter-spacing:.1px}
+.empty .big{font-size:44px}
+/* ---------- motion (§7) ---------- */
+nav button,.hbtn,.row,.btn-main,.btn-sm{transition:background .16s ease,color .16s ease,transform .12s ease}
+.row:active{transform:scale(.995)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+
 </head>
 <body>
 <div id="shell">
@@ -9368,7 +9467,7 @@ async function appLockMenu66(){
 }
 
 /* ---------- আপডেট ব্যানার (APK) ---------- */
-var LATEST_APK66='1.3';
+var LATEST_APK66='1.4';
 function checkUpdate66(){
   try{
     var mm=(navigator.userAgent||'').match(/CallChatApp\/(\d+)\.(\d+)/);
@@ -15100,5 +15199,95 @@ window.__stk68={packs:STK68_PACKS,svg:stk68SVG,find:stk68Find,search:stk68Search
 </script>
 
 
+
+<script id="dsScript70">
+/* ================= v7.0 — nav SVG icons + brand mark + token sync (suffix 70) =================
+   Visual only: swaps the .ic content of bottom-nav buttons for a consistent
+   inline-SVG set (spec §6: no emoji as primary nav icons) and keeps the
+   design-token aliases in sync with the active theme66/brightness.
+   No handlers, ids, data-page values or navigation logic are touched. */
+(function(){
+'use strict';
+var SVGNS='http://www.w3.org/2000/svg';
+function svg(paths,filled){
+  var s='<svg viewBox="0 0 24 24" fill="'+(filled?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+  return s;
+}
+var ICONS70={
+  chats:svg('<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.2 10.6h7.6M8.2 13.6h4.6"/>'),
+  shorts:svg('<path d="M13 2.5 4.5 14H11l-1 7.5L18.5 10H12z"/>'),
+  watch:svg('<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.2 9.3v5.4l4.8-2.7z" fill="currentColor" stroke="none"/>'),
+  discover:svg('<circle cx="12" cy="12" r="8.6"/><path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6z"/>'),
+  contacts:svg('<circle cx="9" cy="8.2" r="3.4"/><path d="M2.8 19.6c.8-3.1 3.3-4.9 6.2-4.9s5.4 1.8 6.2 4.9"/><path d="M15.8 5.3a3.4 3.4 0 0 1 0 6.1M17.6 15.1c1.9.7 3.2 2.2 3.7 4.5"/>'),
+  calls:svg('<path d="M5.2 4h3.6l1.7 4.3-2.2 1.6a13.5 13.5 0 0 0 5.8 5.8l1.6-2.2L20 15.2v3.6a1.9 1.9 0 0 1-2 1.9C9.9 20.2 3.8 14.1 3.3 6a1.9 1.9 0 0 1 1.9-2z"/>'),
+  more:svg('<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>'),
+  live:svg('<circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>'),
+  market:svg('<path d="M4 7.5 5.6 3.8h12.8L20 7.5M4 7.5h16M4 7.5v12a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19.5v-12M9.5 20.5v-6h5v6"/>'),
+  games:svg('<rect x="2.8" y="7.5" width="18.4" height="10.5" rx="5.2"/><path d="M8 10.8v3.4M6.3 12.5h3.4"/><circle cx="15.6" cy="11.3" r=".4" fill="currentColor"/><circle cx="17.8" cy="14" r=".4" fill="currentColor"/>'),
+  settings:svg('<circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/>')
+};
+function markSvg70(size){
+  return '<svg viewBox="0 0 128 128" width="'+size+'" height="'+size+'" aria-hidden="true"><defs><linearGradient id="bmg70" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2452BE"/><stop offset=".55" stop-color="#356AE6"/><stop offset="1" stop-color="#16A89A"/></linearGradient></defs><rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bmg70)"/><path d="M64 26c-19.9 0-36 13.4-36 30 0 9.4 5.2 17.8 13.2 23.2L38 94l16.4-8.6c3 .7 6.2 1.1 9.6 1.1 19.9 0 36-13.4 36-30S83.9 26 64 26z" fill="#fff"/><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#356AE6" transform="translate(39,31) scale(2.1)"/></svg>';
+}
+function swapNavIcons70(){
+  var nav=document.querySelector('nav'); if(!nav) return;
+  nav.querySelectorAll('button[data-page]').forEach(function(b){
+    var p=b.getAttribute('data-page'); var ic=b.querySelector('.ic');
+    if(!ic||!ICONS70[p]) return;
+    if(ic.getAttribute('data-ic70')===p) return;
+    ic.innerHTML=ICONS70[p]; ic.setAttribute('data-ic70',p);
+  });
+}
+function brandMarks70(){
+  document.querySelectorAll('header .ttl').forEach(function(t){
+    if(t.querySelector('.brandMark70')) return;
+    /* replace the old leading 💬 text glyph with the brand mark (same slot, no extra squeeze) */
+    for(var i=0;i<t.childNodes.length;i++){ var n=t.childNodes[i]; if(n.nodeType===3&&n.textContent.trim()){ n.textContent=n.textContent.replace(/💬/g,'').replace(/^\s+/,''); break; } }
+    var sp=document.createElement('span'); sp.className='brandMark70'; sp.innerHTML=markSvg70(24);
+    t.insertBefore(sp,t.firstChild);
+  });
+  var lg=document.querySelector('#onboard .logo');
+  if(lg&&!lg.getAttribute('data-mark70')){ lg.setAttribute('data-mark70','1'); lg.innerHTML=markSvg70(64); lg.style.background='transparent'; lg.style.boxShadow='none'; }
+}
+function syncTokens70(){
+  try{
+    var st=document.getElementById('dsTheme70');
+    if(!st){ st=document.createElement('style'); st.id='dsTheme70'; document.head.appendChild(st); }
+    var t=null;
+    if(window.__v66p1&&__v66p1.THEMES66&&typeof S!=='undefined'&&S.settings){
+      for(var i=0;i<__v66p1.THEMES66.length;i++) if(__v66p1.THEMES66[i].id===S.settings.theme66) t=__v66p1.THEMES66[i];
+    }
+    var bright=(typeof S!=='undefined'&&S.settings&&S.settings.bright66)||document.body.getAttribute('data-bright')||'day';
+    var css='';
+    if(t){
+      var dark=(bright==='dark'||bright==='night');
+      css='#shell{--brand-primary:'+t.accent+';--nav-active:'+t.accent+';--message-outgoing:'+t.accent+';--brand-soft:'+(dark?'rgba(255,255,255,.14)':t.bg)+';--surface:'+t.card+';--nav-background:'+t.card+';--app-bg:'+t.bg+';--text-primary:'+t.bubInTxt+';--message-incoming:'+t.bubIn+'}';
+    }
+    if(bright==='dark') css+='#shell{--surface:#0A0F14;--surface-elevated:#111820;--nav-background:#05080B;--text-primary:#E9EFF5;--text-secondary:#8FA5B5;--border-subtle:#1D2936;--brand-soft:rgba(127,166,255,.16)}';
+    if(bright==='night') css+='#shell{--surface:#2E2417;--surface-elevated:#382B1A;--nav-background:#2E2417;--text-primary:#F5EAD6;--text-secondary:#BFAE8F;--border-subtle:#42351F;--brand-soft:rgba(255,214,150,.16)}';
+    if(bright==='bright') css+='#shell{--surface:#FFFFFF;--nav-background:#FFFFFF;--border-subtle:#C3D2DD}';
+    st.textContent=css;
+  }catch(e){}
+}
+function init70(){
+  swapNavIcons70(); brandMarks70(); syncTokens70();
+  var nav=document.querySelector('nav');
+  if(nav&&window.MutationObserver){
+    var pend=false;
+    new MutationObserver(function(){ if(pend) return; pend=true; setTimeout(function(){ pend=false; swapNavIcons70(); },60); }).observe(nav,{childList:true,subtree:true});
+  }
+  /* keep tokens in sync when theme/brightness changes (wrap, never replace) */
+  try{
+    if(window.__v66p1&&__v66p1.applyTheme66&&!__v66p1.__ds70w){
+      var oA=__v66p1.applyTheme66; __v66p1.applyTheme66=function(){ var r=oA.apply(this,arguments); setTimeout(syncTokens70,30); return r; };
+      var oB=__v66p1.setBright66; if(oB) __v66p1.setBright66=function(){ var r=oB.apply(this,arguments); setTimeout(syncTokens70,30); return r; };
+      __v66p1.__ds70w=true;
+    }
+  }catch(e){}
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init70); else init70();
+window.__ds70={icons:ICONS70,swapNavIcons:swapNavIcons70,syncTokens:syncTokens70,mark:markSvg70};
+})();
+</script>
 
 </html>
