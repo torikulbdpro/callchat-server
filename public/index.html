@@ -17863,7 +17863,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   /* ⏸️ CINEMA 2.0 সাময়িক পজ (মালিকের নির্দেশ, 2026-12-06): কাস্টমার যেন এই অংশটা দেখতে না পায়।
      শুধু পজ — কোনো কোড মোছা হয়নি। আবার চালু করতে নিচের মানটা false করে ডিপ্লয় করলেই
      পুরো Cinema 2.0 আগের মতো ফিরে আসবে। */
-  var CINEMA2_PAUSED = true;
+  var CINEMA2_PAUSED = false;
   function cin2PausedCleanup() { var s = document.getElementById('cinema2Sec'); if (s && s.parentNode) s.parentNode.removeChild(s); }
 
   var cin2 = { cat: 'classic', page: 1, numFound: 0, loading: false, records: [], mode: 'shelf', query: '', seq: 0,
