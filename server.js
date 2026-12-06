@@ -107,6 +107,12 @@ async function requireAuth(req) {
   return { user, token };
 }
 
+/* v7.8: Reels (server feed + uploads + rights-verified seeds) — reels.js */
+const reels = require('./reels').createReels({
+  dataDir: DATA_DIR, requireAuth, sendJson, ApiError,
+  findUserById: (id) => store.findUserById(id)
+});
+
 /* Rate limiting (CC-SEC-001) - in-memory, per-IP + per-account.
  * Single-instance note: on a multi-instance deployment these maps must move
  * to a shared store - see README. Normal users never notice any of this:
@@ -1148,7 +1154,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6.3' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.7' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
@@ -1158,7 +1164,7 @@ const server = http.createServer(async (req, res) => {
       aiChat: aiChatConfigured(),                              // v7.6: server-proxied AI Assistant (same env key) — false -> client keeps honest off state
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
-      version: '7.6.3'
+      version: '7.7'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
@@ -1234,6 +1240,7 @@ const server = http.createServer(async (req, res) => {
       const { user } = await requireAuth(req);
       return sendJson(res, 200, { messages: store.historyFor(user.id, 500) });
     }
+    if (await reels.handle(req, res, url)) return;
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, req.url);
     return sendJson(res, 404, { error: 'not_found', message: 'Route not found' });
   } catch (err) {
@@ -1385,4 +1392,4 @@ store.pruneSessions(Date.now()).catch(() => {});
 if (require.main === module) {
   server.listen(PORT, () => console.log(`CallChat server listening on :${PORT} (data: ${DATA_DIR})`));
 }
-module.exports = { server, store };
+module.exports = { server, store, reels };

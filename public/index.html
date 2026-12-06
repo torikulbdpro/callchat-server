@@ -2941,8 +2941,8 @@ try{ buildFmtBar40(); buildFolderBar40(); buildFolderBtn40(); buildBackupCard40(
 /* ================= v4.1 — AI সহকারী (BYO Gemini key) + Writing Help — মালিকের নির্দেশ ২০২৬-১১-১৮ ================= */
 const AI_MODELS41=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash','gemini-1.5-flash'];
 const AIT41={
- bn:{entry:'AI সহকারী',entrySub:'যেকোনো প্রশ্ন করুন বা সার্চ করুন',title:'AI সহকারী',ph:'যেকোনো প্রশ্ন লিখুন বা সার্চ করুন…',thinking:'ভাবছি…',noKey:'AI চালাতে নিজের Gemini API key লাগবে। key ছাড়া আসল AI উত্তর আসবে না।',goSettings:'সেটিংসে key বসান',keyTitle:'🤖 AI (Gemini)',keyDesc:'AI সহকারী ও Writing Help চালাতে নিজের ফ্রি Gemini API key লাগবে। key শুধু এই ব্রাউজারেই থাকে — কল অলের কোনো সার্ভারে যায় না (কল অলের নিজের কোনো সার্ভারই নেই)।',keyPh:'Gemini API key বসান',save:'সংরক্ষণ',del:'মুছুন',saved:'✅ key সেভ করা আছে',notSaved:'কোনো key সেভ করা নেই',keyHint:'ফ্রি key পাবেন Google AI Studio থেকে:',write:'✨ AI সাজান',writeFirst:'আগে মেসেজ লিখুন',polishing:'✨ সাজানো হচ্ছে…',prevTitle:'AI-এর সাজানো লেখা',use:'✅ ব্যবহার করুন',cancel:'✖️ বাতিল',badKey:'⚠️ key-টা ঠিক নেই — সেটিংসে সঠিক Gemini API key বসান।',quota:'⚠️ ফ্রি সীমা শেষ হয়ে গেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।',net:'⚠️ ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',generic:'⚠️ AI উত্তর আনতে সমস্যা হয়েছে — আবার চেষ্টা করুন।',clear:'ইতিহাস মোছা হয়েছে',src:'উত্তর আসে Google Gemini থেকে।'},
- en:{entry:'AI Assistant',entrySub:'Ask anything or search',title:'AI Assistant',ph:'Type any question or search…',thinking:'Thinking…',noKey:'You need your own Gemini API key to run the AI. Without a key there is no real AI answer.',goSettings:'Add key in Settings',keyTitle:'🤖 AI (Gemini)',keyDesc:'The AI Assistant and Writing Help need your own free Gemini API key. The key stays only in this browser — Call All has no server of its own.',keyPh:'Paste your Gemini API key',save:'Save',del:'Remove',saved:'✅ Key saved',notSaved:'No key saved',keyHint:'Get a free key from Google AI Studio:',write:'✨ AI polish',writeFirst:'Write a message first',polishing:'✨ Polishing…',prevTitle:'AI-polished text',use:'✅ Use this',cancel:'✖️ Cancel',badKey:'⚠️ That key does not work — add a valid Gemini API key in Settings.',quota:'⚠️ Free limit reached for now — try again later.',net:'⚠️ Network problem — please try again.',generic:'⚠️ Could not get an AI answer — please try again.',clear:'History cleared',src:'Answers come from Google Gemini.'}
+ bn:{entry:'AI সহকারী',entrySub:'যেকোনো প্রশ্ন করুন বা সার্চ করুন',title:'AI সহকারী',ph:'যেকোনো প্রশ্ন লিখুন বা সার্চ করুন…',thinking:'ভাবছি…',noKey:'AI চালাতে নিজের AI key লাগবে। key ছাড়া আসল AI উত্তর আসবে না।',goSettings:'সেটিংসে key বসান',keyTitle:'🤖 AI সহকারী',keyDesc:'AI সহকারী ও Writing Help চালাতে নিজের ফ্রি AI key লাগবে। key শুধু এই ব্রাউজারেই থাকে — কল অলের কোনো সার্ভারে যায় না।',keyPh:'AI key বসান',save:'সংরক্ষণ',del:'মুছুন',saved:'✅ key সেভ করা আছে',notSaved:'কোনো key সেভ করা নেই',keyHint:'ফ্রি key পাবেন এখান থেকে:',write:'✨ AI সাজান',writeFirst:'আগে মেসেজ লিখুন',polishing:'✨ সাজানো হচ্ছে…',prevTitle:'AI-এর সাজানো লেখা',use:'✅ ব্যবহার করুন',cancel:'✖️ বাতিল',badKey:'⚠️ key-টা ঠিক নেই — সেটিংসে সঠিক AI key বসান।',quota:'⚠️ ফ্রি সীমা শেষ হয়ে গেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।',net:'⚠️ ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',generic:'⚠️ AI উত্তর আনতে সমস্যা হয়েছে — আবার চেষ্টা করুন।',clear:'ইতিহাস মোছা হয়েছে',src:'Call All AI সহকারী — যেকোনো প্রশ্ন করুন।'},
+ en:{entry:'AI Assistant',entrySub:'Ask anything or search',title:'AI Assistant',ph:'Type any question or search…',thinking:'Thinking…',noKey:'You need your own AI key to run the AI. Without a key there is no real AI answer.',goSettings:'Add key in Settings',keyTitle:'🤖 AI Assistant',keyDesc:'The AI Assistant and Writing Help need your own free AI key. The key stays only in this browser — it never goes to any Call All server.',keyPh:'Paste your AI key',save:'Save',del:'Remove',saved:'✅ Key saved',notSaved:'No key saved',keyHint:'Get a free key here:',write:'✨ AI polish',writeFirst:'Write a message first',polishing:'✨ Polishing…',prevTitle:'AI-polished text',use:'✅ Use this',cancel:'✖️ Cancel',badKey:'⚠️ That key does not work — add a valid AI key in Settings.',quota:'⚠️ Free limit reached for now — try again later.',net:'⚠️ Network problem — please try again.',generic:'⚠️ Could not get an AI answer — please try again.',clear:'History cleared',src:'Call All AI Assistant — ask anything.'}
 };
 function aiT(k){ const d=AIT41[lang]||AIT41.bn; return (d&&d[k])||AIT41.bn[k]||k; }
 function aiKey(){ try{ return (localStorage.getItem('callchat_gemini_key')||'').trim(); }catch(e){ return ''; } }
@@ -7466,6 +7466,7 @@ async function updateQuality64(){
     if(qLast64&&bytes>=qLast64.bytes&&now>qLast64.t){ var kbps=((bytes-qLast64.bytes)*8)/((now-qLast64.t)/1000)/1000; bps=' • ↓'+(kbps>=1000?(kbps/1000).toFixed(1)+' Mbps':Math.round(kbps)+' kbps'); }
     qLast64={t:now,bytes:bytes};
     if(rtt!=null) el.textContent='📶 '+Math.round(rtt*1000)+'ms'+(jit!=null?' • জিটার '+Math.round(jit*1000)+'ms':'')+bps;
+    try{ if(typeof window.__aoTick77==='function') window.__aoTick77(rtt,jit,!!(typeof callCtx!=='undefined'&&callCtx&&callCtx.video)); }catch(e){} /* v7.7 IB-16: নেট দুর্বল হলে অডিও-অনলি প্রস্তাব */
   }catch(e){}
 }
 setInterval(updateQuality64,2000);
@@ -10137,7 +10138,7 @@ async function aiToneDraft66(){
       {label:'🔑 '+L3('AI key সেটিংসে যান','Go to AI key settings'),value:'keys'},
       {label:L3('বাতিল','Cancel'),value:'x'}]});
     if(pick==='keys'){
-      toast(L3('AI টোনের জন্য নিজের AI key লাগবে — সেটিংসে Gemini/OpenAI/Grok/OpenRouter-এর যেকোনো একটার key দিন। key ছাড়া কোনো ভুয়া বদল করা হয় না।','AI Tone needs your own AI key — add a Gemini/OpenAI/Grok/OpenRouter key in AI settings. Without a key, no fake rewrite is done.'));
+      toast(L3('AI টোনের জন্য নিজের AI key লাগবে — সেটিংসে AI key দিন। key ছাড়া কোনো ভুয়া বদল করা হয় না।','AI Tone needs your own AI key — add an AI key in AI settings. Without a key, no fake rewrite is done.'));
       try{ showPage('more'); }catch(e){}
       setTimeout(function(){ var c=$3('aiCard41'); if(c) c.scrollIntoView({behavior:'smooth'}); },250);
     }
@@ -16318,9 +16319,10 @@ setTimeout(function(){ try{ renderProf71(); }catch(e){} },2200);
 async function addByLookup71(value){
   value=String(value||'').trim();
   if(!value) return {ok:false,error:'empty'};
-  if(!srvToken67()){ toast('☁️ '+L71('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first')); return {ok:false,error:'no_token'}; }
+  if(!srvToken67()){ if(typeof askLogin80==='function') askLogin80(null,{kind:'add'}); else toast('☁️ '+L71('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first')); return {ok:false,error:'no_token'}; }
   var by=/^\d+$/.test(value)?'id':(value.indexOf('@')>0?'email':'username');
   var r=await srvFetch67('/api/lookup?by='+by+'&value='+encodeURIComponent(value),{method:'GET'});
+  if(r.status===401){ if(typeof askLogin80==='function') askLogin80(null,{kind:'add'}); return {ok:false,error:'no_token'}; }
   if(r.status===200&&r.j.found) return {ok:true,by:by,user:r.j.user};
   return {ok:false,by:by,status:r.status};
 }
@@ -16889,7 +16891,7 @@ async function vxTrAct73(cid,idx){
   var on=vxTrOn73();
   if(on===null){ await vxFetchCfg73(); on=vxTrOn73(); }
   if(on===false){ toast('📝 '+L73('এই সেবাটি এখনো চালু হয়নি','This service is not live yet')); return; }
-  if(!srvToken67()){ toast('☁️ '+L73('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first')); return; }
+  if(!srvToken67()){ if(typeof askLogin80==='function') askLogin80(null,{kind:'chat',cid:cid}); else toast('☁️ '+L73('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first')); return; }
   var parsed=vxParseAudio73(m.text);
   if(!parsed){ toast('📝 '+L73('এই ভয়েসটির অডিও পাওয়া যায়নি','The audio for this voice message was not found')); return; }
   if(parsed.b64.length>7200000){ toast('📝 '+L73('ভয়েস মেসেজটি বড় — ৫MB-এর নিচের ভয়েস ট্রান্সক্রাইব করা যাবে','Voice message too large — only under 5MB can be transcribed')); return; }
@@ -16905,7 +16907,7 @@ async function vxTrAct73(cid,idx){
   else if(r.status===429) toast('📝 '+L73('আজকের ফ্রি ট্রান্সক্রিপশন সীমা শেষ — আগামীকাল আবার চেষ্টা করুন',"Today's free transcription limit is over — try again tomorrow"));
   else if(r.status===503) toast('📝 '+L73('এই সেবাটি এখনো চালু হয়নি','This service is not live yet'));
   else if(r.status===413) toast('📝 '+L73('ভয়েস মেসেজটি বড় — ৫MB-এর নিচের ভয়েস ট্রান্সক্রাইব করা যাবে','Voice message too large — only under 5MB can be transcribed'));
-  else if(r.status===401) toast('☁️ '+L73('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first'));
+  else if(r.status===401){ if(typeof askLogin80==='function') askLogin80(null,{kind:'chat',cid:cid}); else toast('☁️ '+L73('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first')); }
   else if(r.status===0) toast('📝 '+L73('সার্ভারে পৌঁছানো যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন','Could not reach the server — check your connection and try again'));
   else toast('📝 '+L73('লেখায় রূপান্তর হয়নি — আবার চেষ্টা করুন','Transcription failed — please try again'));
   renderMsgs();
@@ -18784,7 +18786,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর';
+var WHATS_NEW77='সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -18970,7 +18972,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.6.1';
+var WEB_VER76='7.7';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19104,7 +19106,7 @@ if(__aiSyncKeyBanner_78){
 var __aiT_78=(typeof aiT==='function')?aiT:null;
 if(__aiT_78){
   aiT=function(k){
-    if(k==='src'&&aiChatOn78()) return L78('উত্তর আসে Google Gemini থেকে।','Answers come from Google Gemini.');
+    if(k==='src'&&aiChatOn78()) return L78('Call All AI সহকারী — যেকোনো প্রশ্ন করুন।','Call All AI Assistant — ask anything.');
     return __aiT_78(k);
   };
 }
@@ -19117,7 +19119,7 @@ function applyAiMode78(){
   var card=document.getElementById('aiCard41');
   if(card&&!card.getAttribute('data-proxy78')){
     card.setAttribute('data-proxy78','1');
-    card.innerHTML='<h4>🤖 AI (Gemini)</h4><p>'+esc(L78('AI সহকারী ও Writing Help এখন কল অলের সার্ভার দিয়ে চলে — আপনার নিজের কোনো API key লাগবে না।','The AI Assistant and Writing Help now run through the Call All server — you do not need your own API key.'))+'</p>';
+    card.innerHTML='<h4>🤖 Call All AI সহকারী</h4><p>'+esc(L78('AI সহকারী ও Writing Help এখন কল অলের সার্ভার দিয়ে চলে — আপনার নিজের কোনো API key লাগবে না।','The AI Assistant and Writing Help now run through the Call All server — you do not need your own API key.'))+'</p>';
   }
 }
 try{ fetchCfg78(); }catch(e){}
@@ -19262,6 +19264,311 @@ var wonLatch79=false, lostLatch79=false, peerDropped79=0;
     }
   },true);
   window.__v79={ won:function(){ return wonLatch79; }, lost:function(){ return lostLatch79; }, dropped:function(){ return peerDropped79; }, logout:doLogout79, retrying:function(){ return !!retryTimer79; } };
+})();
+</script>
+<script>
+/* ================= v7.7 — module 80: IB-16 + IB-17 + IB-19 (NEXT_VERSION_SCOPE) + মালিকের নির্দেশ 13:17/13:21 =================
+   IB-16: ভিডিও কলে নেট দুর্বল হলে (RTT/জিটার, updateQuality64-এর মাপা মান) এক ট্যাপে
+          অডিও-অনলি স্যুইচের প্রস্তাব — কল কাটে না, শুধু ভিডিও বন্ধ হয়।
+   IB-17: ভয়েস মেসেজ শুনে ফেললে "শুনেছি" টিক — প্রাপক শেষ পর্যন্ত শুনলে (বা ৯০%+)
+          পাঠানোর পক্ষের বাবলে "শুনেছি ✓" দেখাবে (P2P সিগন্যাল 'vmlistened')।
+          ডেমো কন্টাক্টে কোনো আসল প্রাপক নেই বলে সেখানে ভুয়া টিক বসানো হয় না।
+   IB-19: মিউট থাকা অবস্থায় কথা বললে সতর্কবার্তা — মাইকের শব্দের মাত্রা শুধু এই
+          ডিভাইসে মাপা হয় (আলাদা মনিটর স্ট্রিম), কিছু রেকর্ড/সার্ভারে পাঠানো হয় না।
+   মালিক 13:17: সার্ভার-সেশন না থাকলে AI/ট্রান্সক্রিপশন/অ্যাড-বাই-লুকআপের ডেড-এন্ডে
+          সরাসরি "লগইন করুন" বাটন/শিট — লগইন শেষে আগের ফিচারে ফেরত (__afterLogin80)।
+   মালিক 13:21: হোম হেডারের #connBadge-এ সার্ভার-লগইন অবস্থা (☁️ লগইন আছে / ☁️ লগইন নেই,
+          চাপলে লগইন/সেটিংস) — ব্র্যান্ডিং: UI-তে প্রোভাইডারের নাম নয় (AIT41 src/key
+          স্ট্রিং + module 78 src + AI কার্ড + AI Tone টোস্ট থেকে Gemini/Google বাদ;
+          Google Sign-In বাটন ও প্রোভাইডার-পিকার রাখা হয়েছে — ওগুলো পছন্দের লেবেল,
+          দাবি নয়; কমেন্টে নাম থাকতে পারে)।
+   সীমা (সৎ লেবেল): IB-16 শুধু মূল PeerJS কলে কাজ করে (A3 বেটা সার্ভার-কলে নয়);
+   IB-17-এর টিক আসে শুধু v7.7+ ক্লায়েন্ট চালানো প্রাপকের কাছ থেকে। */
+(function(){
+'use strict';
+function L80(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+function inCall80(){ try{ return !!(typeof callCtx!=='undefined'&&callCtx)&&!!document.getElementById('callScr')&&document.getElementById('callScr').classList.contains('open'); }catch(e){ return false; } }
+function isVideo80(){ try{ return !!(typeof callCtx!=='undefined'&&callCtx&&callCtx.video); }catch(e){ return false; } }
+
+/* ---------- IB-16: অডিও-অনলি প্রস্তাব ---------- */
+var weakCount80=0, aoDismissed80=false, aoShown80=false;
+function aoBanner80(){
+  var scr=document.getElementById('callScr'); if(!scr) return null;
+  var b=document.getElementById('aoProp77');
+  if(!b){
+    b=document.createElement('div'); b.id='aoProp77';
+    b.style.cssText='margin:8px 12px 0;padding:10px 12px;border-radius:12px;background:#fff8e1;color:#5d4037;font-size:13.5px;line-height:1.5;display:none;border:1px solid #ffe082';
+    b.innerHTML='<div style="font-weight:700">📶 '+L80('নেট দুর্বল মনে হচ্ছে','Weak network detected')+'</div>'
+      +'<div>'+L80('ভিডিও বন্ধ করে শুধু অডিওতে কথা বললে কল ভালো চলবে — কল কাটবে না।','Switching to audio-only will keep the call smooth — the call will not drop.')+'</div>'
+      +'<div style="display:flex;gap:8px;margin-top:8px"><button id="aoGo77" style="flex:1;padding:9px;border:none;border-radius:9px;background:#0096e6;color:#fff;font-weight:700;cursor:pointer">'+L80('🎙️ অডিও-অনলি করুন','Switch to audio-only')+'</button>'
+      +'<button id="aoNo77" style="padding:9px 12px;border:1px solid #d7ccc8;border-radius:9px;background:#fff;color:#5d4037;cursor:pointer">'+L80('ভিডিও রাখুন','Keep video')+'</button></div>';
+    var btns=document.getElementById('callBtns');
+    if(btns) scr.insertBefore(b,btns); else scr.appendChild(b);
+    b.querySelector('#aoGo77').onclick=function(){ switchAudioOnly77(); };
+    b.querySelector('#aoNo77').onclick=function(){ aoDismissed80=true; hideAoBanner80(); };
+  }
+  return b;
+}
+function hideAoBanner80(){ var b=document.getElementById('aoProp77'); if(b) b.style.display='none'; aoShown80=false; }
+window.__aoTick77=function(rtt,jit,isVideo){
+  try{
+    if(!isVideo){ weakCount80=0; if(aoShown80) hideAoBanner80(); return; }
+    var weak=(rtt!=null&&rtt>0.4)||(jit!=null&&jit>0.08);
+    if(weak){ weakCount80++; } else { weakCount80=0; if(aoShown80) hideAoBanner80(); }
+    if(weakCount80>=3&&!aoDismissed80&&!aoShown80){
+      var b=aoBanner80(); if(b){ b.style.display='block'; aoShown80=true; }
+    }
+  }catch(e){}
+};
+window.switchAudioOnly77=function(){
+  try{
+    if(typeof callCtx==='undefined'||!callCtx||!callCtx.video){ hideAoBanner80(); return false; }
+    Object.values(callCtx.peers||{}).forEach(function(call){ try{ var pc=call.peerConnection; if(pc) pc.getSenders().filter(function(s){ return s.track&&s.track.kind==='video'; }).forEach(function(s){ try{ s.replaceTrack(null); }catch(e){} }); }catch(e){} });
+    if(typeof localStream!=='undefined'&&localStream){ localStream.getVideoTracks().forEach(function(tr){ try{ tr.stop(); }catch(e){} try{ localStream.removeTrack(tr); }catch(e){} }); }
+    var v=document.querySelector('#tileGrid .tile.me video'); if(v) v.remove();
+    var av=document.querySelector('#tileGrid .tile.me .tav'); if(av) av.style.display='';
+    callCtx.video=false;
+    try{ camOff=true; }catch(e){}
+    var cb=document.getElementById('camBtn'); if(cb) cb.classList.add('off');
+    if(typeof setCallState==='function'){ try{ setCallState(t('voiceCall')); }catch(e){} }
+    weakCount80=0; aoDismissed80=false; hideAoBanner80();
+    toast('🎙️ '+L80('অডিও-অনলি মোড — ভিডিও বন্ধ, কল চলছে','Audio-only mode — video off, call continues'));
+    return true;
+  }catch(e){ return false; }
+};
+
+/* ---------- IB-17: ভয়েস মেসেজ "শুনেছি" টিক ---------- */
+function markListened80(cid,m,notify){
+  try{
+    if(!m||m.kind!=='audio'||m.from==='me'||m.listened) return false;
+    m.listened=true;
+    try{ save(); }catch(e){}
+    if(notify!==false&&cid&&String(cid).indexOf('grp:')!==0){
+      try{ sendTo(cid,{type:'vmlistened',ts:m.ts}); }catch(e){}
+    }
+    return true;
+  }catch(e){ return false; }
+}
+function attachListened80(){
+  try{
+    var box=document.getElementById('msgs'); if(!box) return;
+    var cid=(typeof currentChatId==='function')?currentChatId():null; if(!cid) return;
+    var arr=(typeof S!=='undefined'&&S.chats)?(S.chats[cid]||[]):[];
+    box.querySelectorAll('.msg').forEach(function(el,idx){
+      var m=arr[idx]; if(!m||m.kind!=='audio'||!m.text) return;
+      var au=el.querySelector('audio'); if(!au||el.getAttribute('data-lis80')) return;
+      el.setAttribute('data-lis80','1');
+      var done=function(){ markListened80(cid,m,true); };
+      au.addEventListener('ended',done);
+      au.addEventListener('pause',function(){ try{ if(au.duration&&isFinite(au.duration)&&au.currentTime/au.duration>=0.9) done(); }catch(e){} });
+    });
+  }catch(e){}
+}
+try{
+  var __eam80=enhanceAudioMsgs66;
+  enhanceAudioMsgs66=function(){ var r=__eam80.apply(this,arguments); try{ attachListened80(); }catch(e){} return r; };
+}catch(e){}
+try{
+  var __hd80=handleData;
+  handleData=function(key,d){
+    try{
+      if(d&&d.type==='vmlistened'){
+        var arr=(typeof S!=='undefined'&&S.chats)?(S.chats[key]||[]):[];
+        for(var i=arr.length-1;i>=0;i--){ var m=arr[i];
+          if(m&&m.from==='me'&&m.kind==='audio'&&m.ts===d.ts){ if(!m.listened){ m.listened=true; try{ save(); }catch(e){} if(typeof currentChatId==='function'&&currentChatId()===key){ try{ renderMsgs(); }catch(e){} } } break; } }
+        return;
+      }
+    }catch(e){}
+    return __hd80(key,d);
+  };
+}catch(e){}
+try{
+  var __rm80=renderMsgs;
+  renderMsgs=function(){
+    var r=__rm80.apply(this,arguments);
+    try{
+      var cid=(typeof currentChatId==='function')?currentChatId():null;
+      if(cid){
+        var arr=(typeof S!=='undefined'&&S.chats)?(S.chats[cid]||[]):[];
+        var box=document.getElementById('msgs');
+        if(box){
+          box.querySelectorAll('.msg').forEach(function(el,idx){
+            var m=arr[idx]; if(!m) return;
+            if(m.kind==='audio'&&m.from==='me'&&m.listened){
+              var mt=el.querySelector('.mt');
+              if(mt&&mt.textContent.indexOf('শুনেছি')<0) mt.textContent+=' • শুনেছি ✓';
+            }
+          });
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- IB-19: মিউট থাকা অবস্থায় কথা বললে সতর্কবার্তা ---------- */
+var mwCtx80=null, mwStream80=null, mwTimer80=null, mwHot80=0, mwShown80=false, mwStarting80=false;
+function mwBanner80(){
+  var scr=document.getElementById('callScr'); if(!scr) return null;
+  var b=document.getElementById('muteWarn77');
+  if(!b){
+    b=document.createElement('div'); b.id='muteWarn77';
+    b.style.cssText='margin:8px 12px 0;padding:10px 12px;border-radius:12px;background:#fff3e0;color:#4e342e;font-size:13.5px;line-height:1.5;display:none;border:1px solid #ffcc80';
+    b.innerHTML='<div style="font-weight:700">🎤 '+L80('আপনি মিউট আছেন','You are muted')+'</div>'
+      +'<div>'+L80('অপর পক্ষ আপনার কথা শুনতে পাচ্ছে না।','The other side cannot hear you.')+'</div>'
+      +'<div style="margin-top:8px"><button id="mwUnmute77" style="padding:9px 14px;border:none;border-radius:9px;background:#0096e6;color:#fff;font-weight:700;cursor:pointer">'+L80('🎤 আনমিউট করুন','Unmute')+'</button></div>'
+      +'<div style="font-size:11.5px;opacity:.75;margin-top:6px">'+L80('শুধু এই ডিভাইসে মাইকের শব্দের মাত্রা মাপা হয় — কিছু রেকর্ড বা পাঠানো হয় না।','Only your mic level is measured on this device — nothing is recorded or sent.')+'</div>';
+    var btns=document.getElementById('callBtns');
+    if(btns) scr.insertBefore(b,btns); else scr.appendChild(b);
+    b.querySelector('#mwUnmute77').onclick=function(){ try{ var mb=document.getElementById('muteBtn'); if(mb) mb.click(); }catch(e){} hideMwBanner80(); };
+  }
+  return b;
+}
+function showMwBanner80(){ var b=mwBanner80(); if(b){ b.style.display='block'; mwShown80=true; } }
+function hideMwBanner80(){ var b=document.getElementById('muteWarn77'); if(b) b.style.display='none'; mwShown80=false; }
+function mwRms80(an){
+  var data=new Uint8Array(an.fftSize);
+  an.getByteTimeDomainData(data);
+  var sum=0; for(var i=0;i<data.length;i++){ var v=(data[i]-128)/128; sum+=v*v; }
+  return Math.sqrt(sum/data.length);
+}
+async function startMuteWatch80(){
+  if(mwCtx80||mwStarting80) return false;
+  try{
+    if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function') return false;
+    mwStarting80=true;
+    var st=await navigator.mediaDevices.getUserMedia({audio:true});
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){ try{ st.getTracks().forEach(function(tr){ try{tr.stop();}catch(e){} }); }catch(e){} mwStarting80=false; return false; }
+    var ctx=new AC(); var src=ctx.createMediaStreamSource(st); var an=ctx.createAnalyser(); an.fftSize=512; src.connect(an);
+    mwStream80=st; mwCtx80={ctx:ctx,an:an}; mwHot80=0; mwStarting80=false;
+    mwTimer80=setInterval(function(){
+      try{
+        var isMuted=false; try{ isMuted=!!muted; }catch(e){}
+        if(!inCall80()||!isMuted){ stopMuteWatch80(); return; }
+        var rms=mwRms80(mwCtx80.an);
+        if(rms>0.03){ mwHot80++; } else { mwHot80=0; if(mwShown80) hideMwBanner80(); }
+        if(mwHot80>=3&&!mwShown80) showMwBanner80();
+      }catch(e){ stopMuteWatch80(); }
+    },400);
+    return true;
+  }catch(e){ mwStarting80=false; return false; }
+}
+function stopMuteWatch80(){
+  try{ if(mwTimer80){ clearInterval(mwTimer80); mwTimer80=null; } }catch(e){}
+  try{ if(mwStream80){ mwStream80.getTracks().forEach(function(tr){ try{tr.stop();}catch(e){} }); mwStream80=null; } }catch(e){}
+  try{ if(mwCtx80&&mwCtx80.ctx&&typeof mwCtx80.ctx.close==='function'){ mwCtx80.ctx.close(); } mwCtx80=null; }catch(e){}
+  mwHot80=0; mwStarting80=false; hideMwBanner80();
+}
+/* supervisor: muted + in call -> watch; else stop. IB-16 reset when not in a video call. */
+setInterval(function(){
+  try{
+    var isMuted=false; try{ isMuted=!!muted; }catch(e){}
+    if(inCall80()&&isMuted){ if(!mwCtx80&&!mwStarting80) startMuteWatch80(); }
+    else if(mwCtx80||mwTimer80){ stopMuteWatch80(); }
+    if(!inCall80()||!isVideo80()){ weakCount80=0; aoDismissed80=false; if(aoShown80) hideAoBanner80(); }
+    try{ refreshSrvBadge80(); }catch(e){} /* হেডার ব্যাজে সার্ভার-লগইন অবস্থা তাজা রাখা */
+  }catch(e){}
+},1000);
+
+/* ---------- v7.7 মালিকের নির্দেশ (2026-12-06 13:17/13:21): সার্ভার-ফিচারে লগইন ডেড-এন্ড ফিক্স + হেডারে সার্ভার-লগইন অবস্থা ---------- */
+function openSrvLogin80(returnTo){
+  try{
+    window.__afterLogin80=returnTo||null;
+    try{ if(typeof closeAiPage41==='function') closeAiPage41(); }catch(e){} /* AI overlay বন্ধ না করলে সেটিংস ঢাকা পড়বে */
+    if(typeof showPage==='function') showPage('settings');
+    setTimeout(function(){ try{ var c=document.getElementById('wsCard65'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} },250);
+  }catch(e){}
+}
+function askLogin80(title,returnTo){
+  try{
+    if(typeof sheetChoice62!=='function'){ toast('☁️ '+L80('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first')); return Promise.resolve(null); }
+    return sheetChoice62({title:title||('☁️ '+L80('সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account')),options:[
+      {label:'🔑 '+L80('লগইন করুন','Log in'),value:'login'},
+      {label:L80('পরে','Later'),value:'x'}
+    ]}).then(function(pick){ if(pick==='login') openSrvLogin80(returnTo); return pick; });
+  }catch(e){ return Promise.resolve(null); }
+}
+function afterLoginGo80(rt){
+  try{
+    if(!rt) return;
+    if(rt.kind==='ai'){ if(typeof openAiPage41==='function') openAiPage41(); }
+    else if(rt.kind==='chat'&&rt.cid){
+      if(typeof showPage==='function') showPage('chats');
+      setTimeout(function(){ try{
+        if(String(rt.cid).indexOf('grp:')===0){ if(typeof openGroup==='function') openGroup(String(rt.cid).slice(4)); }
+        else if(typeof openChat==='function') openChat(rt.cid);
+      }catch(e){} },200);
+    }
+    else if(rt.kind==='add'){ var am=document.getElementById('addModal'); if(am) am.classList.add('open'); }
+  }catch(e){}
+}
+window.askLogin80=askLogin80;
+window.openSrvLogin80=openSrvLogin80;
+try{
+  var __srvStore80=srvStore67;
+  srvStore67=function(j){
+    var r=__srvStore80(j);
+    try{
+      var rt=window.__afterLogin80||null; window.__afterLogin80=null;
+      setTimeout(function(){ afterLoginGo80(rt); refreshSrvBadge80(); },350);
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+try{
+  var __aiBubble80=aiBubble;
+  aiBubble=function(html,who){
+    var el=__aiBubble80(html,who);
+    try{
+      if(who==='them'&&typeof html==='string'&&(html.indexOf('সার্ভার অ্যাকাউন্টে লগইন করুন')>=0||html.indexOf('Log in to a server account first')>=0)&&el&&!el.querySelector('[data-login80]')){
+        var btn=document.createElement('button'); btn.setAttribute('data-login80','1');
+        btn.className='btn-sm'; btn.style.cssText='margin-top:8px;display:block';
+        btn.textContent='🔑 '+L80('লগইন করুন','Log in');
+        btn.onclick=function(){ openSrvLogin80({kind:'ai'}); };
+        el.appendChild(btn);
+      }
+    }catch(e){}
+    return el;
+  };
+}catch(e){}
+var __connOn80=null;
+function srvBadgeText80(on){
+  var logged=false; try{ logged=!!srvToken67(); }catch(e){}
+  if(logged) return (on?'🟢 '+t('online'):'⚪ '+t('offline'))+' ☁️';
+  return (on?'🟢 ':'⚪ ')+'☁️ '+L80('লগইন নেই','Not logged in');
+}
+function refreshSrvBadge80(){
+  try{
+    var b=document.getElementById('connBadge'); if(!b) return;
+    var txt0=b.textContent||'';
+    if(txt0.indexOf('কানেক্ট হচ্ছে')>=0||txt0.indexOf('Connecting')>=0) return; /* এখনো কানেক্ট হচ্ছে — হাত দেবে না */
+    var on=(__connOn80!==null)?__connOn80:(txt0.indexOf('🟢')>=0);
+    var txt=srvBadgeText80(on);
+    if(b.textContent!==txt) b.textContent=txt;
+    var logged=false; try{ logged=!!srvToken67(); }catch(e){}
+    b.title=logged?L80('সার্ভার অ্যাকাউন্টে লগইন আছে — চাপলে সেটিংসে যাবেন','Logged in to your server account — tap to open Settings'):L80('সার্ভার অ্যাকাউন্টে লগইন নেই — চাপলে লগইন করবেন','Not logged in to a server account — tap to log in');
+  }catch(e){}
+}
+try{
+  var __setConn80=setConn;
+  setConn=function(on){ __connOn80=!!on; __setConn80(on); refreshSrvBadge80(); };
+  var __cb80=document.getElementById('connBadge');
+  if(__cb80) __cb80.onclick=function(){
+    try{
+      var logged=false; try{ logged=!!srvToken67(); }catch(e){}
+      if(logged){ if(typeof showPage==='function') showPage('settings'); setTimeout(function(){ try{ var c=document.getElementById('wsCard65'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} },250); }
+      else openSrvLogin80(null);
+    }catch(e){}
+  };
+  refreshSrvBadge80();
+}catch(e){}
+
+window.__v77feat={ WEB_VER:'7.7', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+  markListened:function(cid,m){ return markListened80(cid,m,true); },
+  muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
+  aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
+  srvBadge:refreshSrvBadge80, askLogin:askLogin80, openSrvLogin:openSrvLogin80 };
 })();
 </script>
 </html>
