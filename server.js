@@ -993,14 +993,14 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.2' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.3' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
       otpActive: signupOtpActive(),                            // signup verification OTP (built, OFF by default)
       googleClientId: process.env.GOOGLE_CLIENT_ID || '',      // '' -> client hides the Google button
       transcribe: transcribeConfigured(),                      // v7.2: '' key -> client shows "not live yet" state
-      version: '7.2'
+      version: '7.3'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);

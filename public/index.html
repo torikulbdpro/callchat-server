@@ -17035,4 +17035,256 @@ window.__v73={speak73:speak73,stopSpeak73:stopSpeak73,ttsOk73:ttsOk73,vxTrAct73:
 </script>
 
 
+<script>
+/* ================= v7.3 — প্রতি-চ্যাট ডাকনাম (per-chat nicknames, Messenger-style) =================
+   যেকোনো অংশগ্রহণকারী যেকোনো অংশগ্রহণকারীর (নিজেরও) ডাকনাম দিতে পারে — শুধু ওই চ্যাটের জন্য।
+   প্রদর্শনের ক্রম: ডাকনাম > প্রোফাইল নাম > ইউজারনেম। সিঙ্ক: 1-1 পিয়ার চ্যানেল / গ্রুপ ব্রডকাস্ট,
+   সিস্টেম মেসেজসহ; অফলাইনে sendTo কিউ + hello-তে পুনঃসিঙ্ক (last-writer-wins, timestamp)। */
+(function(){
+'use strict';
+function L74(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+try{ if(!S.nicks74) S.nicks74={}; }catch(e){}
+function nickMap74(cid){ return (S.nicks74&&S.nicks74[cid])||{}; }
+function nick74(cid,key){ var e=nickMap74(cid)[key]; return (e&&e.n)?e.n:''; }
+function cleanNick74(s){ return String(s==null?'':s).replace(/[\u0000-\u001F\u007F-\u009F]/g,'').trim().slice(0,30); }
+function profName74(cid,key){
+  try{
+    if(key===myKey()) return (S.profile&&S.profile.name)||'';
+    if(cid&&cid.indexOf('grp:')===0){ var g=groupById(cid.slice(4)); if(g){ for(var i=0;i<g.members.length;i++) if(g.members[i].key===key) return g.members[i].name||''; } }
+    var c=contactByKey(key); if(c) return c.name||'';
+  }catch(e){}
+  return key||'';
+}
+function disp74(cid,key){ return nick74(cid,key)||profName74(cid,key); }
+
+function nickSys74(cid, setterKey, targetKey, name){
+  var sName=disp74(cid,setterKey), tName=profName74(cid,targetKey), txt;
+  if(typeof lang!=='undefined'&&lang==='en') txt = name ? (sName+" set "+tName+"'s nickname to '"+name+"'") : (sName+" removed "+tName+"'s nickname");
+  else txt = name ? (sName+', '+tName+"-এর ডাকনাম দিলেন '"+name+"'") : (sName+', '+tName+'-এর ডাকনাম সরিয়ে দিলেন');
+  pushMsg(cid,{from:'sys',kind:'text',text:txt,ts:Date.now(),sys:true});
+  if(currentChatId()===cid) renderMsgs(); else { S.unread[cid]=(S.unread[cid]||0)+1; save(); }
+  renderChatList();
+}
+function broadcastNick74(cid, targetKey, name, ts){
+  try{
+    if(cid.indexOf('grp:')===0){
+      var g=groupById(cid.slice(4)); if(!g) return;
+      var pkt={type:'gnick74', gid:g.id, target:targetKey, name:name, ts:ts, from:myInfo()};
+      g.members.forEach(function(mb){ if(mb.key!==myKey()) sendTo(mb.key,pkt); });
+    } else {
+      var c=contactByKey(cid); if(c&&c.demo) return;
+      sendTo(cid,{type:'nick74', target:targetKey, name:name, ts:ts, from:myInfo()});
+    }
+  }catch(e){}
+}
+function refreshNickUI74(cid){
+  try{ renderChatList(); }catch(e){}
+  try{ if(currentChatId()===cid){ renderMsgs(); applyHeadNick74(); } }catch(e){}
+}
+function applyNick74(cid, targetKey, name, opts){
+  opts=opts||{};
+  name=cleanNick74(name);
+  var ts=opts.ts||Date.now();
+  var cur=nickMap74(cid)[targetKey];
+  if(cur&&cur.ts>ts) return false; /* last-writer-wins: older update loses */
+  if(cur&&cur.n===name&&!opts.announce) return true;
+  if(!S.nicks74[cid]) S.nicks74[cid]={};
+  if(name) S.nicks74[cid][targetKey]={n:name,ts:ts,by:opts.by||myKey()};
+  else delete S.nicks74[cid][targetKey];
+  save();
+  if(opts.announce) nickSys74(cid, opts.by||myKey(), targetKey, name);
+  if(opts.broadcast) broadcastNick74(cid, targetKey, name, ts);
+  refreshNickUI74(cid);
+  return true;
+}
+function setNickLocal74(cid, targetKey, name){ return applyNick74(cid, targetKey, name, {by:myKey(), announce:true, broadcast:true}); }
+function mergeNickMap74(cid, map){
+  var changed=false;
+  Object.keys(map||{}).forEach(function(tk){
+    var e=map[tk]; if(!e) return;
+    var cur=nickMap74(cid)[tk];
+    if(!cur||(e.ts||0)>cur.ts){
+      if(!S.nicks74[cid]) S.nicks74[cid]={};
+      if(e.n) S.nicks74[cid][tk]={n:cleanNick74(e.n),ts:e.ts||0,by:e.by||''};
+      else delete S.nicks74[cid][tk];
+      changed=true;
+    }
+  });
+  if(changed){ save(); refreshNickUI74(cid); }
+}
+function sendNickSync74(peerKey){
+  try{
+    var mine=nickMap74(peerKey);
+    if(Object.keys(mine).length) sendTo(peerKey,{type:'nicksync74', map:mine, from:myInfo()});
+    (S.groups||[]).forEach(function(g){
+      var isMb=g.members.some(function(mb){ return mb.key===peerKey; });
+      if(!isMb) return;
+      var m2=nickMap74('grp:'+g.id);
+      if(Object.keys(m2).length) sendTo(peerKey,{type:'gnicksync74', gid:g.id, map:m2, from:myInfo()});
+    });
+  }catch(e){}
+}
+
+/* --- receiving + re-sync on connect --- */
+var __hd74=handleData;
+handleData=function(key,d){
+  var r=__hd74.apply(this,arguments);
+  try{
+    if(!d||!d.type) return r;
+    if(d.type==='nick74') applyNick74(key, d.target, d.name, {by:(d.from&&d.from.key)||key, ts:d.ts||Date.now(), announce:true});
+    else if(d.type==='gnick74'&&d.gid) applyNick74('grp:'+d.gid, d.target, d.name, {by:(d.from&&d.from.key)||key, ts:d.ts||Date.now(), announce:true});
+    else if(d.type==='nicksync74'&&d.map) mergeNickMap74(key, d.map);
+    else if(d.type==='gnicksync74'&&d.gid&&d.map) mergeNickMap74('grp:'+d.gid, d.map);
+    else if(d.type==='hello'&&d.from&&d.from.key) sendNickSync74(key);
+  }catch(e){}
+  return r;
+};
+
+/* --- group sender keys (for nickname lookup on old messages) --- */
+var __rgm74=receiveGroupMsg;
+receiveGroupMsg=function(d){
+  var r=__rgm74.apply(this,arguments);
+  try{
+    if(d&&d.from&&d.from.key&&d.group&&d.group.id){
+      var cid='grp:'+d.group.id, arr=S.chats[cid]||[];
+      for(var i=arr.length-1;i>=0;i--){
+        if(arr[i].from==='them'&&arr[i].ts===(d.msg?d.msg.ts:undefined)){ arr[i].fromKey=d.from.key; save(); break; }
+      }
+    }
+  }catch(e){}
+  return r;
+};
+
+/* --- display: chat list (1-1 nickname), group sender names, 1-1 header --- */
+var __rcl74=renderChatList;
+renderChatList=function(){
+  var r=__rcl74.apply(this,arguments);
+  try{
+    document.querySelectorAll('#chatList [data-open]').forEach(function(row){
+      var key=row.getAttribute('data-open'); var n=nick74(key,key); if(!n) return;
+      var nm=row.querySelector('.nm'); if(nm&&nm.childNodes.length) nm.childNodes[0].textContent=n+' ';
+    });
+  }catch(e){}
+  return r;
+};
+var __rm74=renderMsgs;
+renderMsgs=function(){
+  var r=__rm74.apply(this,arguments);
+  try{
+    var cid=currentChatId();
+    if(cid&&cid.indexOf('grp:')===0){
+      var g=groupById(cid.slice(4));
+      if(g){
+        var a=S.chats[cid]||[];
+        document.querySelectorAll('#msgs .msg').forEach(function(el,i){
+          var m=a[i]; if(!m||m.from==='me') return;
+          var whoEl=el.querySelector('.who'); if(!whoEl) return;
+          var sKey=m.fromKey||'';
+          if(!sKey&&m.who){ for(var j=0;j<g.members.length;j++) if(g.members[j].name===m.who){ sKey=g.members[j].key; break; } }
+          if(!sKey) return;
+          var n=nick74(cid,sKey); if(!n) return;
+          var old=whoEl.textContent||'';
+          var suffix=old.indexOf(' • ')>=0?old.slice(old.indexOf(' • ')):'';
+          whoEl.textContent=n+suffix;
+        });
+      }
+    }
+  }catch(e){}
+  return r;
+};
+function applyHeadNick74(){
+  var cid=currentChatId(); if(!cid||cid.indexOf('grp:')===0) return;
+  var el=document.getElementById('chName'); if(!el) return;
+  var n=nick74(cid,cid);
+  if(n) el.textContent=n;
+  else { var c=contactByKey(cid); if(c&&c.name) el.textContent=c.name; }
+}
+var __oc74=openChat;
+openChat=function(k){ var r=__oc74.apply(this,arguments); try{ buildNickBtn74(); applyHeadNick74(); }catch(e){} return r; };
+var __og74=openGroup;
+openGroup=function(id){ var r=__og74.apply(this,arguments); try{ buildNickBtn74(); }catch(e){} return r; };
+
+/* --- UI: header button + per-chat nickname sheet + group-info member rows --- */
+function buildNickBtn74(){
+  var head=document.getElementById('chatHead');
+  if(!head||document.getElementById('nickBtn74')) return;
+  var b=document.createElement('button');
+  b.className='icobtn'; b.id='nickBtn74'; b.textContent='🏷️'; b.title=L74('ডাকনাম','Nicknames');
+  b.onclick=function(){ openNickSheet74(); };
+  head.appendChild(b);
+}
+function participants74(cid){
+  if(cid.indexOf('grp:')===0){
+    var g=groupById(cid.slice(4)); if(!g) return [];
+    return g.members.map(function(mb){ return {key:mb.key}; });
+  }
+  return [{key:cid},{key:myKey()}];
+}
+async function promptNick74(cid, targetKey){
+  var cur=nick74(cid,targetKey);
+  var vals=await sheetInput62({title:'🏷️ '+L74('ডাকনাম দিন','Set nickname'), fields:[{label:profName74(cid,targetKey)+L74('-এর ডাকনাম (খালি রাখলে সরিয়ে যাবে)',"'s nickname (empty removes it)"), value:cur}], ok:L74('সেভ করুন','Save')});
+  if(!vals) return;
+  setNickLocal74(cid, targetKey, vals[0]);
+}
+function closeNickSheet74(){ var ov=document.getElementById('nickSheet74'); if(ov) ov.remove(); }
+function openNickSheet74(){
+  var cid=currentChatId(); if(!cid) return;
+  closeNickSheet74();
+  var parts=participants74(cid);
+  var ov=document.createElement('div'); ov.id='nickSheet74';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9990;display:flex;align-items:flex-end;justify-content:center';
+  var rows=parts.map(function(p,i){
+    var n=nick74(cid,p.key);
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bd,#e5e7eb)">'
+      +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">'+esc(disp74(cid,p.key))+'</div>'
+      +'<div style="font-size:12px;color:var(--mut)">'+esc(profName74(cid,p.key))+(n?' • 🏷️ '+esc(n):'')+'</div></div>'
+      +'<button data-nickset74="'+i+'" style="padding:8px 12px;border-radius:9px;border:1px solid var(--bd,#e5e7eb);background:transparent;color:var(--tx);font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap">'+(n?L74('বদলান','Change'):L74('ডাকনাম দিন','Set nickname'))+'</button>'
+      +(n?'<button data-nickrm74="'+i+'" style="padding:8px 12px;border-radius:9px;border:1px solid var(--bd,#e5e7eb);background:transparent;color:#d33;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap">'+L74('সরান','Remove')+'</button>':'')
+      +'</div>';
+  }).join('');
+  ov.innerHTML='<div style="background:var(--bg,#fff);color:var(--tx);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;max-height:75vh;overflow:auto">'
+    +'<div style="font-size:16px;font-weight:700;margin-bottom:4px">🏷️ '+L74('এই চ্যাটের ডাকনাম','Nicknames in this chat')+'</div>'
+    +'<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">'+L74('ডাকনাম শুধু এই চ্যাটেই দেখা যাবে — অন্য চ্যাটে নয়','Nicknames show only in this chat — not in others')+'</div>'
+    +rows
+    +'<button id="nickClose74" style="width:100%;margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--bd,#e5e7eb);background:transparent;color:var(--tx);font-size:15px;cursor:pointer">'+L74('বন্ধ করুন','Close')+'</button></div>';
+  ov.onclick=function(e){ if(e.target===ov) closeNickSheet74(); };
+  document.body.appendChild(ov);
+  ov.querySelector('#nickClose74').onclick=closeNickSheet74;
+  ov.querySelectorAll('[data-nickset74]').forEach(function(btn){ btn.onclick=async function(){ var p=parts[+btn.getAttribute('data-nickset74')]; await promptNick74(cid,p.key); openNickSheet74(); }; });
+  ov.querySelectorAll('[data-nickrm74]').forEach(function(btn){ btn.onclick=function(){ var p=parts[+btn.getAttribute('data-nickrm74')]; setNickLocal74(cid,p.key,''); openNickSheet74(); }; });
+}
+if(typeof renderGrpInfo59==='function'){
+  var __rgi74=renderGrpInfo59;
+  renderGrpInfo59=function(){
+    var r=__rgi74.apply(this,arguments);
+    try{
+      var g=activeGroup, sh=document.getElementById('grpInfoSheet59');
+      if(g&&sh){
+        var cid='grp:'+g.id;
+        var rows=[].filter.call(sh.querySelectorAll('div'), function(d){ return (d.getAttribute('style')||'').indexOf('font-size:13.5px')>=0; });
+        g.members.forEach(function(mb){
+          var row=null;
+          for(var i=0;i<rows.length;i++){ if(!rows[i].dataset.nick74&&(rows[i].textContent||'').indexOf(mb.name)>=0){ row=rows[i]; break; } }
+          if(!row) return;
+          row.dataset.nick74='1';
+          var n=nick74(cid,mb.key);
+          var span=document.createElement('span');
+          span.style.cssText='display:block;font-size:12px;color:var(--mut);margin-top:2px';
+          span.textContent=n?('🏷️ '+n):'';
+          var btn=document.createElement('button');
+          btn.textContent=n?L74('🏷️ ডাকনাম বদলান','🏷️ Change nickname'):L74('🏷️ ডাকনাম দিন','🏷️ Set nickname');
+          btn.style.cssText='display:block;margin-top:4px;font-size:12.5px;padding:5px 10px;border-radius:8px;border:1px solid var(--bd,#e5e7eb);background:transparent;color:var(--tx);cursor:pointer';
+          btn.onclick=async function(ev){ ev.stopPropagation(); await promptNick74(cid, mb.key); renderGrpInfo59(); };
+          row.appendChild(span); row.appendChild(btn);
+        });
+      }
+    }catch(e){}
+    return r;
+  };
+}
+try{ if(typeof FS64!=='undefined'&&!fsById64('nicks74')) FS64.push({id:'nicks74',ic:'🏷️',bn:'প্রতি-চ্যাট ডাকনাম',en:'Per-chat nicknames',kw:['nickname','ডাকনাম','nick','name'],go:function(){ var cid=currentChatId(); if(cid) openNickSheet74(); else toast(L74('আগে একটি চ্যাট খুলুন','Open a chat first')); }}); }catch(e){}
+try{ buildNickBtn74(); }catch(e){}
+window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLocal74, cleanNick74:cleanNick74, disp74:disp74, profName74:profName74, openNickSheet74:openNickSheet74, promptNick74:promptNick74, participants74:participants74};
+})();
+</script>
 </html>
