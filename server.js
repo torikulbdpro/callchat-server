@@ -892,14 +892,37 @@ async function handleGoogle(req, res) {
  * (like the login rate limiters above) and resets on restart. */
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 const TRANSCRIBE_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
+// The key's project decides which models exist — discover them from the API
+// itself (cached) instead of trusting a fixed list; fall back to the list.
+let transcribeModelCache = null; // { at, models: [names] }
+async function discoverTranscribeModels(key) {
+  if (transcribeModelCache && Date.now() - transcribeModelCache.at < 3600e3) return transcribeModelCache.models;
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
+  if (r.status === 400 || r.status === 401 || r.status === 403) {
+    throw new ApiError(502, 'upstream_config', 'সার্ভারের Gemini কনফিগারেশনে সমস্যা হয়েছে (HTTP ' + r.status + ') — অ্যাডমিনকে জানান');
+  }
+  if (!r.ok) throw new Error('models list HTTP ' + r.status);
+  const j = await r.json();
+  const usable = (j.models || [])
+    .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map((m) => String(m.name || '').replace(/^models\//, ''))
+    .filter((n) => n.startsWith('gemini'));
+  const pref = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-flash'];
+  const models = [...pref.filter((p) => usable.includes(p)), ...usable.filter((n) => n.includes('flash') && !pref.includes(n)), ...usable.filter((n) => !n.includes('flash') && !pref.includes(n))];
+  if (models.length) transcribeModelCache = { at: Date.now(), models };
+  return models;
+}
 const TRANSCRIBE_DAILY_CAP = parseInt(process.env.TRANSCRIBE_DAILY_CAP || '30', 10);
 const TRANSCRIBE_MAX_AUDIO = 5 * 1024 * 1024; // decoded audio bytes
 const transcribeHits = new Map(); // userId -> { day: 'YYYY-MM-DD', count }
 function transcribeConfigured() { return !!GEMINI_API_KEY; }
 async function geminiTranscribe(b64, mime) {
   const prompt = 'Transcribe the attached audio verbatim, exactly as spoken, in its original language and script. Detect the spoken language. Reply with ONLY a JSON object in this exact shape: {"text": "<the verbatim transcript>", "lang": "<language code, e.g. bn or en>"}. If the audio contains no speech, use an empty text string.';
+  let models = TRANSCRIBE_MODELS;
+  try { const found = await discoverTranscribeModels(GEMINI_API_KEY); if (found && found.length) models = found; }
+  catch (e) { if (e instanceof ApiError) throw e; /* discovery network hiccup → static fallback list */ }
   let lastStatus = 0;
-  for (const model of TRANSCRIBE_MODELS) {
+  for (const model of models) {
     let r;
     try {
       r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
@@ -928,7 +951,7 @@ async function geminiTranscribe(b64, mime) {
     if (r.status === 400) throw new ApiError(400, 'bad_audio', 'এই অডিওটি ট্রান্সক্রিপশন সেবা নিতে পারেনি');
     throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় সমস্যা হয়েছে (HTTP ' + r.status + ')');
   }
-  throw new ApiError(502, 'upstream', 'কোনো ট্রান্সক্রিপশন মডেল পাওয়া যায়নি (HTTP ' + lastStatus + ')');
+  throw new ApiError(502, 'upstream', 'কোনো ট্রান্সক্রিপশন মডেল পাওয়া যায়নি (HTTP ' + lastStatus + ', চেষ্টা করা মডেল: ' + models.join(', ') + ')');
 }
 async function handleTranscribe(req, res) {
   const { user } = await requireAuth(req);
