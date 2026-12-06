@@ -8409,5 +8409,2534 @@ window.__v65={
 })();
 </script>
 
+<script>
+/* ===== v6.3 P1 ===== */
+/* ================= v6.3 (suffix 66) — PART 1 =================
+   সেটিংস ডিফল্ট • থিম গ্যালারি (২২ থিম, সব ফ্রি) • ডিসপ্লে/ব্রাইটনেস মোড
+   অ্যাপ-স্টাইল লেআউট মোড (সম্পূর্ণ নিজস্ব ডিজাইন — কোনো ব্র্যান্ডের রঙ/নাম/আইকন নয়)
+   অতিরিক্ত ফিচার সেকশন • সেটিংস হাব কার্ড */
+(function(){
+'use strict';
+function L1(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function $1(id){ return document.getElementById(id); }
+
+/* ---------- ডিফল্ট সেটিংস (আগের আচরণ বদলায় না) ---------- */
+try{
+  if(!S.settings) S.settings={};
+  if(S.settings.recAllow===undefined) S.settings.recAllow=true;      /* 📹 কল রেকর্ডের অনুমতি — ডিফল্ট চালু */
+  if(S.settings.theme66===undefined) S.settings.theme66='';         /* '' = বর্তমান ডিফল্ট লুক */
+  if(S.settings.bright66===undefined) S.settings.bright66='day';
+  if(S.settings.appMode66===undefined) S.settings.appMode66='';     /* '' = Call All অরিজিনাল */
+  if(S.settings.statusShare66===undefined) S.settings.statusShare66='off'; /* স্ট্যাটাস শেয়ার — ডিফল্ট বন্ধ */
+  if(S.settings.easy66===undefined) S.settings.easy66=false;
+  if(!S.statusPick66) S.statusPick66=[];
+  if(!S.friendStatus66) S.friendStatus66={};
+  if(!S.outbox66) S.outbox66=[];
+  if(!S.cinDl66) S.cinDl66={};
+  if(!S.grpAdmins66) S.grpAdmins66={};
+  save();
+}catch(e){}
+
+function statusShareLabel66(mode){
+  if(mode==='all') return L1('সব বন্ধু','All friends');
+  if(mode==='pick') return L1('শুধু নির্দিষ্ট কন্ট্যাক্ট','Selected contacts only');
+  return L1('কেউ না (বন্ধ)','Nobody (off)');
+}
+
+/* ---------- থিমসমূহ (২২টি — সব নিজস্ব CSS রঙ, কোনো ছবি/ডাউনলোড নয়) ---------- */
+/* প্রতিটি: bg, card, hdr, hdrTxt, accent, accent2, bubIn, bubInTxt, bubOut, bubOutTxt, mut */
+var THEMES66=[
+ {id:'flag',   name:'বাংলাদেশের পতাকা', en:'Flag of Bangladesh', bg:'#e6f2ea',card:'#ffffff',hdr:'#006a4e',hdrTxt:'#ffffff',accent:'#006a4e',accent2:'#f42a41',bubIn:'#ffffff',bubInTxt:'#123528',bubOut:'#006a4e',bubOutTxt:'#ffffff',mut:'#5d7a6c'},
+ {id:'shorisha',name:'সরিষার ক্ষেত', en:'Mustard Field', bg:'#fdf6da',card:'#fffdf2',hdr:'#e3a008',hdrTxt:'#3d2c00',accent:'#d99a00',accent2:'#4e7a1e',bubIn:'#ffffff',bubInTxt:'#3a2f10',bubOut:'#f2b705',bubOutTxt:'#33270a',mut:'#8a7a45'},
+ {id:'padma',  name:'পদ্মার পাড়', en:'Padma Riverbank', bg:'#e8f0ee',card:'#ffffff',hdr:'#2e6f6a',hdrTxt:'#ffffff',accent:'#2e8b84',accent2:'#b08d4e',bubIn:'#ffffff',bubInTxt:'#173330',bubOut:'#2e8b84',bubOutTxt:'#ffffff',mut:'#64807c'},
+ {id:'cha',    name:'চা বাগান', en:'Tea Garden', bg:'#e9f4e4',card:'#ffffff',hdr:'#2f6b2f',hdrTxt:'#ffffff',accent:'#3f9142',accent2:'#689f38',bubIn:'#ffffff',bubInTxt:'#1d3319',bubOut:'#3f9142',bubOutTxt:'#ffffff',mut:'#6d8a68'},
+ {id:'borsha', name:'বর্ষা', en:'Monsoon', bg:'#e3e9f2',card:'#f7fafd',hdr:'#3d5a80',hdrTxt:'#ffffff',accent:'#3d5a80',accent2:'#5b93c4',bubIn:'#ffffff',bubInTxt:'#1c2b3a',bubOut:'#3d5a80',bubOutTxt:'#ffffff',mut:'#7186a0'},
+ {id:'dhan',   name:'ধানক্ষেত', en:'Paddy Field', bg:'#f4f6df',card:'#ffffff',hdr:'#7a8c1f',hdrTxt:'#ffffff',accent:'#71851a',accent2:'#b39a28',bubIn:'#ffffff',bubInTxt:'#2f3312',bubOut:'#8ba31f',bubOutTxt:'#ffffff',mut:'#7d8455'},
+ {id:'kash',   name:'কাশফুল', en:'Kans Grass', bg:'#f7f4ee',card:'#ffffff',hdr:'#8a6f4d',hdrTxt:'#ffffff',accent:'#a98f6f',accent2:'#d8c7ab',bubIn:'#ffffff',bubInTxt:'#38302a',bubOut:'#c3ab8a',bubOutTxt:'#2e2620',mut:'#96897a'},
+ {id:'shorot', name:'শরতের আকাশ', en:'Autumn Sky', bg:'#e7f2fb',card:'#ffffff',hdr:'#2f80c9',hdrTxt:'#ffffff',accent:'#2f80c9',accent2:'#4aa3dd',bubIn:'#ffffff',bubInTxt:'#17334d',bubOut:'#2f80c9',bubOutTxt:'#ffffff',mut:'#6d90ad'},
+ {id:'shurjasto',name:'সূর্যাস্ত', en:'Sunset', bg:'#fdeedd',card:'#fffaf4',hdr:'#c65a1e',hdrTxt:'#ffffff',accent:'#cd651e',accent2:'#8e3b63',bubIn:'#ffffff',bubInTxt:'#40220f',bubOut:'#e07b39',bubOutTxt:'#ffffff',mut:'#9a7a5f'},
+ {id:'nodir',  name:'নদীর ঢেউ', en:'River Waves', bg:'#e2f1f4',card:'#ffffff',hdr:'#16697a',hdrTxt:'#ffffff',accent:'#16697a',accent2:'#2f8ea1',bubIn:'#ffffff',bubInTxt:'#10333b',bubOut:'#16697a',bubOutTxt:'#ffffff',mut:'#5f838c'},
+ {id:'royal',  name:'রয়্যাল গোল্ড', en:'Royal Gold', bg:'#f7f1de',card:'#fffdf6',hdr:'#8a6d1f',hdrTxt:'#ffffff',accent:'#9c7a1f',accent2:'#caa22e',bubIn:'#ffffff',bubInTxt:'#3a2f10',bubOut:'#b8912a',bubOutTxt:'#ffffff',mut:'#8d7c4c'},
+ {id:'midnight',name:'মিডনাইট ব্লু', en:'Midnight Blue', bg:'#131c2e',card:'#1c2942',hdr:'#0d1524',hdrTxt:'#eaf1fb',accent:'#4f83cc',accent2:'#5b8fd6',bubIn:'#24334f',bubInTxt:'#eaf1fb',bubOut:'#2f5d9e',bubOutTxt:'#ffffff',mut:'#8ba0bd'},
+ {id:'emerald',name:'এমারাল্ড', en:'Emerald', bg:'#e4f4ee',card:'#ffffff',hdr:'#0b6e4f',hdrTxt:'#ffffff',accent:'#0b8a62',accent2:'#1f9e74',bubIn:'#ffffff',bubInTxt:'#0f2f24',bubOut:'#0b8a62',bubOutTxt:'#ffffff',mut:'#5f8474'},
+ {id:'rose',   name:'রোজ গোল্ড', en:'Rose Gold', bg:'#fbeeee',card:'#fffafa',hdr:'#b76e79',hdrTxt:'#ffffff',accent:'#c07f8a',accent2:'#cf8f7d',bubIn:'#ffffff',bubInTxt:'#40262b',bubOut:'#c07f8a',bubOutTxt:'#ffffff',mut:'#9a7a80'},
+ {id:'ocean',  name:'ওশান', en:'Ocean', bg:'#e0f2f7',card:'#ffffff',hdr:'#065a82',hdrTxt:'#ffffff',accent:'#0a7ea4',accent2:'#1f96bd',bubIn:'#ffffff',bubInTxt:'#0d3040',bubOut:'#0a7ea4',bubOutTxt:'#ffffff',mut:'#5f8696'},
+ {id:'lavender',name:'ল্যাভেন্ডার ডাস্ক', en:'Lavender Dusk', bg:'#efeaf7',card:'#fbf9ff',hdr:'#5d4a8a',hdrTxt:'#ffffff',accent:'#7a63b0',accent2:'#967fc4',bubIn:'#ffffff',bubInTxt:'#2c2145',bubOut:'#7a63b0',bubOutTxt:'#ffffff',mut:'#877ca3'},
+ {id:'classic',name:'ক্লাসিক হোয়াইট', en:'Classic White', bg:'#f4f5f6',card:'#ffffff',hdr:'#ffffff',hdrTxt:'#16222e',accent:'#0096e6',accent2:'#00c6ff',bubIn:'#ffffff',bubInTxt:'#16222e',bubOut:'#0096e6',bubOutTxt:'#ffffff',mut:'#7b8b99'},
+ {id:'amoled', name:'পিওর ব্ল্যাক (AMOLED)', en:'Pure Black (AMOLED)', bg:'#000000',card:'#0b0e12',hdr:'#000000',hdrTxt:'#e8eef4',accent:'#2b7cd3',accent2:'#1f9ed1',bubIn:'#141a21',bubInTxt:'#e8eef4',bubOut:'#0f5f9e',bubOutTxt:'#ffffff',mut:'#8496a5'},
+ {id:'sand',   name:'স্যান্ড', en:'Sand', bg:'#f5efe3',card:'#fffcf5',hdr:'#8f7a52',hdrTxt:'#ffffff',accent:'#9a8256',accent2:'#a8905e',bubIn:'#ffffff',bubInTxt:'#38311f',bubOut:'#b39b6d',bubOutTxt:'#ffffff',mut:'#93876c'},
+ {id:'forest', name:'ফরেস্ট ডার্ক', en:'Forest Dark', bg:'#101a12',card:'#182619',hdr:'#0a120b',hdrTxt:'#e6f2e4',accent:'#3d9159',accent2:'#4da362',bubIn:'#1e3320',bubInTxt:'#e6f2e4',bubOut:'#2e6b3e',bubOutTxt:'#ffffff',mut:'#87a189'},
+ {id:'akash',  name:'আকাশী', en:'Sky Blue', bg:'#e8f6fd',card:'#ffffff',hdr:'#0288d1',hdrTxt:'#ffffff',accent:'#039be5',accent2:'#29a5e0',bubIn:'#ffffff',bubInTxt:'#123240',bubOut:'#039be5',bubOutTxt:'#ffffff',mut:'#6d97ab'},
+ {id:'golap',  name:'গোলাপ বাগান', en:'Rose Garden', bg:'#fceef3',card:'#fffafd',hdr:'#ad1457',hdrTxt:'#ffffff',accent:'#c2185b',accent2:'#d64f87',bubIn:'#ffffff',bubInTxt:'#3d1224',bubOut:'#c2185b',bubOutTxt:'#ffffff',mut:'#9a7080'}
+];
+function themeById66(id){ for(var i=0;i<THEMES66.length;i++) if(THEMES66[i].id===id) return THEMES66[i]; return null; }
+function themeCss66(t){
+  return '#shell{--bg:'+t.bg+';--mut:'+t.mut+';--blue:'+t.accent+';--grad:linear-gradient(135deg,'+t.accent+','+t.accent2+')}'
+  +'#shell .page{background:'+t.bg+'}'
+  +'#shell #chatHead{background:'+t.hdr+';color:'+t.hdrTxt+'}'
+  +'#shell #chatHead .stt{color:'+t.hdrTxt+';opacity:.78}'
+  +'#shell #chatHead button{color:'+t.hdrTxt+'}'
+  +'#shell nav{background:'+t.card+'}'
+  +'#shell #composer{background:'+t.card+'}'
+  +'#msgs .msg:not(.me){background:'+t.bubIn+';color:'+t.bubInTxt+'}'
+  +'#msgs .msg.me{background:'+t.accent+';color:'+t.bubOutTxt+'}'
+  +'#shell .modal .sheet{background:'+t.card+'}';
+}
+function applyTheme66(id,quiet){
+  var st=$1('tgStyle66');
+  if(!st){ st=document.createElement('style'); st.id='tgStyle66'; document.head.appendChild(st); }
+  var t=themeById66(id);
+  st.textContent=t?themeCss66(t):'';
+  S.settings.theme66=id||'';
+  if(!quiet) save();
+  syncHub66();
+}
+function themeName66(){ var t=themeById66(S.settings.theme66); return t?(typeof lang!=='undefined'&&lang==='en'?t.en:t.name):L1('ডিফল্ট (বর্তমান লুক)','Default (current look)'); }
+
+/* ---------- ব্রাইটনেস / ডিসপ্লে মোড ---------- */
+var BRIGHTS66=[
+ {id:'day',name:'ডে মোড',en:'Day Mode'},
+ {id:'bright',name:'ব্রাইট মোড',en:'Bright Mode'},
+ {id:'night',name:'নাইট মোড',en:'Night Mode'},
+ {id:'dark',name:'ডার্ক মোড',en:'Dark Mode (AMOLED)'}
+];
+function brightCss66(mode){
+  if(mode==='bright') return '#shell{--bg:#ffffff;--mut:#4d5f6d;--line:#c3d2dd}#shell .page{background:#ffffff}#msgs .msg{box-shadow:0 1px 4px rgba(0,0,0,.22)}#shell #chatHead{box-shadow:0 2px 8px rgba(0,0,0,.25)}';
+  if(mode==='night') return '#shell{--bg:#211a12;--txt:#f5ead6;--mut:#bfae8f;--line:#42351f;--card:#2e2417}#shell .page{background:#211a12;color:#f5ead6}#shell #chatHead{background:#2e2417;color:#f5ead6}#shell #chatHead .stt{color:#bfae8f}#shell nav{background:#2e2417;color:#f5ead6}#shell #composer{background:#2e2417}#msgs .msg:not(.me){background:#382b1a;color:#f5ead6}#shell .modal .sheet{background:#2e2417;color:#f5ead6}#shell input,#shell textarea,#shell select{background:#382b1a;color:#f5ead6}';
+  if(mode==='dark') return '#shell{--bg:#000000;--txt:#e9eff5;--mut:#8fa5b5;--line:#1d2936;--card:#0a0f14}#shell .page{background:#000000;color:#e9eff5}#shell #chatHead{background:#05080b;color:#e9eff5}#shell #chatHead .stt{color:#8fa5b5}#shell nav{background:#05080b;color:#e9eff5}#shell #composer{background:#05080b}#msgs .msg:not(.me){background:#111820;color:#e9eff5}#shell .modal .sheet{background:#0a0f14;color:#e9eff5}#shell input,#shell textarea,#shell select{background:#111820;color:#e9eff5}';
+  return '';
+}
+function setBright66(mode,quiet){
+  if(['day','bright','night','dark'].indexOf(mode)<0) mode='day';
+  document.body.setAttribute('data-bright',mode);
+  var st=$1('brStyle66');
+  if(!st){ st=document.createElement('style'); st.id='brStyle66'; document.head.appendChild(st); }
+  st.textContent=brightCss66(mode);
+  S.settings.bright66=mode;
+  if(!quiet) save();
+  document.querySelectorAll('[data-bright66]').forEach(function(b){ b.classList.toggle('act',b.getAttribute('data-bright66')===mode); });
+  syncHub66();
+}
+function brightChipsHtml66(){
+  return BRIGHTS66.map(function(b){ return '<button class="btn-sm'+(S.settings.bright66===b.id?' act':'')+'" data-bright66="'+b.id+'" style="flex:1">'+(typeof lang!=='undefined'&&lang==='en'?b.en:b.name)+'</button>'; }).join('');
+}
+function bindBrightChips66(root){
+  if(!root) return;
+  root.querySelectorAll('[data-bright66]').forEach(function(b){ b.onclick=function(){ setBright66(b.getAttribute('data-bright66')); }; });
+}
+
+/* ---------- থিম গ্যালারি ---------- */
+function openThemeGallery66(){
+  var old=$1('themeModal66'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='themeModal66';
+  var cards=THEMES66.map(function(t){
+    var nm=(typeof lang!=='undefined'&&lang==='en')?t.en:t.name;
+    var active=S.settings.theme66===t.id;
+    return '<div class="tgCard66" data-theme66="'+t.id+'" style="border:2px solid '+(active?t.accent:'rgba(0,0,0,.1)')+';border-radius:14px;overflow:hidden;cursor:pointer;background:'+t.card+'">'
+     +'<div style="background:'+t.hdr+';color:'+t.hdrTxt+';padding:7px 10px;font-size:12px;font-weight:700;display:flex;justify-content:space-between"><span>'+nm+'</span>'+(active?'<span>✓</span>':'')+'</div>'
+     +'<div style="background:'+t.bg+';padding:9px 10px">'
+     +'<div style="background:'+t.bubIn+';color:'+t.bubInTxt+';border-radius:11px;padding:5px 9px;font-size:12px;max-width:82%;box-shadow:0 1px 2px rgba(0,0,0,.08)">আসসালামু আলাইকুম</div>'
+     +'<div style="background:'+t.accent+';color:'+t.bubOutTxt+';border-radius:11px;padding:5px 9px;font-size:12px;max-width:82%;margin:6px 0 0 auto;text-align:right">ওয়ালাইকুম আসসালাম</div>'
+     +'</div>'
+     +'<div style="padding:6px 10px;font-size:12.5px;font-weight:700;color:'+t.bubInTxt+'">'+nm+'</div></div>';
+  }).join('');
+  m.innerHTML='<div class="sheet" style="max-height:88vh;overflow-y:auto"><h3 style="margin-bottom:4px">🎨 '+L1('থিম গ্যালারি','Theme Gallery')+'</h3>'
+   +'<p style="font-size:12.5px;color:var(--mut);margin:0 0 8px">✅ '+L1('সব থিম সম্পূর্ণ ফ্রি — কোনো লক বা পেমেন্ট নেই। “প্রিমিয়াম” মানে শুধু মান।','All themes are completely free — no locks or payments. “Premium” means quality only.')+'</p>'
+   +'<div style="font-weight:700;font-size:13.5px;margin:8px 0 6px">🔆 '+L1('ডিসপ্লে মোড','Display Mode')+'</div>'
+   +'<div style="display:flex;gap:6px" id="tgBright66">'+brightChipsHtml66()+'</div>'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">'+cards+'</div>'
+   +'<button class="btn-sm ghost" id="tgDefault66" style="width:100%;margin-top:12px">'+L1('ডিফল্ট লুকে ফিরুন','Back to default look')+'</button>'
+   +'<button class="btn-ghost" id="tgClose66" style="width:100%;margin-top:8px">'+L1('বন্ধ করুন','Close')+'</button></div>';
+  document.body.appendChild(m);
+  bindBrightChips66(m.querySelector('#tgBright66'));
+  m.querySelectorAll('[data-theme66]').forEach(function(c){ c.onclick=function(){
+    applyTheme66(c.getAttribute('data-theme66'));
+    toast('🎨 '+L1('থিম লাগানো হয়েছে','Theme applied'));
+    m.remove(); openThemeGallery66();
+  }; });
+  m.querySelector('#tgDefault66').onclick=function(){ applyTheme66(''); toast('🎨 '+L1('ডিফল্ট লুক','Default look')); m.remove(); openThemeGallery66(); };
+  m.querySelector('#tgClose66').onclick=function(){ m.remove(); };
+}
+
+/* ---------- অ্যাপ-স্টাইল লেআউট মোড (সম্পূর্ণ নিজস্ব ডিজাইন) ---------- */
+/* নোট: নিচের সব প্যালেট Call All-এর নিজস্ব তৈরি — কোনো ব্র্যান্ডের সিগনেচার রঙ নয়।
+   মোড শুধু লেআউট-প্যাটার্ন বদলায় (ন্যাভিগেশন কাঠামো, তালিকার সাজ, বাবলের আকার, ঘনত্ব)। */
+var MODES66=[
+ {id:'',name:'Call All অরিজিনাল',en:'Call All Original',desc:'ডিফল্ট সাজ',hdr:'',hdrTxt:'',accent:'',radius:16,pad:''},
+ {id:'tab',name:'ট্যাব লেআউট',en:'Tab Layout',desc:'উপরে ট্যাব-জোর',hdr:'#0e5e8c',hdrTxt:'#ffffff',accent:'#0e5e8c',radius:14,pad:'11px 12px'},
+ {id:'drawer',name:'ড্রয়ার লেআউট',en:'Drawer Layout',desc:'সাইড ড্রয়ার ন্যাভিগেশন',hdr:'#31572c',hdrTxt:'#ffffff',accent:'#4a7c59',radius:10,pad:'11px 12px'},
+ {id:'storyrow',name:'গল্প-সারি লেআউট',en:'Story Row Layout',desc:'উপরে গল্পের সারি',hdr:'#7a4a21',hdrTxt:'#ffffff',accent:'#b07a3f',radius:20,pad:'11px 12px'},
+ {id:'channel',name:'চ্যানেল লেআউট',en:'Channel Layout',desc:'গ্রুপ/চ্যানেল-কেন্দ্রিক, ধারালো বাবল',hdr:'#37474f',hdrTxt:'#ffffff',accent:'#546e7a',radius:5,pad:'9px 12px'},
+ {id:'minimal',name:'মিনিমাল লেআউট',en:'Minimal Layout',desc:'সমতল, হালকা, কম সাজ',hdr:'#f4f5f6',hdrTxt:'#16222e',accent:'#5b7a8c',radius:8,pad:'10px 12px'},
+ {id:'bottombar',name:'বটম-বার লেআউট',en:'Bottom Bar Layout',desc:'নিচের বারে জোর',hdr:'#5e35b1',hdrTxt:'#ffffff',accent:'#7e57c2',radius:16,pad:'11px 12px'},
+ {id:'bigcall',name:'বড়-বাটন কল লেআউট',en:'Big-Button Call Layout',desc:'কল-কেন্দ্রিক, বড় বাটন',hdr:'#00695c',hdrTxt:'#ffffff',accent:'#00897b',radius:18,pad:'13px 12px'},
+ {id:'darkcom',name:'ডার্ক কমিউনিটি লেআউট',en:'Dark Community Layout',desc:'গাঢ়, কমিউনিটি-ধাঁচের তালিকা',hdr:'#141a22',hdrTxt:'#e8eef4',accent:'#4a90c2',radius:10,pad:'10px 12px'},
+ {id:'sticker',name:'স্টিকার-ফরোয়ার্ড লেআউট',en:'Sticker-Forward Layout',desc:'গোল বাবল, স্টিকারে জোর',hdr:'#ad5100',hdrTxt:'#ffffff',accent:'#ef8f00',radius:24,pad:'11px 12px'},
+ {id:'timeline',name:'টাইমলাইন লেআউট',en:'Timeline Layout',desc:'ফিড/টাইমলাইন-কেন্দ্রিক সাজ',hdr:'#15695e',hdrTxt:'#ffffff',accent:'#1f8a7a',radius:13,pad:'11px 12px'}
+];
+function modeById66(id){ for(var i=0;i<MODES66.length;i++) if(MODES66[i].id===id) return MODES66[i]; return MODES66[0]; }
+function modeCss66(){
+  return MODES66.filter(function(md){ return md.id; }).map(function(md){
+    var p='body[data-appmode="'+md.id+'"] ';
+    var s=p+'#shell #chatHead{background:'+md.hdr+';color:'+md.hdrTxt+'}'
+     +p+'#shell #chatHead .stt{color:'+md.hdrTxt+';opacity:.78}'
+     +p+'#shell #chatHead button{color:'+md.hdrTxt+'}'
+     +p+'#msgs .msg{border-radius:'+md.radius+'px}'
+     +p+'#shell nav{border-top:2px solid '+md.accent+'}';
+    if(md.pad) s+=p+'#chatList>div{padding-top:'+md.pad.split(' ')[0]+';padding-bottom:'+md.pad.split(' ')[0]+'}';
+    if(md.id==='darkcom') s+=p+'#shell .page{background:#0d1319;color:#e8eef4}'+p+'#shell nav{background:#0d1319;color:#e8eef4}'+p+'#shell #composer{background:#141c26}'+p+'#msgs .msg:not(.me){background:#1a232e;color:#e8eef4}';
+    if(md.id==='bigcall') s+=p+'#callBtns button{min-width:64px;min-height:64px;font-size:22px}'+p+'#shell .fabCall,#shell [data-call]{font-size:17px}';
+    if(md.id==='minimal') s+=p+'#msgs .msg{box-shadow:none}'+p+'#shell #chatHead{box-shadow:none;border-bottom:1px solid var(--line)}';
+    return s;
+  }).join('\n');
+}
+function applyMode66(id,quiet){
+  var md=modeById66(id||'');
+  document.body.setAttribute('data-appmode',md.id);
+  var st=$1('amStyle66');
+  if(!st){ st=document.createElement('style'); st.id='amStyle66'; document.head.appendChild(st); st.textContent=modeCss66(); }
+  S.settings.appMode66=md.id;
+  if(!quiet) save();
+  renderModeBar66();
+  syncHub66();
+}
+function modeName66(){ var md=modeById66(S.settings.appMode66); return (typeof lang!=='undefined'&&lang==='en')?md.en:md.name; }
+function renderModeBar66(){
+  var old=$1('modeBar66'); if(old) old.remove();
+  var oldD=$1('modeDrawer66'); if(oldD) oldD.remove();
+  var oldH=$1('modeHamb66'); if(oldH) oldH.remove();
+  var mode=S.settings.appMode66;
+  var chats=$1('page-chats'); if(!chats) return;
+  if(mode==='tab'||mode==='bottombar'||mode==='timeline'||mode==='storyrow'){
+    var bar=document.createElement('div'); bar.id='modeBar66';
+    bar.style.cssText='display:flex;gap:6px;padding:8px 12px 2px;flex-wrap:wrap';
+    var items=[['chats','💬 '+L1('চ্যাট','Chats')],['feed66','📰 '+L1('ফিড','Feed')],['calls','📞 '+L1('কল','Calls')],['more','☰ '+L1('আরও','More')]];
+    if(mode==='storyrow'){
+      var strip=document.createElement('div');
+      strip.style.cssText='display:flex;gap:10px;overflow-x:auto;padding:8px 12px 2px;width:100%';
+      try{
+        var cs=(typeof allContacts==='function')?allContacts().slice(0,10):[];
+        strip.innerHTML=cs.map(function(c){ return '<div style="text-align:center;flex:0 0 auto;cursor:pointer" data-story66="'+esc(c.key)+'"><div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#b07a3f,#d9a45c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;border:2px solid #b07a3f">'+esc((c.name||'?').slice(0,1))+'</div><div style="font-size:10.5px;max-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.name)+'</div></div>'; }).join('')||'<span style="font-size:12px;color:var(--mut)">'+L1('কন্ট্যাক্ট এলে এখানে গল্প-সারি দেখা যাবে','Story row appears when you have contacts')+'</span>';
+      }catch(e){}
+      strip.querySelectorAll('[data-story66]').forEach(function(el){ el.onclick=function(){ try{ openChat(el.getAttribute('data-story66')); }catch(e){} }; });
+      bar.appendChild(strip);
+    }
+    items.forEach(function(it){
+      var b=document.createElement('button'); b.className='btn-sm'; b.textContent=it[1];
+      b.onclick=function(){ try{ showPage(it[0]); }catch(e){} };
+      bar.appendChild(b);
+    });
+    chats.insertBefore(bar,chats.firstChild);
+  }
+  if(mode==='drawer'){
+    var head=$1('chatHead');
+    var hb=document.createElement('button'); hb.id='modeHamb66'; hb.textContent='☰';
+    hb.style.cssText='position:absolute;top:10px;right:10px;z-index:55;background:rgba(255,255,255,.9);border-radius:10px;padding:7px 12px;font-size:16px;box-shadow:0 1px 4px rgba(0,0,0,.2)';
+    var shell=$1('shell'); if(shell) shell.appendChild(hb);
+    hb.onclick=function(){
+      var d=$1('modeDrawer66'); if(d){ d.remove(); return; }
+      d=document.createElement('div'); d.id='modeDrawer66';
+      d.style.cssText='position:absolute;top:0;left:0;bottom:0;width:230px;background:var(--card,#fff);z-index:90;box-shadow:2px 0 14px rgba(0,0,0,.25);padding:16px 12px;display:flex;flex-direction:column;gap:6px';
+      d.innerHTML='<b style="font-size:16px;margin-bottom:8px">☰ Call All</b>'
+       +[['chats','💬 '+L1('চ্যাট','Chats')],['feed66','📰 '+L1('ফিড','Feed')],['calls','📞 '+L1('কল','Calls')],['contacts','👥 '+L1('কন্ট্যাক্ট','Contacts')],['discover','🧭 '+L1('আবিষ্কার','Discover')],['settings','⚙️ '+L1('সেটিংস','Settings')],['more','✨ '+L1('আরও','More')]].map(function(it){ return '<button class="btn-sm ghost" data-dnav66="'+it[0]+'" style="text-align:left;padding:11px 12px">'+it[1]+'</button>'; }).join('')
+       +'<button class="btn-ghost" id="drawerX66" style="margin-top:auto">✕ '+L1('বন্ধ','Close')+'</button>';
+      shell.appendChild(d);
+      d.querySelectorAll('[data-dnav66]').forEach(function(b){ b.onclick=function(){ d.remove(); try{ showPage(b.getAttribute('data-dnav66')); }catch(e){} }; });
+      d.querySelector('#drawerX66').onclick=function(){ d.remove(); };
+    };
+  }
+}
+function openModePicker66(){
+  var old=$1('modeModal66'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='modeModal66';
+  m.innerHTML='<div class="sheet" style="max-height:88vh;overflow-y:auto"><h3 style="margin-bottom:4px">📱 '+L1('অ্যাপ স্টাইল (লেআউট মোড)','App Style (Layout Modes)')+'</h3>'
+   +'<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:0 0 10px">'+L1('সব লেআউট ও রঙ Call All-এর নিজস্ব ডিজাইন। মোড বদলালে শুধু সাজ বদলায় — Call All-এর সব ফিচার সব মোডেই থাকে।','All layouts and colors are Call All’s own design. Modes change presentation only — every Call All feature stays in every mode.')+'</p>'
+   +MODES66.map(function(md){
+     var nm=(typeof lang!=='undefined'&&lang==='en')?md.en:md.name;
+     var active=S.settings.appMode66===md.id;
+     return '<div class="bcRow65" data-mode66="'+md.id+'" style="cursor:pointer;'+(active?'outline:2px solid '+(md.accent||'#0096e6')+';border-radius:12px':'')+'"><span style="width:34px;height:34px;border-radius:'+(md.radius/2)+'px;background:'+(md.hdr||'#0096e6')+';display:inline-block;flex:0 0 auto"></span><div style="flex:1"><div style="font-weight:700;font-size:14.5px">'+nm+(active?' ✓':'')+'</div><div style="font-size:12px;color:var(--mut)">'+md.desc+'</div></div></div>';
+   }).join('')
+   +'<button class="btn-ghost" id="modeClose66" style="width:100%;margin-top:10px">'+L1('বন্ধ করুন','Close')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelectorAll('[data-mode66]').forEach(function(r){ r.onclick=function(){ applyMode66(r.getAttribute('data-mode66')); toast('📱 '+L1('লেআউট বদলানো হয়েছে','Layout changed')); m.remove(); }; });
+  m.querySelector('#modeClose66').onclick=function(){ m.remove(); };
+}
+
+/* ---------- ✨ অতিরিক্ত ফিচার সেকশন (সব মোডে থাকে) ---------- */
+function buildExtraFeat66(){
+  if($1('extraFeat66')) return;
+  var chats=$1('page-chats'); if(!chats) return;
+  var sec=document.createElement('div'); sec.id='extraFeat66';
+  sec.style.cssText='margin:10px 12px;padding:11px 12px;background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:14px';
+  sec.innerHTML='<div style="font-weight:800;font-size:14px;margin-bottom:8px">✨ Call All-এর অতিরিক্ত ফিচার</div><div style="display:flex;gap:7px;flex-wrap:wrap"></div>';
+  var wrap=sec.querySelector('div');
+  var defs=[
+   ['cinema','🎬 '+L1('সিনেমা','Cinema'),function(){ try{ showPage('watch'); }catch(e){} }],
+   ['games','🎮 '+L1('গেমস','Games'),function(){ if(typeof openGames66==='function') openGames66(); else toast(L1('গেমস লোড হচ্ছে…','Games loading…')); }],
+   ['sticker','😀 '+L1('স্টিকার স্টুডিও','Sticker Studio'),function(){ var b=$1('emojiBtn'); if(b) b.click(); else toast(L1('চ্যাট খুলে 😀 বাটনে চাপ দিন','Open a chat and tap 😀')); }],
+   ['broadcast','📣 '+L1('ব্রডকাস্ট','Broadcast'),function(){ try{ openBroadcast65(); }catch(e){} }],
+   ['starred','⭐ '+L1('স্টার করা','Starred'),function(){ try{ openStarred65(); }catch(e){} }],
+   ['themes','🎨 '+L1('থিম','Themes'),function(){ openThemeGallery66(); }],
+   ['watchparty','🎉 '+L1('ওয়াচ পার্টি','Watch Party'),function(){ try{ showPage('watch'); toast('🎉 '+L1('সিনেমা খুলে ওয়াচ পার্টি (বেটা) চালু করুন','Open a movie to start Watch Party (beta)')); }catch(e){} }]
+  ];
+  defs.forEach(function(d){
+    var b=document.createElement('button'); b.className='btn-sm'; b.setAttribute('data-xf66',d[0]); b.textContent=d[1]; b.onclick=d[2];
+    wrap.appendChild(b);
+  });
+  chats.appendChild(sec);
+}
+
+/* ---------- সেটিংস হাব কার্ড ---------- */
+function buildHub66(){
+  if($1('hubCard66')) return;
+  var page=$1('page-settings'); if(!page) return;
+  var card=document.createElement('div'); card.id='hubCard66'; card.className='card';
+  card.style.cssText='margin:12px;padding:14px;background:var(--card,#fff);border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.07)';
+  card.innerHTML='<div style="font-weight:800;font-size:15.5px;margin-bottom:10px">🎛️ '+L1('Call All হাব','Call All Hub')+'</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<button class="btn-sm" id="hubTheme66">🎨 '+L1('থিম','Theme')+': <b id="hubThemeName66"></b></button>'
+   +'<button class="btn-sm" id="hubMode66">📱 '+L1('লেআউট','Layout')+': <b id="hubModeName66"></b></button>'
+   +'<button class="btn-sm" id="hubStatus66">📝 '+L1('স্ট্যাটাস শেয়ার','Status sharing')+': <b id="hubStatusName66"></b></button>'
+   +'</div>'
+   +'<div style="font-weight:700;font-size:13.5px;margin-bottom:6px">🔆 '+L1('ডিসপ্লে মোড','Display Mode')+'</div>'
+   +'<div style="display:flex;gap:6px;margin-bottom:12px" id="hubBright66">'+brightChipsHtml66()+'</div>'
+   +'<div class="switch" id="swRec66"><span>📹 '+L1('কল রেকর্ডের অনুমতি','Allow call recording')+'</span><span class="tg"></span></div>'
+   +'<p style="font-size:12px;color:var(--mut);line-height:1.55;margin:4px 0 10px">'+L1('বন্ধ রাখলে কেউ আপনার কল রেকর্ড করতে পারবে না; চালু থাকলে অপর পাশ রেকর্ড করতে পারবে এবং রেকর্ড চললে দুই স্ক্রিনেই লাল চিহ্ন দেখা যাবে।','If off, nobody can record calls with you; if on, the other side may record, and a red mark shows on both screens while recording.')+'</p>'
+   +'<div class="switch" id="swEasy66"><span>🔠 '+L1('সহজ মোড (বড় লেখা ও বাটন)','Easy Mode (bigger text & buttons)')+'</span><span class="tg"></span></div>'
+   +'<p style="font-size:12px;color:var(--mut);line-height:1.55;margin:8px 0 4px">🎙️ '+L1('ভয়েস টাইপিং আপনার ডিভাইস/ব্রাউজারের স্পিচ সার্ভিস দিয়ে চলে — Call All নিজে আপনার শব্দ শোনে বা রাখে না।','Voice typing runs through your device/browser speech service — Call All does not listen to or store your voice itself.')+'</p>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">'
+   +'<button class="btn-sm" id="hubGames66">🎮 '+L1('গেমস','Games')+'</button>'
+   +'<button class="btn-sm" id="hubData66">📊 '+L1('ডেটা ব্যবহার','Data Usage')+'</button>'
+   +'<button class="btn-sm" id="hubExport66">📤 '+L1('চ্যাট এক্সপোর্ট','Chat Export')+'</button>'
+   +'<button class="btn-sm" id="hubEnc66">🔐 '+L1('এনক্রিপ্ট ব্যাকআপ','Encrypted Backup')+'</button>'
+   +'<button class="btn-sm" id="hubLock66">🔒 '+L1('অ্যাপ লক','App Lock')+'</button>'
+   +'<button class="btn-sm" id="hubGift66">🎁 '+L1('পাওয়া গিফট','My Gifts')+'</button>'
+   +'</div>';
+  page.insertBefore(card,page.firstChild);
+  bindBrightChips66(card.querySelector('#hubBright66'));
+  card.querySelector('#hubTheme66').onclick=function(){ openThemeGallery66(); };
+  card.querySelector('#hubMode66').onclick=function(){ openModePicker66(); };
+  card.querySelector('#hubStatus66').onclick=function(){ if(typeof openStatusShare66==='function') openStatusShare66(); };
+  card.querySelector('#hubGames66').onclick=function(){ if(typeof openGames66==='function') openGames66(); };
+  card.querySelector('#hubData66').onclick=function(){ if(window.__v66p3) __v66p3.openDataUsage66(); };
+  card.querySelector('#hubExport66').onclick=function(){ if(window.__v66p3) __v66p3.exportChatPick66(); };
+  card.querySelector('#hubEnc66').onclick=function(){ if(window.__v66p3) __v66p3.encBackupMenu66(); };
+  card.querySelector('#hubLock66').onclick=function(){ if(window.__v66p3) __v66p3.appLockMenu66(); };
+  card.querySelector('#hubGift66').onclick=function(){ if(window.__v66p3) __v66p3.openGiftCollection66(); };
+  try{
+    if(typeof bindSwitch==='function'){
+      bindSwitch('swRec66',function(){ return S.settings.recAllow!==false; },function(v){ S.settings.recAllow=v; });
+      bindSwitch('swEasy66',function(){ return !!S.settings.easy66; },function(v){ S.settings.easy66=v; applyEasy66(); });
+    }
+  }catch(e){}
+  syncHub66();
+}
+function applyEasy66(){
+  var st=$1('easyStyle66');
+  if(!st){ st=document.createElement('style'); st.id='easyStyle66'; document.head.appendChild(st); }
+  st.textContent=S.settings.easy66?'#shell{font-size:17.5px}#shell .msg{font-size:16.5px;line-height:1.6}#shell .btn-sm{min-height:42px;font-size:14.5px}#shell button{min-height:40px}#shell input,#shell textarea{font-size:16.5px}':'';
+}
+function syncHub66(){
+  try{
+    var t=$1('hubThemeName66'); if(t) t.textContent=themeName66();
+    var md=$1('hubModeName66'); if(md) md.textContent=modeName66();
+    var s=$1('hubStatusName66'); if(s) s.textContent=statusShareLabel66(S.settings.statusShare66);
+    var r=$1('swRec66'); if(r&&r._sync) r._sync();
+    var e=$1('swEasy66'); if(e&&e._sync) e._sync();
+  }catch(e){}
+}
+
+/* ---------- init (part 1) ---------- */
+try{ applyTheme66(S.settings.theme66,true); }catch(e){}
+try{ setBright66(S.settings.bright66,true); }catch(e){}
+try{ applyMode66(S.settings.appMode66,true); }catch(e){}
+try{ applyEasy66(); }catch(e){}
+try{ buildExtraFeat66(); }catch(e){}
+try{ buildHub66(); }catch(e){}
+setTimeout(function(){ try{ buildExtraFeat66(); }catch(e){} try{ buildHub66(); }catch(e){} try{ renderModeBar66(); }catch(e){} try{ syncHub66(); }catch(e){} },1500);
+
+window.statusShareLabel66=statusShareLabel66;
+window.__v66p1={THEMES66:THEMES66,MODES66:MODES66,BRIGHTS66:BRIGHTS66,applyTheme66:applyTheme66,setBright66:setBright66,applyMode66:applyMode66,openThemeGallery66:openThemeGallery66,openModePicker66:openModePicker66,buildExtraFeat66:buildExtraFeat66,buildHub66:buildHub66,syncHub66:syncHub66,statusShareLabel66:statusShareLabel66,themeCss66:themeCss66,modeCss66:modeCss66,brightCss66:brightCss66};
+})();
+
+</script>
+<script>
+/* ===== v6.3 P2 ===== */
+/* ================= v6.3 (suffix 66) — PART 2 =================
+   কল রেকর্ড (সেটিংস-ভিত্তিক সম্মতি) • স্ট্যাটাস শেয়ারিং + প্রাইভেসি
+   অফলাইন আউটবক্স + ডেলিভারি অবস্থা • নিজস্ব সার্ভারে মেসেজ (WS, বেটা পথে) */
+function L66(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function $66(id){ return document.getElementById(id); }
+var peerFlags66={};   // key -> {recAllow, ss, ts}
+
+/* ---------- প্রোফাইল চ্যানেলে ফ্ল্যাগ বিনিময় ---------- */
+try{
+  var __mi66=myInfo;
+  myInfo=function(){ var o=__mi66(); try{ o.recAllow=(S.settings.recAllow!==false); o.ss=!!(S.settings&&S.settings.ss); }catch(e){} return o; };
+  var __uc66=upsertContact;
+  upsertContact=function(info,online){
+    var r=__uc66(info,online);
+    try{
+      if(info&&info.key&&(info.recAllow!==undefined||info.ss!==undefined)){
+        peerFlags66[info.key]={recAllow:info.recAllow!==false,ss:!!info.ss,ts:Date.now()};
+        var c=contactByKey(info.key);
+        if(c){ if(info.recAllow!==undefined) c.recAllow=info.recAllow!==false; if(info.ss!==undefined) c.ss=!!info.ss; }
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- Item 3: স্থায়ী আউটবক্স + ডেলিভারি অবস্থা (🕐/✓/✓✓) ---------- */
+var __st66=sendTo;
+function stRank66(st){ return st==='d'?3:(st==='s'?2:(st==='q'?1:0)); }
+function markSt66(cid,ts,st){
+  try{
+    var arr=S.chats[cid]||[];
+    for(var i=arr.length-1;i>=0;i--){ var m=arr[i];
+      if(m.from==='me'&&m.ts===ts){ if(stRank66(st)>stRank66(m.st)){ m.st=st; save(); if(typeof currentChatId==='function'&&currentChatId()===cid){ try{ renderMsgs(); }catch(e){} } } break; }
+    }
+  }catch(e){}
+}
+function enqueue66(key,payload){
+  try{
+    var dup=S.outbox66.some(function(e){ return e.key===key&&e.payload&&e.payload.ts===payload.ts&&e.payload.kind===payload.kind; });
+    if(dup) return;
+    S.outbox66.push({key:key,payload:payload,at:Date.now()});
+    if(S.outbox66.length>200) S.outbox66=S.outbox66.slice(-200);
+    save();
+  }catch(e){}
+}
+function flushOutbox66(key){
+  try{
+    var conn=(typeof conns!=='undefined')?conns[key]:null;
+    if(!conn||!conn.open) return;
+    var mine=S.outbox66.filter(function(e){ return e.key===key; });
+    if(!mine.length) return;
+    var sent=[];
+    mine.forEach(function(e){ try{ conn.send(e.payload); sent.push(e); if(e.payload.type==='msg') markSt66(key,e.payload.ts,'s'); }catch(err){} });
+    if(sent.length){ S.outbox66=S.outbox66.filter(function(e){ return sent.indexOf(e)<0; }); save(); }
+  }catch(e){}
+}
+sendTo=function(key,payload){
+  if(payload&&payload.type==='msg'&&!payload._noq66){
+    if(wsMsgTry66(key,payload)){ markSt66(key,payload.ts,'s'); return true; }
+  }
+  var r=__st66(key,payload);
+  if(payload&&(payload.type==='msg'||payload.type==='gmsg')&&!payload._noq66){
+    if(r){ if(payload.type==='msg') markSt66(key,payload.ts,'s'); }
+    else if(!(typeof conns!=='undefined'&&conns[key])){ enqueue66(key,payload); if(payload.type==='msg') markSt66(key,payload.ts,'q'); }
+  }
+  return r;
+};
+try{
+  var __gc66=getConn;
+  getConn=function(key){
+    var conn=__gc66(key);
+    try{ if(conn&&!conn._oq66){ conn._oq66=1; conn.on('open',function(){ flushOutbox66(key); setTimeout(function(){ shareStatusTo66(key); },350); }); } }catch(e){}
+    return conn;
+  };
+  var __wc66=wireConn;
+  wireConn=function(key,conn){
+    var r=__wc66(key,conn);
+    try{ if(conn&&!conn._oq66){ conn._oq66=1; conn.on('open',function(){ flushOutbox66(key); setTimeout(function(){ shareStatusTo66(key); },350); }); } }catch(e){}
+    return r;
+  };
+}catch(e){}
+setInterval(function(){ try{ var keys={}; S.outbox66.forEach(function(e){ keys[e.key]=1; }); Object.keys(keys).forEach(flushOutbox66); }catch(e){} },8000);
+/* ডেলিভারি ack: পেলেই প্রেরককে জানানো */
+try{
+  var __rc66=receiveMsg;
+  receiveMsg=function(key,d){
+    var r=__rc66(key,d);
+    try{ if(d&&d.ts) __st66(key,{type:'ack66',ts:d.ts,_noq66:1}); }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- Item 2: স্ট্যাটাস শেয়ারিং ---------- */
+function myLiveStatus66(){ var a=(S.statuses||[]).filter(function(s){ return Date.now()-s.ts<86400000; }); return a.length?a[0]:null; }
+function statusAllowedFor66(key){
+  var mode=S.settings.statusShare66||'off';
+  if(mode==='off') return false;
+  if(mode==='all') return true;
+  if(mode==='pick') return (S.statusPick66||[]).indexOf(key)>=0;
+  return false;
+}
+function shareStatusTo66(key){
+  try{
+    if(!statusAllowedFor66(key)) return;
+    var c=contactByKey(key); if(!c||c.demo) return;
+    var st=myLiveStatus66(); if(!st) return;
+    __st66(key,{type:'status66',status:{text:st.text,ts:st.ts},from:myInfo(),_noq66:1});
+  }catch(e){}
+}
+function shareStatusNow66(){ try{ allContacts().forEach(function(c){ if(c&&c.real&&!c.demo) shareStatusTo66(c.key); }); }catch(e){} }
+function openStatusShare66(){
+  sheetChoice62({title:'🌿 '+L66('কারা আমার স্ট্যাটাস দেখবে?','Who can see my status?'),options:[
+    {label:'🚫 '+L66('কেউ না (বন্ধ)','Nobody (off)'),value:'off',checked:(S.settings.statusShare66||'off')==='off'},
+    {label:'👥 '+L66('সব বন্ধু','All friends'),value:'all',checked:S.settings.statusShare66==='all'},
+    {label:'🎯 '+L66('শুধু নির্দিষ্ট কন্ট্যাক্ট','Only selected contacts'),value:'pick',checked:S.settings.statusShare66==='pick'}
+  ]}).then(function(pick){
+    if(!pick) return;
+    if(pick==='pick'){ statusPick66(function(){ S.settings.statusShare66='pick'; save(); syncStatusHub66(); shareStatusNow66(); toast('🌿 '+L66('স্ট্যাটাস শেয়ারিং চালু (নির্দিষ্ট কন্ট্যাক্ট)','Status sharing on (selected)')); }); return; }
+    S.settings.statusShare66=pick; save(); syncStatusHub66();
+    if(pick==='all'){ shareStatusNow66(); toast('🌿 '+L66('স্ট্যাটাস এখন সব বন্ধুর কাছে যাবে','Status now shared with all friends')); }
+    else toast('🌿 '+L66('স্ট্যাটাস শেয়ারিং বন্ধ — স্ট্যাটাস শুধু এই ডিভাইসে','Status sharing off — status stays on this device'));
+  });
+}
+function syncStatusHub66(){ var el=$66('hubStatusName66'); if(el) el.textContent=(typeof statusShareLabel66==='function')?statusShareLabel66(S.settings.statusShare66):(S.settings.statusShare66||'off'); }
+function statusPick66(done){
+  var contacts=[];
+  try{ contacts=allContacts().filter(function(c){ return c&&c.real&&!c.demo; }); }catch(e){}
+  if(!contacts.length){ toast(L66('কোনো আসল কন্ট্যাক্ট নেই','No real contacts')); return; }
+  var old=$66('statusPick66'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='statusPick66';
+  m.innerHTML='<div class="sheet"><h3 style="margin-bottom:8px">🎯 '+L66('কারা স্ট্যাটাস দেখবে?','Who sees your status?')+'</h3>'
+   +contacts.map(function(c){ var on=(S.statusPick66||[]).indexOf(c.key)>=0; return '<label class="bcRow65" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(0,0,0,.07);cursor:pointer"><input type="checkbox" data-spick66="'+esc(c.key)+'" '+(on?'checked':'')+' style="width:19px;height:19px"><span style="flex:1">'+esc(c.name)+'</span></label>'; }).join('')
+   +'<button class="btn-main" id="spickSave66" style="width:100%;margin-top:10px">✅ '+L66('সেভ করুন','Save')+'</button><button class="btn-ghost" id="spickClose66" style="width:100%;margin-top:8px">'+L66('বাতিল','Cancel')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelector('#spickClose66').onclick=function(){ m.remove(); };
+  m.querySelector('#spickSave66').onclick=function(){
+    var sel=[]; m.querySelectorAll('[data-spick66]').forEach(function(cb){ if(cb.checked) sel.push(cb.getAttribute('data-spick66')); });
+    S.statusPick66=sel; save(); m.remove(); if(done) done();
+  };
+}
+try{
+  var ssBtn=$66('statusSave');
+  if(ssBtn&&ssBtn.onclick){ var __ss66=ssBtn.onclick; ssBtn.onclick=function(ev){ var r=__ss66.call(this,ev); setTimeout(shareStatusNow66,80); return r; }; }
+}catch(e){}
+try{
+  var __rs66=renderStatus;
+  renderStatus=function(){
+    var r=__rs66.apply(this,arguments);
+    try{
+      var strip=$66('statusStrip'); if(!strip) return r;
+      strip.querySelectorAll('.fsChip66').forEach(function(el){ el.remove(); });
+      Object.keys(S.friendStatus66||{}).forEach(function(key){
+        var fs=S.friendStatus66[key];
+        if(!fs||Date.now()-fs.ts>=86400000) return;
+        var c=null; try{ c=contactByKey(key); }catch(e){}
+        if(!c) return;
+        var d=document.createElement('div'); d.className='st fsChip66'; d.style.cursor='pointer';
+        d.innerHTML='<div class="ring"><div class="av" style="background:'+colorFor(c.key)+'">'+esc(initials(c.name))+'</div></div><span>'+esc(c.name)+'</span>';
+        d.onclick=function(){
+          sheetChoice62({title:'🌿 '+c.name+' — '+L66('শেয়ার করা স্ট্যাটাস','Shared status'),options:[{label:'🌿 '+fs.text+'  • '+fmtDay(fs.ts),value:'x'}]});
+        };
+        strip.appendChild(d);
+      });
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- নিজস্ব সার্ভারে মেসেজ (WS বেটা পথ) ---------- */
+var msgSock66=null, msgRetryT66=null, wsAck66={};
+function wsMsgOpen66(){ return !!(msgSock66&&msgSock66.readyState===1); }
+function wsBetaOn66(){ try{ return !!(window.__v65&&__v65.wsBetaActive65&&__v65.wsBetaActive65()); }catch(e){ return false; } }
+function wsMsgConnect66(){
+  if(!wsBetaOn66()) return;
+  if(msgSock66&&(msgSock66.readyState===0||msgSock66.readyState===1)) return;
+  var tok=''; try{ tok=localStorage.getItem('ca_srv_token65')||''; }catch(e){}
+  if(!tok) return;
+  var proto=(location.protocol==='https:')?'wss:':'ws:';
+  var qs=new URLSearchParams(); qs.set('token',tok);
+  var ws;
+  try{ ws=new WebSocket(proto+'//'+location.host+'/ws?'+qs.toString()); }catch(e){ return; }
+  msgSock66=ws;
+  ws.onmessage=function(ev){ var d; try{ d=JSON.parse(ev.data); }catch(e){ return; } try{ wsMsgOn66(d); }catch(e){} };
+  ws.onclose=function(){ if(msgSock66===ws) msgSock66=null; if(wsBetaOn66()){ if(msgRetryT66) clearTimeout(msgRetryT66); msgRetryT66=setTimeout(wsMsgConnect66,6000); } };
+  ws.onerror=function(){ try{ ws.close(); }catch(e){} };
+}
+function wsMsgInject66(fromInfo,msg){
+  try{
+    if(!fromInfo||!fromInfo.key||!msg) return;
+    upsertContact(fromInfo,true);
+    var arr=S.chats[fromInfo.key]||[];
+    var dup=arr.some(function(m){ return m.from==='them'&&m.ts===(msg.ts||0); });
+    if(dup) return;
+    receiveMsg(fromInfo.key,{kind:msg.kind||'text',text:msg.text||'',ts:msg.ts||Date.now(),from:fromInfo});
+  }catch(e){}
+}
+function wsMsgOn66(d){
+  if(!d) return;
+  if(d.type==='msg'&&d.msg){ wsMsgInject66(d.from,d.msg); }
+  else if(d.type==='offline'&&(d.messages||[]).length){ d.messages.forEach(function(m){ wsMsgInject66(m.from,m); }); toast('📥 '+L66('অফলাইনে আসা মেসেজ পৌঁছেছে','Offline messages delivered')); }
+  else if(d.type==='msg-ack'){ var rec=wsAck66[d.ts]; if(rec){ markSt66(rec.cid,d.ts,d.delivered?'d':'s'); delete wsAck66[d.ts]; } }
+  else if(d.type==='error'&&d.code==='no_such_user'){ toast('⚠️ '+L66('সার্ভারে এই কন্ট্যাক্টের অ্যাকাউন্ট পাওয়া যায়নি','This contact has no server account')); }
+}
+function wsMsgTry66(key,payload){
+  try{
+    if(!wsBetaOn66()||!wsMsgOpen66()) return false;
+    if(['text','image','audio'].indexOf(payload.kind||'text')<0) return false;
+    var c=contactByKey(key); if(!c||c.demo) return false;
+    var to=c.username||c.ccid||''; if(!to) return false;
+    msgSock66.send(JSON.stringify({type:'msg',to:to,kind:payload.kind||'text',text:payload.text||'',ts:payload.ts}));
+    wsAck66[payload.ts]={cid:key};
+    return true;
+  }catch(e){ return false; }
+}
+setInterval(function(){ try{ wsMsgConnect66(); }catch(e){} },5000);
+setTimeout(function(){ try{ wsMsgConnect66(); }catch(e){} },1500);
+
+/* ---------- Item 1: কল রেকর্ডিং (সেটিংস-ভিত্তিক সম্মতি) ---------- */
+var rec66={active:false,byMe:false,peer:null,mr:null,chunks:[],t0:0,timer:null,actx:null,raf:0,mime:''};
+function myRecFlags66(){ return {recAllow:S.settings.recAllow!==false,ss:!!(S.settings&&S.settings.ss)}; }
+function flagsFor66(key){
+  var f=peerFlags66[key];
+  if(f) return {recAllow:f.recAllow,ss:f.ss,known:true};
+  var c=null; try{ c=contactByKey(key); }catch(e){}
+  if(c&&(c.recAllow!==undefined||c.ss!==undefined)) return {recAllow:c.recAllow!==false,ss:!!c.ss,known:true};
+  return {recAllow:true,ss:false,known:false};
+}
+function callPeerKey66(){
+  try{
+    if(!callCtx||callCtx.kind!=='single') return null;
+    var ks=Object.keys(callCtx.peers||{});
+    if(ks.length) return ks[0];
+    if(window.__v64&&__v64.getCallPeer64){ var cp=__v64.getCallPeer64(); if(cp&&cp.key) return cp.key; }
+  }catch(e){}
+  return null;
+}
+function sendFlags66(key){ try{ var f=myRecFlags66(); __st66(key,{type:'rec-flags66',recAllow:f.recAllow,ss:f.ss,from:myInfo(),_noq66:1}); }catch(e){} }
+try{
+  var __wm66=wireMediaCall;
+  wireMediaCall=function(call,key,name){
+    var r=__wm66(call,key,name);
+    try{ if(call&&call.on) call.on('stream',function(){ sendFlags66(key); }); }catch(e){}
+    return r;
+  };
+}catch(e){}
+function showRecInd66(on){
+  var ind=$66('recInd66');
+  if(on){
+    if(!ind){
+      ind=document.createElement('div'); ind.id='recInd66';
+      ind.style.cssText='position:absolute;top:74px;left:50%;transform:translateX(-50%);background:rgba(176,0,24,.92);color:#fff;font-weight:800;font-size:13.5px;padding:6px 14px;border-radius:20px;z-index:65;pointer-events:none';
+      var scr=$66('callScr'); if(scr) scr.appendChild(ind);
+    }
+    ind.style.display='block';
+    var upd=function(){ if(!rec66.active){ return; } var s=Math.floor((Date.now()-rec66.t0)/1000); ind.textContent='🔴 '+L66('রেকর্ড হচ্ছে','Recording')+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+    upd();
+    if(rec66.timer) clearInterval(rec66.timer);
+    rec66.timer=setInterval(upd,1000);
+  } else {
+    if(ind) ind.style.display='none';
+    if(rec66.timer){ clearInterval(rec66.timer); rec66.timer=null; }
+  }
+  var rb=$66('recBtn66'); if(rb) rb.textContent=on?'⏹️ থামান':'⏺️ রেকর্ড';
+}
+function remoteStream66(key){
+  try{
+    var call=callCtx&&callCtx.peers?callCtx.peers[key]:null;
+    var pc=call?(call.peerConnection||call.pc):null;
+    if(pc&&pc.getReceivers){ var tracks=pc.getReceivers().map(function(r){ return r.track; }).filter(function(t2){ return t2&&t2.readyState!=='ended'; }); if(tracks.length) return new MediaStream(tracks); }
+  }catch(e){}
+  try{
+    var tiles=document.querySelectorAll('#tileGrid .tile:not(.me) video, #tileGrid .tile:not(.me) audio');
+    for(var i=0;i<tiles.length;i++){ if(tiles[i].srcObject) return tiles[i].srcObject; }
+  }catch(e){}
+  return null;
+}
+function toggleRec66(){
+  if(rec66.active){ stopRec66(true); return; }
+  var key=callPeerKey66();
+  if(!key){ toast(L66('রেকর্ড শুধু ১-১ কলে হয়','Recording works in 1-1 calls only')); return; }
+  var f=flagsFor66(key);
+  if(!f.known){
+    try{ __st66(key,{type:'rec-req66',from:myInfo(),_noq66:1}); sendFlags66(key); }catch(e){}
+    toast(L66('অপর পাশের সেটিংস নেওয়া হচ্ছে — এক সেকেন্ড পরে আবার চাপুন','Fetching their settings — tap again in a second'));
+    return;
+  }
+  if(f.ss){
+    sheetChoice62({title:'📸 '+L66('স্ক্রিনশট সুরক্ষা চালু আছে','Screenshot protection is on'),options:[{label:L66('বুঝেছি','Got it'),value:'ok'}]}).then(function(){
+      toast('📸 '+L66('অপর পাশের ব্যবহারকারী স্ক্রিনশট সুরক্ষা চালু রেখেছেন — তার প্রাইভেসির জন্য এই কলের রেকর্ড করা যাবে না।','The other user has screenshot protection on — this call cannot be recorded, for their privacy.'));
+    });
+    return;
+  }
+  if(!f.recAllow){
+    sheetChoice62({title:'📹 '+L66('রেকর্ড করা যাবে না','Cannot record'),options:[{label:L66('বুঝেছি','Got it'),value:'ok'}]}).then(function(){
+      toast(L66('অপর পাশের ব্যবহারকারী রেকর্ড বন্ধ রেখেছেন — তার প্রাইভেসির জন্য রেকর্ড করা যাবে না।','The other user has recording turned off — recording is not allowed, for their privacy.'));
+    });
+    return;
+  }
+  startRec66(key);
+}
+function startRec66(key){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC||typeof MediaRecorder==='undefined'){ toast(L66('এই ব্রাউজারে রেকর্ড সুবিধা নেই','Recording is not supported in this browser')); return; }
+    var actx=new AC(); rec66.actx=actx;
+    var dest=actx.createMediaStreamDestination();
+    var hasAudio=false;
+    [localStream,remoteStream66(key)].forEach(function(st){
+      if(st&&st.getAudioTracks&&st.getAudioTracks().length){ try{ actx.createMediaStreamSource(new MediaStream(st.getAudioTracks())).connect(dest); hasAudio=true; }catch(e){} }
+    });
+    if(!hasAudio){ toast(L66('অডিও পাওয়া যায়নি — রেকর্ড শুরু হয়নি','No audio found — recording not started')); try{ actx.close(); }catch(e){} rec66.actx=null; return; }
+    var tracks=dest.stream.getAudioTracks().slice();
+    var isVideo=!!(callCtx&&callCtx.video);
+    if(isVideo){
+      var cv=document.createElement('canvas'); cv.width=640; cv.height=360;
+      var cx=cv.getContext('2d');
+      var draw=function(){
+        try{
+          cx.fillStyle='#000'; cx.fillRect(0,0,640,360);
+          var rv=document.querySelector('#tileGrid .tile:not(.me) video');
+          var lv=document.querySelector('#tileGrid .tile.me video');
+          if(rv&&rv.readyState>=2) cx.drawImage(rv,0,0,640,360);
+          if(lv&&lv.readyState>=2) cx.drawImage(lv,472,252,160,96);
+        }catch(e){}
+      };
+      draw();
+      rec66.raf=setInterval(draw,50);
+      var vs=cv.captureStream(20);
+      vs.getVideoTracks().forEach(function(t2){ tracks.push(t2); });
+    }
+    var combined=new MediaStream(tracks);
+    var mime='';
+    if(typeof MediaRecorder.isTypeSupported==='function'){
+      var cands=isVideo?['video/webm;codecs=vp9,opus','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+      for(var i=0;i<cands.length;i++){ if(MediaRecorder.isTypeSupported(cands[i])){ mime=cands[i]; break; } }
+    }
+    rec66.mime=mime||(isVideo?'video/webm':'audio/webm');
+    var mr;
+    try{ mr=new MediaRecorder(combined,mime?{mimeType:mime}:undefined); }
+    catch(e){ mr=new MediaRecorder(combined); }
+    rec66.mr=mr; rec66.chunks=[]; rec66.peer=key; rec66.byMe=true;
+    mr.ondataavailable=function(ev){ if(ev.data&&ev.data.size) rec66.chunks.push(ev.data); };
+    mr.onstop=function(){ finishRec66(); };
+    mr.start(1000);
+    rec66.active=true; rec66.t0=Date.now();
+    try{ __st66(key,{type:'rec-start66',from:myInfo(),_noq66:1}); }catch(e){}
+    showRecInd66(true);
+    toast('🔴 '+L66('রেকর্ড শুরু হয়েছে','Recording started'));
+  }catch(e){ toast(L66('রেকর্ড শুরু করা যায়নি','Could not start recording')); }
+}
+function stopRec66(notify){
+  if(!rec66.active) return;
+  var wasMine=rec66.byMe, peer=rec66.peer;
+  rec66.active=false;
+  showRecInd66(false);
+  if(rec66.raf){ clearInterval(rec66.raf); rec66.raf=0; }
+  if(wasMine){
+    if(notify&&peer){ try{ __st66(peer,{type:'rec-stop66',from:myInfo(),_noq66:1}); }catch(e){} }
+    if(rec66.mr&&rec66.mr.state!=='inactive'){ try{ rec66.mr.stop(); }catch(e){ finishRec66(); } }
+    else finishRec66();
+  } else {
+    if(peer){ try{ __st66(peer,{type:'rec-stop66',from:myInfo(),_noq66:1}); }catch(e){} }
+    rec66.byMe=false; rec66.peer=null;
+  }
+}
+function finishRec66(){
+  try{
+    if(rec66.actx){ try{ rec66.actx.close(); }catch(e){} rec66.actx=null; }
+    var peer=rec66.peer; rec66.mr=null; rec66.byMe=false; rec66.peer=null;
+    if(!rec66.chunks.length||!peer) { rec66.chunks=[]; return; }
+    var blob=new Blob(rec66.chunks,{type:(rec66.mime||'audio/webm').split(';')[0]});
+    rec66.chunks=[];
+    var rd=new FileReader();
+    rd.onload=function(){
+      var dataUrl=rd.result;
+      var name=L66('কল রেকর্ডিং','Call recording')+' '+new Date().toLocaleString(L66('bn-BD','en-GB')).replace(/[/:,]/g,'-')+'.webm';
+      var fobj={name:name,size:blob.size,data:dataUrl};
+      var m={from:'me',kind:'file',text:name,ts:Date.now(),file:fobj};
+      pushMsg(peer,m);
+      var small=typeof dataUrl==='string'&&dataUrl.length<=1200000;
+      if(small){ __st66(peer,{type:'msg',kind:'file',text:name,ts:m.ts,file:fobj,from:myInfo(),_noq66:1}); }
+      else { toast(L66('রেকর্ডিংটা বড় — শুধু এই ডিভাইসের চ্যাটে সেভ হয়েছে (ডাউনলোড করা যাবে)','Recording is large — saved in this device\u2019s chat only (downloadable)')); }
+      save();
+      try{ if(typeof currentChatId==='function'&&currentChatId()===peer) renderMsgs(); renderChatList(); }catch(e){}
+      toast('💾 '+L66('রেকর্ডিং চ্যাটে সেভ হয়েছে','Recording saved to chat'));
+    };
+    rd.readAsDataURL(blob);
+  }catch(e){}
+}
+function buildRecBtn66(){
+  var bar=$66('callBtns'); if(!bar||$66('recBtn66')) return;
+  var b=document.createElement('button'); b.className='cbtn2'; b.id='recBtn66'; b.textContent='⏺️ রেকর্ড'; b.title=L66('কল রেকর্ড','Record call');
+  b.style.cssText='font-size:12.5px;width:auto;padding:0 12px;border-radius:24px';
+  b.onclick=function(){ toggleRec66(); };
+  bar.appendChild(b);
+}
+try{ buildRecBtn66(); }catch(e){}
+setTimeout(buildRecBtn66,1500);
+/* কল শেষ হলে রেকর্ডিং থামানো */
+try{
+  var __ecu66=endCallUI;
+  endCallUI=function(){
+    if(rec66.active){ if(rec66.byMe) stopRec66(false); else { rec66.active=false; rec66.byMe=false; rec66.peer=null; showRecInd66(false); } }
+    return __ecu66.apply(this,arguments);
+  };
+}catch(e){}
+
+/* ---------- handleData সম্প্রসারণ (নতুন প্যাকেট) ---------- */
+try{
+  var __hd66=handleData;
+  handleData=function(key,d){
+    if(d&&typeof d==='object'){
+      if(d.type==='rec-flags66'){
+        peerFlags66[key]={recAllow:d.recAllow!==false,ss:!!d.ss,ts:Date.now()};
+        var c=null; try{ c=contactByKey(key); }catch(e){}
+        if(c){ c.recAllow=d.recAllow!==false; c.ss=!!d.ss; }
+        return;
+      }
+      if(d.type==='rec-req66'){ sendFlags66(key); return; }
+      if(d.type==='rec-start66'){
+        if(callCtx&&callCtx.kind==='single'){ rec66.active=true; rec66.byMe=false; rec66.peer=key; rec66.t0=Date.now(); showRecInd66(true); toast('🔴 '+L66('অপর পাশ রেকর্ড শুরু করেছেন','The other side started recording')); }
+        return;
+      }
+      if(d.type==='rec-stop66'){
+        if(rec66.active&&rec66.byMe){ stopRec66(false); }
+        else if(rec66.active){ rec66.active=false; rec66.peer=null; showRecInd66(false); }
+        return;
+      }
+      if(d.type==='ack66'){ markSt66(key,d.ts,'d'); return; }
+      if(d.type==='status66'&&d.status){
+        S.friendStatus66[key]={text:String(d.status.text||'').slice(0,80),ts:d.status.ts||Date.now(),name:(d.from&&d.from.name)||''};
+        save(); try{ renderStatus(); }catch(e){}
+        return;
+      }
+      if(d.type==='gadmin66'){ applyGrpAdmin66(d); return; }
+      if(d.type==='gjoin66'){ applyGrpJoin66(key,d); return; }
+      if(d.type==='game-invite66'){ onGameInvite66(key,d); return; }
+      if(d.type==='game-accept66'){ onGameAccept66(key,d); return; }
+      if(d.type==='game-roll66'){ onGameRoll66(key,d); return; }
+      if(d.type==='game-dice66'){ onGameDice66(key,d); return; }
+      if(d.type==='game-move66'){ onGameMove66(key,d); return; }
+      if(d.type==='game-state66'){ onGameState66(key,d); return; }
+      if(d.type==='game-end66'){ onGameEnd66(key,d); return; }
+      if(d.type==='game-decline66'){ onGameDecline66(key,d); return; }
+    }
+    return __hd66(key,d);
+  };
+}catch(e){}
+/* টিক চিহ্ন: renderMsgs-এর বাইরের স্তরে অবস্থা বসানো */
+try{
+  var __rm66=renderMsgs;
+  renderMsgs=function(){
+    var r=__rm66.apply(this,arguments);
+    try{
+      var cid=(typeof currentChatId==='function')?currentChatId():null;
+      if(cid){
+        var arr=S.chats[cid]||[];
+        var box=$66('msgs');
+        if(box){
+          var els=box.querySelectorAll('.msg');
+          els.forEach(function(el,idx){
+            var m=arr[idx]; if(!m) return;
+            if(m.from==='me'&&m.st){
+              var mt=el.querySelector('.mt');
+              if(mt){ var sym=m.st==='q'?'🕐':(m.st==='s'?'✓':'✓✓'); mt.textContent=fmtTime(m.ts)+' '+sym; }
+            }
+          });
+        }
+      }
+    }catch(e){}
+    try{ enhanceGameMsgs66(); }catch(e){}
+    try{ enhanceAudioMsgs66(); }catch(e){}
+    try{ applySelectMarks66(); }catch(e){}
+    return r;
+  };
+}catch(e){}
+window.__v66p2={rec66:rec66,toggleRec66:toggleRec66,startRec66:startRec66,stopRec66:stopRec66,flagsFor66:flagsFor66,peerFlags66:peerFlags66,shareStatusTo66:shareStatusTo66,shareStatusNow66:shareStatusNow66,openStatusShare66:openStatusShare66,markSt66:markSt66,enqueue66:enqueue66,flushOutbox66:flushOutbox66,wsMsgTry66:wsMsgTry66,wsMsgOn66:wsMsgOn66,wsMsgConnect66:wsMsgConnect66};
+
+</script>
+<script>
+/* ===== v6.3 P3 ===== */
+/* ================= v6.3 (suffix 66) — PART 3 =================
+   সিনেমা অফলাইন+সাবটাইটেল • গ্রুপ অ্যাডমিন/ইনভাইট • মাল্টি-সিলেক্ট+ফরোয়ার্ড
+   চ্যাট এক্সপোর্ট • ভয়েস প্লেয়ার • ডেটা ব্যবহার • অ্যাপ লক • নিউজ ফিড
+   ভাষা সম্প্রসারণ • AI টোন (ড্রাফট) • মিনি অ্যাপ • গিফট • পারফরম্যান্স */
+function L3(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function $3(id){ return document.getElementById(id); }
+function fmtBytes66(n){ n=+n||0; if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; if(n<1073741824) return (n/1048576).toFixed(2)+' MB'; return (n/1073741824).toFixed(2)+' GB'; }
+function hash66(s){ var h=0; for(var i=0;i<s.length;i++){ h=((h*31)+s.charCodeAt(i))|0; } return 'h'+(h>>>0); }
+function dl66(name,content,type){
+  try{
+    var blob=(content instanceof Blob)?content:new Blob([content],{type:type||'text/plain;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} },600);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- ডেটা ব্যবহার গণনা ---------- */
+function data66(){ try{ return JSON.parse(localStorage.getItem('ca_data66')||'{}'); }catch(e){ return {}; } }
+function dataSave66(d){ try{ localStorage.setItem('ca_data66',JSON.stringify(d)); }catch(e){} }
+try{
+  var __st3=sendTo;
+  sendTo=function(key,payload){
+    var r=__st3(key,payload);
+    try{ if(r&&payload){ var d=data66(); d.up=(d.up||0)+JSON.stringify(payload).length; if(payload.type==='msg'||payload.type==='gmsg') d.msgsUp=(d.msgsUp||0)+1; if(!d.since) d.since=Date.now(); dataSave66(d); } }catch(e){}
+    return r;
+  };
+  var __hd3=handleData;
+  handleData=function(key,d){
+    try{ if(d){ var dd=data66(); dd.down=(dd.down||0)+JSON.stringify(d).length; if(d.type==='msg'||d.type==='gmsg') dd.msgsDown=(dd.msgsDown||0)+1; dataSave66(dd); } }catch(e){}
+    return __hd3(key,d);
+  };
+  var __ecu3=endCallUI;
+  endCallUI=function(){
+    try{ if(typeof callCtx!=='undefined'&&callCtx){ var d=data66(); d.calls=(d.calls||0)+1; d.callSecs=(d.callSecs||0)+(typeof callSecs!=='undefined'?callSecs:0); dataSave66(d); } }catch(e){}
+    return __ecu3.apply(this,arguments);
+  };
+}catch(e){}
+function openDataUsage66(){
+  var d=data66();
+  var old=$3('dataModal66'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='dataModal66';
+  var mins=Math.floor((d.callSecs||0)/60), secs=(d.callSecs||0)%60;
+  m.innerHTML='<div class="sheet"><h3 style="margin-bottom:8px">📊 '+L3('ডেটা ব্যবহার','Data Usage')+'</h3>'
+   +'<div class="bcRow65"><span style="flex:1">⬆️ '+L3('পাঠানো ডেটা','Data sent')+'</span><b>'+fmtBytes66(d.up||0)+'</b></div>'
+   +'<div class="bcRow65"><span style="flex:1">⬇️ '+L3('আসা ডেটা','Data received')+'</span><b>'+fmtBytes66(d.down||0)+'</b></div>'
+   +'<div class="bcRow65"><span style="flex:1">💬 '+L3('মেসেজ (পাঠানো/আসা)','Messages (sent/received)')+'</span><b>'+(d.msgsUp||0)+' / '+(d.msgsDown||0)+'</b></div>'
+   +'<div class="bcRow65"><span style="flex:1">📞 '+L3('কল','Calls')+'</span><b>'+(d.calls||0)+L3('টি','')+' • '+mins+L3(' মিনিট ',' min ')+secs+L3(' সে.',' s')+'</b></div>'
+   +'<p style="font-size:12px;color:var(--mut);line-height:1.55;margin-top:8px">'+L3('এই হিসাব শুধু এই ডিভাইসে, অ্যাপের ভেতরে গোনা — কল চলাকালীন মিডিয়া ডেটা (শব্দ/ভিডিও) এতে ধরা হয় না, ওটা নেটওয়ার্ক দিয়ে যায়।','Counted on this device inside the app only — live call media (audio/video) is not counted here; it flows over the network.')+'</p>'
+   +'<button class="btn-sm ghost" id="dataReset66" style="width:100%;margin-top:6px">🗑️ '+L3('হিসাব মুছুন','Reset counters')+'</button>'
+   +'<button class="btn-ghost" id="dataClose66" style="width:100%;margin-top:8px">'+L3('বন্ধ করুন','Close')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelector('#dataClose66').onclick=function(){ m.remove(); };
+  m.querySelector('#dataReset66').onclick=function(){ dataSave66({since:Date.now()}); m.remove(); openDataUsage66(); toast('📊 '+L3('হিসাব মোছা হয়েছে','Counters reset')); };
+}
+
+/* ---------- অ্যাপ লক (PIN) ---------- */
+if(S.appLock66===undefined) S.appLock66='';
+function showAppLock66(){
+  if(!S.appLock66) return;
+  try{ if(sessionStorage.getItem('ca_unlocked66')==='1') return; }catch(e){}
+  if($3('appLockScr66')) return;
+  var shell=$3('shell'); if(!shell) return;
+  var ov=document.createElement('div'); ov.id='appLockScr66';
+  ov.style.cssText='position:absolute;inset:0;background:var(--bg,#eef3f7);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center';
+  ov.innerHTML='<div style="font-size:52px">🔒</div><div style="font-weight:800;font-size:19px">'+L3('অ্যাপ লক করা','App Locked')+'</div>'
+   +'<div style="color:var(--mut);font-size:13.5px">'+L3('খুলতে আপনার ৪ সংখ্যার PIN দিন','Enter your 4-digit PIN to open')+'</div>'
+   +'<input type="password" id="appLockIn66" inputmode="numeric" maxlength="4" style="font-size:24px;text-align:center;letter-spacing:10px;padding:12px;border:2px solid rgba(0,0,0,.2);border-radius:14px;width:190px" placeholder="••••">'
+   +'<button class="btn-main" id="appLockOk66" style="width:190px">🔓 '+L3('খুলুন','Unlock')+'</button>';
+  shell.appendChild(ov);
+  var tryUnlock=function(){
+    var v=(ov.querySelector('#appLockIn66').value||'').trim();
+    if(hash66(v)===S.appLock66){ try{ sessionStorage.setItem('ca_unlocked66','1'); }catch(e){} ov.remove(); toast('🔓 '+L3('স্বাগতম!','Welcome!')); }
+    else { toast('❌ '+L3('ভুল PIN','Wrong PIN')); ov.querySelector('#appLockIn66').value=''; }
+  };
+  ov.querySelector('#appLockOk66').onclick=tryUnlock;
+  ov.querySelector('#appLockIn66').addEventListener('keydown',function(e){ if(e.key==='Enter') tryUnlock(); });
+}
+var hiddenAt66=0;
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){ hiddenAt66=Date.now(); }
+  else if(hiddenAt66&&Date.now()-hiddenAt66>5*60000&&S.appLock66){ try{ sessionStorage.removeItem('ca_unlocked66'); }catch(e){} showAppLock66(); }
+});
+async function appLockMenu66(){
+  if(!S.appLock66){
+    var vals=await sheetInput62({title:'🔒 '+L3('অ্যাপ লক সেট করুন','Set App Lock'),fields:[{label:L3('নতুন ৪ সংখ্যার PIN','New 4-digit PIN')},{label:L3('আবার PIN দিন (নিশ্চিত)','Repeat PIN (confirm)')}],ok:L3('সেট করুন','Set')});
+    if(!vals) return;
+    var p1=(vals[0]||'').trim(), p2=(vals[1]||'').trim();
+    if(!/^\d{4}$/.test(p1)){ toast(L3('PIN হতে হবে ঠিক ৪টি সংখ্যা','PIN must be exactly 4 digits')); return; }
+    if(p1!==p2){ toast('❌ '+L3('দুটো PIN মেলেনি','PINs do not match')); return; }
+    S.appLock66=hash66(p1); save(); toast('🔒 '+L3('অ্যাপ লক চালু হয়েছে — পরের বার খুলতে PIN লাগবে','App lock on — PIN needed next launch'));
+    return;
+  }
+  var pick=await sheetChoice62({title:'🔒 '+L3('অ্যাপ লক','App Lock'),options:[
+    {label:'🔑 '+L3('PIN বদলান','Change PIN'),value:'change'},
+    {label:'🔓 '+L3('লক বন্ধ করুন','Turn lock off'),value:'off'},
+    {label:L3('বাতিল','Cancel'),value:'x'}]});
+  if(pick!=='change'&&pick!=='off') return;
+  var cur=await sheetInput62({title:'🔒 '+L3('বর্তমান PIN দিন','Enter current PIN'),fields:[{label:L3('বর্তমান PIN','Current PIN')}],ok:L3('ঠিক আছে','OK')});
+  if(!cur||hash66((cur[0]||'').trim())!==S.appLock66){ toast('❌ '+L3('ভুল PIN','Wrong PIN')); return; }
+  if(pick==='off'){ S.appLock66=''; save(); toast('🔓 '+L3('অ্যাপ লক বন্ধ হয়েছে','App lock off')); return; }
+  var nv=await sheetInput62({title:'🔑 '+L3('নতুন PIN দিন','New PIN'),fields:[{label:L3('নতুন ৪ সংখ্যার PIN','New 4-digit PIN')}],ok:L3('সেভ করুন','Save')});
+  if(!nv) return;
+  var np=(nv[0]||'').trim();
+  if(!/^\d{4}$/.test(np)){ toast(L3('PIN হতে হবে ঠিক ৪টি সংখ্যা','PIN must be exactly 4 digits')); return; }
+  S.appLock66=hash66(np); save(); toast('🔑 '+L3('PIN বদলানো হয়েছে','PIN changed'));
+}
+
+/* ---------- আপডেট ব্যানার (APK) ---------- */
+var LATEST_APK66='1.2';
+function checkUpdate66(){
+  try{
+    var mm=(navigator.userAgent||'').match(/CallChatApp\/(\d+)\.(\d+)/);
+    if(!mm) return;
+    var cur=parseFloat(mm[1]+'.'+mm[2]), latest=parseFloat(LATEST_APK66);
+    if(!(cur<latest)) return;
+    if($3('updBanner66')) return;
+    var shell=$3('shell'); if(!shell) return;
+    var b=document.createElement('div'); b.id='updBanner66';
+    b.style.cssText='background:#0b5cad;color:#fff;padding:10px 14px;font-size:13.5px;display:flex;gap:10px;align-items:center;z-index:61';
+    b.innerHTML='<span style="flex:1">🆕 '+L3('Call All-এর নতুন APK এসেছে (v','A new Call All APK is available (v')+LATEST_APK66+') — '+L3('নতুন ফিচার পেতে আপডেট করুন।','update for the newest features.')+'</span>'
+     +'<a href="'+location.origin+'/CallAll.apk" style="background:#fff;color:#0b5cad;border-radius:8px;padding:5px 12px;font-weight:800;text-decoration:none">'+L3('ডাউনলোড','Download')+'</a>'
+     +'<button id="updX66" style="background:rgba(255,255,255,.25);color:#fff;border:none;border-radius:8px;padding:5px 10px;cursor:pointer">✕</button>';
+    shell.prepend(b);
+    b.querySelector('#updX66').onclick=function(){ b.remove(); };
+  }catch(e){}
+}
+
+/* ---------- প্রতারণা সতর্কতা (নতুন চ্যাটে একবার) ---------- */
+if(!S.scamSeen66) S.scamSeen66={};
+try{
+  var __oc3=openChat;
+  openChat=function(key){
+    var r=__oc3.apply(this,arguments);
+    try{ buildSelectBtn66(); }catch(e){}
+    try{
+      var old=$3('scamBar66'); if(old) old.remove();
+      var c=contactByKey(key);
+      var arr=S.chats[key]||[];
+      if(c&&!c.demo&&arr.length===0&&!S.scamSeen66[key]){
+        var cw=$3('chatWin'); if(!cw) return r;
+        var bar=document.createElement('div'); bar.id='scamBar66';
+        bar.style.cssText='background:#fff7e0;border-bottom:1px solid #f0d48a;color:#664d03;font-size:12.5px;padding:8px 12px;line-height:1.55;display:flex;gap:8px;align-items:flex-start';
+        bar.innerHTML='<span style="flex:1">🛡️ '+L3('নিরাপত্তা টিপ: অপরিচিত কেউ টাকা, OTP বা পাসওয়ার্ড চাইলে কখনো দেবেন না। সন্দেহ হলে ব্লক করুন।','Safety tip: never share money, OTPs or passwords with strangers. Block if suspicious.')+'</span><button id="scamX66" style="background:none;border:none;font-size:15px;cursor:pointer">✕</button>';
+        var head=$3('chatHead');
+        if(head&&head.parentNode) head.parentNode.insertBefore(bar,head.nextSibling); else cw.prepend(bar);
+        bar.querySelector('#scamX66').onclick=function(){ S.scamSeen66[key]=1; save(); bar.remove(); };
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- ICE ব্যর্থতায় আবার চেষ্টা (PeerJS পথে সহায়তা) ---------- */
+try{
+  var __wm3=wireMediaCall;
+  wireMediaCall=function(call,key,name){
+    var r=__wm3(call,key,name);
+    try{
+      var pc=call&&(call.peerConnection||call.pc);
+      if(pc&&pc.addEventListener&&!pc._ice66){
+        pc._ice66=true;
+        pc.addEventListener('iceconnectionstatechange',function(){
+          try{
+            if(pc.iceConnectionState==='failed'){ if(pc.restartIce) pc.restartIce(); toast('🔄 '+L3('সংযোগ কেটে গেছে — আবার যুক্ত করার চেষ্টা চলছে','Connection dropped — trying to reconnect')); }
+            else if(pc.iceConnectionState==='disconnected'){ toast('🔄 '+L3('নেটওয়ার্ক বদলাচ্ছে — কল ধরে রাখার চেষ্টা চলছে','Network changing — holding the call')); }
+          }catch(e){}
+        });
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- Item: সিনেমা অফলাইন ক্যাশ + সাবটাইটেল ---------- */
+var cinBlobUrls66={};
+function cinEntry66(id){ try{ return (window.__v65&&__v65.CINEMA65||[]).find(function(m){ return m.id===id; }); }catch(e){ return null; } }
+async function applyCinOffline66(id){
+  var info=S.cinDl66[id]; if(!info) return;
+  var m=cinEntry66(id); if(!m) return;
+  try{
+    var blob=await mediaGet('cin66:'+id);
+    if(!blob) return;
+    if(!m._origMp4) m._origMp4=m.mp4;
+    if(cinBlobUrls66[id]) { try{ URL.revokeObjectURL(cinBlobUrls66[id]); }catch(e){} }
+    cinBlobUrls66[id]=URL.createObjectURL(blob);
+    m.mp4=cinBlobUrls66[id];
+  }catch(e){}
+}
+async function restoreCinDownloads66(){ for(var id in S.cinDl66){ await applyCinOffline66(id); } }
+async function downloadCin66(id){
+  var m=cinEntry66(id); if(!m||!m.mp4){ toast(L3('এই টাইটেলের ডাউনলোডযোগ্য ফাইল নেই','No downloadable file for this title')); return; }
+  var src=(m._origMp4||m.mp4);
+  toast('⬇️ '+L3('ডাউনলোড হচ্ছে… বড় ফাইলে সময় লাগতে পারে','Downloading… large files take time'));
+  try{
+    var r=await fetch(src);
+    if(!r.ok) throw new Error('http '+r.status);
+    var blob=await r.blob();
+    await mediaPut('cin66:'+id,blob);
+    S.cinDl66[id]={size:blob.size,ts:Date.now()};
+    save();
+    await applyCinOffline66(id);
+    toast('✅ '+L3('ডাউনলোড হয়েছে — এখন অফলাইনেও চলবে','Downloaded — now plays offline'));
+    refreshCinDl66(true);
+  }catch(e){ toast('❌ '+L3('ডাউনলোড হয়নি — নেটওয়ার্ক দেখে আবার চেষ্টা করুন','Download failed — check network and retry')); }
+}
+async function deleteCinDl66(id){
+  var m=cinEntry66(id);
+  try{ await mediaDel('cin66:'+id); }catch(e){}
+  delete S.cinDl66[id]; save();
+  if(m&&m._origMp4){ m.mp4=m._origMp4; delete m._origMp4; }
+  if(cinBlobUrls66[id]){ try{ URL.revokeObjectURL(cinBlobUrls66[id]); }catch(e){} delete cinBlobUrls66[id]; }
+  toast('🗑️ '+L3('ডাউনলোড মোছা হয়েছে','Download deleted'));
+  refreshCinDl66(true);
+}
+var lastCinId66='';
+function refreshCinDl66(force){
+  try{
+    var modal=$3('cinemaModal65'); if(!modal||!modal.classList.contains('open')) return;
+    var cur=window.__v65&&__v65.cin65?__v65.cin65.cur:null;
+    if(!cur) return;
+    if(!force&&cur.id===lastCinId66&&$3('cinDl66')) return;
+    lastCinId66=cur.id;
+    var sheet=modal.querySelector('.sheet'); if(!sheet) return;
+    var box=$3('cinDl66');
+    if(!box){ box=document.createElement('div'); box.id='cinDl66'; box.style.cssText='margin-top:10px;border-top:1px dashed rgba(0,0,0,.15);padding-top:10px'; sheet.appendChild(box); }
+    var info=S.cinDl66[cur.id];
+    var h='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
+    if(info){
+      h+='<span style="font-size:12.5px;font-weight:700">📴 '+L3('ডাউনলোড করা আছে','Downloaded')+' ('+fmtBytes66(info.size)+')</span>'
+       +'<button class="btn-sm" id="cinPlayOff66">▶️ '+L3('অফলাইনে দেখুন','Play offline')+'</button>'
+       +'<button class="btn-sm ghost" id="cinDelDl66">🗑️ '+L3('মুছুন','Delete')+'</button>';
+    } else if(cur.mp4){
+      h+='<button class="btn-sm" id="cinDlBtn66">⬇️ '+L3('অফলাইনের জন্য ডাউনলোড','Download for offline')+'</button>'
+       +'<span style="font-size:12px;color:var(--mut)">'+L3('সাইজ ডাউনলোডের পর দেখা যাবে','Size shows after download')+'</span>';
+    } else {
+      h+='<span style="font-size:12px;color:var(--mut)">'+L3('এই টাইটেলটি HLS স্ট্রিম — অফলাইন ডাউনলোড হয় না।','This title is an HLS stream — offline download is not available.')+'</span>';
+    }
+    if(cur.id==='notld'){
+      h+='<button class="btn-sm ghost" id="cinSubBtn66">💬 '+L3('সাবটাইটেল: ইংরেজি (স্বয়ংক্রিয়)','Subtitles: English (auto)')+'</button>';
+    }
+    h+='</div>';
+    box.innerHTML=h;
+    var db=$3('cinDlBtn66'); if(db) db.onclick=function(){ downloadCin66(cur.id); };
+    var pb=$3('cinPlayOff66'); if(pb) pb.onclick=function(){ try{ __v65.cinLoad65('mp4'); var v=$3('cinemaVid65'); if(v){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } }catch(e){} };
+    var xb=$3('cinDelDl66'); if(xb) xb.onclick=function(){ deleteCinDl66(cur.id); };
+    var sb=$3('cinSubBtn66'); if(sb) sb.onclick=function(){ toggleCinSub66(cur); };
+  }catch(e){}
+}
+setInterval(function(){ refreshCinDl66(false); },900);
+var cinSubUrl66='';
+async function toggleCinSub66(m){
+  var v=$3('cinemaVid65'); if(!v) return;
+  var existing=v.querySelector('track');
+  if(existing){ existing.remove(); toast('💬 '+L3('সাবটাইটেল বন্ধ','Subtitles off')); return; }
+  try{
+    if(!cinSubUrl66){
+      var r=await fetch('https://archive.org/download/NightOfTheLivingDead720p1968/NightOfLivingDead720p.asr.srt');
+      if(!r.ok) throw new Error('http '+r.status);
+      var srt=await r.text();
+      var vtt='WEBVTT\n\n'+srt.replace(/\r\n/g,'\n').replace(/(\d{2}:\d{2}:\d{2}),(\d{2,3})/g,'$1.$2');
+      cinSubUrl66=URL.createObjectURL(new Blob([vtt],{type:'text/vtt'}));
+    }
+    var tr=document.createElement('track');
+    tr.kind='subtitles'; tr.label='English (auto)'; tr.srclang='en'; tr.src=cinSubUrl66; tr.default=true;
+    v.appendChild(tr);
+    setTimeout(function(){ try{ if(v.textTracks&&v.textTracks[0]) v.textTracks[0].mode='showing'; }catch(e){} },300);
+    toast('💬 '+L3('সাবটাইটেল চালু (ইংরেজি, স্বয়ংক্রিয়ভাবে তৈরি — ভুল থাকতে পারে)','Subtitles on (English, auto-generated — may have errors)'));
+  }catch(e){ toast('❌ '+L3('সাবটাইটেল আনা যায়নি','Could not load subtitles')); }
+}
+/* ক্রিয়েটর আপলোডে অধিকার-ঘোষণা */
+try{
+  var __hu3=handleUpload;
+  handleUpload=async function(file,kind){
+    if(!file) return;
+    var pick=await sheetChoice62({title:'⚖️ '+L3('অধিকার নিশ্চিত করুন','Confirm rights'),options:[
+      {label:'✅ '+L3('আমি নিশ্চিত করছি — এই ভিডিওর অধিকার আমার আছে অথবা এটি পাবলিক ডোমেইন','I confirm — I own the rights to this video or it is public domain'),value:'ok'},
+      {label:L3('বাতিল','Cancel'),value:'x'}]});
+    if(pick!=='ok'){ toast(L3('আপলোড বাতিল — অধিকার নিশ্চিত করা হয়নি','Upload cancelled — rights not confirmed')); return; }
+    return __hu3(file,kind);
+  };
+}catch(e){}
+
+/* ---------- গ্রুপ অ্যাডমিন ব্যবস্থাপনা + ইনভাইট লিংক ---------- */
+function grpAdmins66(g){ var a=S.grpAdmins66[g.id]; if(a&&a.length) return a; return (g.members&&g.members[0])?[g.members[0].key]:[]; }
+function isGrpAdmin66(g,key){ return grpAdmins66(g).indexOf(key||myKey())>=0; }
+function broadcastGrp66(g,extra){
+  var payload={type:'gadmin66',gid:g.id,members:g.members,admins:grpAdmins66(g),adminOnly:!!g.adminOnly66,from:myInfo()};
+  if(extra) for(var k in extra) payload[k]=extra[k];
+  var targets={};
+  (g.members||[]).forEach(function(mb){ targets[mb.key]=1; });
+  if(extra&&extra.also) extra.also.forEach(function(k2){ targets[k2]=1; });
+  Object.keys(targets).forEach(function(k3){ if(k3===myKey()) return; var c=contactByKey(k3); if(c&&!c.demo){ try{ sendTo(k3,payload); }catch(e){} } });
+}
+function applyGrpAdmin66(d){
+  try{
+    var g=groupById(d.gid); if(!g) return;
+    if(d.members){
+      var meIn=d.members.some(function(mb){ return mb.key===myKey(); });
+      if(!meIn){
+        S.groups=S.groups.filter(function(x){ return x.id!==g.id; });
+        delete S.grpAdmins66[g.id];
+        save(); renderAll();
+        toast('🚪 '+L3('আপনাকে "'+g.name+'" গ্রুপ থেকে সরানো হয়েছে','You were removed from "'+g.name+'"'));
+        return;
+      }
+      g.members=d.members;
+    }
+    if(d.admins) S.grpAdmins66[g.id]=d.admins;
+    if(d.adminOnly!==undefined) g.adminOnly66=!!d.adminOnly;
+    save(); renderAll();
+    var gm=$3('grpInfoModal59');
+    if(gm&&gm.classList.contains('open')&&typeof renderGrpInfo59==='function'){ renderGrpInfo59(); injectGrpAdmin66(); }
+  }catch(e){}
+}
+function applyGrpJoin66(key,d){
+  try{
+    var g=groupById(d.gid); if(!g||!d.from) return;
+    if(g.members.some(function(mb){ return mb.key===key; })) return;
+    g.members.push({key:key,name:d.from.name||key});
+    save(); renderAll();
+    try{ sendTo(key,{type:'group',group:g,from:myInfo()}); }catch(e){}
+    broadcastGrp66(g);
+    toast('👋 '+L3((d.from.name||'')+' গ্রুপে যোগ দিয়েছেন','joined the group'));
+  }catch(e){}
+}
+var grpShown66=30;
+function injectGrpAdmin66(){
+  var g=(typeof activeGroup!=='undefined')?activeGroup:null; if(!g) return;
+  var sh=$3('grpInfoSheet59'); if(!sh) return;
+  var old=$3('grpAdminSec66'); if(old) old.remove();
+  var sec=document.createElement('div'); sec.id='grpAdminSec66'; sec.style.cssText='margin-top:14px;border-top:1px dashed rgba(0,0,0,.15);padding-top:12px';
+  var admins=grpAdmins66(g);
+  var iAmAdmin=isGrpAdmin66(g);
+  var rows=g.members.slice(0,grpShown66).map(function(mb){
+    var isAd=admins.indexOf(mb.key)>=0;
+    var btns='';
+    if(iAmAdmin&&mb.key!==myKey()){
+      btns='<button class="btn-sm ghost" data-grm66="'+esc(mb.key)+'">'+L3('বাদ দিন','Remove')+'</button> '
+        +(isAd?'<button class="btn-sm ghost" data-gunadm66="'+esc(mb.key)+'">'+L3('অ্যাডমিন সরান','Un-admin')+'</button>':'<button class="btn-sm ghost" data-gadm66="'+esc(mb.key)+'">'+L3('অ্যাডমিন করুন','Make admin')+'</button>');
+    }
+    return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0"><span style="flex:1;font-size:13.5px">'+esc(mb.name)+(mb.key===myKey()?' ('+L3('আপনি','You')+')':'')+(isAd?' 👑':'')+'</span>'+btns+'</div>';
+  }).join('');
+  var moreBtn=g.members.length>grpShown66?'<button class="btn-sm ghost" id="grpMore66" style="width:100%;margin-top:6px">'+L3('আরও সদস্য দেখুন','Show more members')+' ('+(g.members.length-grpShown66)+')</button>':'';
+  sec.innerHTML='<div style="font-weight:700;margin-bottom:6px">🛡️ '+L3('সদস্য ব্যবস্থাপনা','Member Management')+(iAmAdmin?'':' — '+L3('শুধু অ্যাডমিন বদলাতে পারে','admins only'))+'</div>'
+   +rows+moreBtn
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'
+   +'<button class="btn-sm" id="grpInvite66">🔗 '+L3('ইনভাইট লিংক','Invite Link')+'</button>'
+   +(iAmAdmin?'<button class="btn-sm ghost" id="grpAdminOnly66">'+(g.adminOnly66?'📢 '+L3('সবাই মেসেজ পাঠাতে পারে (এখন অ্যাডমিন-শুধু)','Everyone can post (now admin-only)'):'📢 '+L3('শুধু অ্যাডমিন মেসেজ পাঠাবে','Admin-only posting'))+'</button>':'')
+   +'</div>';
+  sh.appendChild(sec);
+  var mb2=$3('grpMore66'); if(mb2) mb2.onclick=function(){ grpShown66+=30; injectGrpAdmin66(); };
+  var iv=$3('grpInvite66'); if(iv) iv.onclick=function(){ grpInviteLink66(g); };
+  var ao=$3('grpAdminOnly66'); if(ao) ao.onclick=function(){
+    g.adminOnly66=!g.adminOnly66; save(); broadcastGrp66(g); injectGrpAdmin66();
+    toast(g.adminOnly66?'📢 '+L3('এখন শুধু অ্যাডমিন মেসেজ পাঠাতে পারবে','Admin-only posting on'):'📢 '+L3('এখন সবাই মেসেজ পাঠাতে পারবে','Everyone can post now'));
+  };
+  sec.querySelectorAll('[data-grm66]').forEach(function(b){ b.onclick=function(){
+    var k=b.getAttribute('data-grm66');
+    g.members=g.members.filter(function(mb){ return mb.key!==k; });
+    S.grpAdmins66[g.id]=grpAdmins66(g).filter(function(a){ return a!==k; });
+    save(); broadcastGrp66(g,{also:[k]}); renderGrpInfo59(); injectGrpAdmin66(); renderAll();
+    toast('🚪 '+L3('সদস্য সরানো হয়েছে','Member removed'));
+  }; });
+  sec.querySelectorAll('[data-gadm66]').forEach(function(b){ b.onclick=function(){
+    var a=grpAdmins66(g).slice(); a.push(b.getAttribute('data-gadm66')); S.grpAdmins66[g.id]=a; save(); broadcastGrp66(g); renderGrpInfo59(); injectGrpAdmin66();
+    toast('👑 '+L3('নতুন অ্যাডমিন করা হয়েছে','New admin added'));
+  }; });
+  sec.querySelectorAll('[data-gunadm66]').forEach(function(b){ b.onclick=function(){
+    S.grpAdmins66[g.id]=grpAdmins66(g).filter(function(a){ return a!==b.getAttribute('data-gunadm66'); }); save(); broadcastGrp66(g); renderGrpInfo59(); injectGrpAdmin66();
+    toast('👑 '+L3('অ্যাডমিন সরানো হয়েছে','Admin removed'));
+  }; });
+}
+async function grpInviteLink66(g){
+  var payload={gid:g.id,name:g.name,by:myKey(),byName:S.profile?S.profile.name:''};
+  var link=location.origin+location.pathname+'#join='+btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  var copied=false;
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(link); copied=true; } }catch(e){}
+  if(copied){ toast('🔗 '+L3('ইনভাইট লিংক কপি হয়েছে','Invite link copied')); return; }
+  await sheetInput62({title:'🔗 '+L3('ইনভাইট লিংক (কপি করে পাঠান)','Invite link (copy & send)'),fields:[{label:L3('লিংক','Link'),value:link}],ok:L3('ঠিক আছে','OK')});
+}
+function checkJoinLink66(){
+  try{
+    if(!location.hash||location.hash.indexOf('#join=')!==0) return;
+    var payload=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+    history.replaceState(null,'',location.pathname+location.search);
+    if(!payload||!payload.gid||!S.profile) return;
+    if(groupById(payload.gid)) return;
+    sheetChoice62({title:'👨‍👩‍👧‍👦 '+L3('গ্রুপে যোগ দেবেন?','Join group?'),options:[
+      {label:'✅ "'+(payload.name||'')+'" — '+L3('যোগ দিন','Join'),value:'join'},
+      {label:L3('না','No'),value:'no'}]}).then(function(pick){
+      if(pick!=='join') return;
+      var g={id:payload.gid,name:payload.name||'Group',members:[{key:payload.by,name:payload.byName||payload.by},{key:myKey(),name:S.profile.name}]};
+      S.groups.push(g); save(); renderAll();
+      try{ sendTo(payload.by,{type:'gjoin66',gid:payload.gid,from:myInfo()}); }catch(e){}
+      toast('👋 '+L3('গ্রুপে যোগ দিয়েছেন — সদস্য তালিকা সিঙ্ক হলে পুরো তালিকা আসবে','Joined — the full member list arrives when it syncs'));
+    });
+  }catch(e){}
+}
+/* অ্যাডমিন-শুধু মোডে পাঠানো আটকানো */
+try{
+  var __sgm3=sendGroupMsg;
+  sendGroupMsg=function(kind,text){
+    if(typeof activeGroup!=='undefined'&&activeGroup&&activeGroup.adminOnly66&&!isGrpAdmin66(activeGroup)){ toast('📢 '+L3('এই গ্রুপে শুধু অ্যাডমিন মেসেজ পাঠাতে পারে','Only admins can post in this group')); return; }
+    return __sgm3(kind,text);
+  };
+  var __sk3=sendKind;
+  sendKind=function(kind,text,extra){
+    if(typeof activeGroup!=='undefined'&&activeGroup&&activeGroup.adminOnly66&&!isGrpAdmin66(activeGroup)){ toast('📢 '+L3('এই গ্রুপে শুধু অ্যাডমিন মেসেজ পাঠাতে পারে','Only admins can post in this group')); return; }
+    return __sk3(kind,text,extra);
+  };
+}catch(e){}
+try{
+  var __ogi3=openGrpInfo59;
+  openGrpInfo59=function(){ var r=__ogi3.apply(this,arguments); grpShown66=30; setTimeout(injectGrpAdmin66,30); return r; };
+}catch(e){}
+
+/* ---------- মাল্টি-সিলেক্ট + ফরোয়ার্ড ---------- */
+var sel66={on:false,set:{}};
+function selCid66(){ try{ return currentChatId(); }catch(e){ return null; } }
+function applySelectMarks66(){
+  try{
+    var box=$3('msgs'); if(!box) return;
+    var cid=selCid66(); if(!cid) return;
+    var arr=S.chats[cid]||[];
+    box.querySelectorAll('.msg').forEach(function(el,idx){
+      var on=!!sel66.set[idx];
+      el.style.outline=on?'2px solid #0096e6':'';
+      el.style.background=on?'rgba(0,150,230,.13)':'';
+      var tg=el.querySelector('.selTick66');
+      if(on&&!tg){ tg=document.createElement('span'); tg.className='selTick66'; tg.textContent='☑️'; tg.style.cssText='position:absolute;top:2px;left:4px;font-size:13px'; el.appendChild(tg); }
+      if(!on&&tg) tg.remove();
+    });
+    renderSelBar66();
+  }catch(e){}
+}
+function renderSelBar66(){
+  var bar=$3('selBar66');
+  var n=Object.keys(sel66.set).length;
+  if(!sel66.on||!n){ if(bar) bar.remove(); return; }
+  var cw=$3('chatWin'); if(!cw) return;
+  if(!bar){
+    bar=document.createElement('div'); bar.id='selBar66';
+    bar.style.cssText='display:flex;gap:7px;align-items:center;padding:8px 10px;background:#0b5cad;color:#fff;flex-wrap:wrap';
+    cw.appendChild(bar);
+  }
+  bar.innerHTML='<b style="flex:1">'+n+' '+L3('টি বাছাই করা','selected')+'</b>'
+   +'<button class="btn-sm" data-selact66="fwd">↪️ '+L3('ফরোয়ার্ড','Forward')+'</button>'
+   +'<button class="btn-sm" data-selact66="copy">📋 '+L3('কপি','Copy')+'</button>'
+   +'<button class="btn-sm" data-selact66="del">🗑️ '+L3('মুছুন','Delete')+'</button>'
+   +'<button class="btn-sm ghost" data-selact66="x">✕</button>';
+  bar.querySelectorAll('[data-selact66]').forEach(function(b){ b.onclick=function(){ selAction66(b.getAttribute('data-selact66')); }; });
+}
+function selAction66(act){
+  var cid=selCid66(); if(!cid) return;
+  var arr=S.chats[cid]||[];
+  var idxs=Object.keys(sel66.set).map(Number).sort(function(a,b){ return a-b; });
+  if(act==='x'){ sel66.on=false; sel66.set={}; applySelectMarks66(); return; }
+  if(act==='del'){
+    idxs.slice().reverse().forEach(function(i){ arr.splice(i,1); });
+    save(); sel66.set={}; renderMsgs(); renderChatList(); toast('🗑️ '+L3('মোছা হয়েছে','Deleted')); return;
+  }
+  if(act==='copy'){
+    var txt=idxs.map(function(i){ var m=arr[i]; return m&&(m.kind==='text'||!m.kind)?(m.text||''):''; }).filter(Boolean).join('\n');
+    if(txt&&navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast('📋 '+L3('কপি হয়েছে','Copied')); });
+    else toast(L3('কপি করার মতো টেক্সট নেই','No text to copy'));
+    return;
+  }
+  if(act==='fwd'){
+    var opts=[];
+    try{ allContacts().forEach(function(c){ if(c.key!==myKey()) opts.push({label:'👤 '+c.name,value:'u:'+c.key}); }); }catch(e){}
+    (S.groups||[]).forEach(function(g){ opts.push({label:'👨‍👩‍👧‍👦 '+g.name,value:'g:'+g.id}); });
+    if(!opts.length){ toast(L3('ফরোয়ার্ড করার জায়গা নেই','Nowhere to forward')); return; }
+    sheetChoice62({title:'↪️ '+L3('কোথায় ফরোয়ার্ড করবেন?','Forward to…'),options:opts}).then(function(pick){
+      if(!pick) return;
+      var msgs=idxs.map(function(i){ return arr[i]; }).filter(Boolean);
+      forwardMsgs66(pick,msgs);
+      sel66.set={}; applySelectMarks66();
+    });
+  }
+}
+function forwardMsgs66(target,msgs){
+  var isGrp=target.indexOf('g:')===0;
+  var tkey=isGrp?target.slice(2):target.slice(2);
+  var sent=0;
+  msgs.forEach(function(m){
+    if(!m) return;
+    var kind=m.kind||'text';
+    if(['text','sticker','gift','file','image','audio'].indexOf(kind)<0) return;
+    var nm={from:'me',kind:kind,text:m.text||'',ts:Date.now()+sent,fwd:1};
+    if(m.file) nm.file=m.file;
+    if(m.gift) nm.gift=m.gift;
+    if(isGrp){
+      nm.who=S.profile.name;
+      pushMsg('grp:'+tkey,nm);
+      var g=groupById(tkey);
+      if(g) g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:g,msg:{kind:kind,text:nm.text,ts:nm.ts,who:S.profile.name,fwd:1,file:m.file,gift:m.gift},from:myInfo()}); });
+    } else {
+      pushMsg(tkey,nm);
+      var c=contactByKey(tkey);
+      if(c&&!c.demo) sendTo(tkey,{type:'msg',kind:kind,text:nm.text,ts:nm.ts,fwd:1,file:m.file,gift:m.gift,from:myInfo()});
+      if(c&&c.demo) { try{ demoReply(c); }catch(e){} }
+    }
+    sent++;
+  });
+  save(); renderChatList();
+  toast('↪️ '+sent+L3('টি মেসেজ ফরোয়ার্ড হয়েছে',' messages forwarded'));
+}
+try{
+  var __rc3=receiveMsg;
+  receiveMsg=function(key,d){
+    var r=__rc3(key,d);
+    try{
+      if(d&&(d.fwd||d.gift)){
+        var arr=S.chats[key]||[];
+        for(var i=arr.length-1;i>=0;i--){ var m=arr[i]; if(m.from==='them'&&m.ts===d.ts){ if(d.fwd) m.fwd=1; if(d.gift){ m.gift=d.gift; addGift66(d.gift,d.from); } save(); break; } }
+      }
+    }catch(e){}
+    return r;
+  };
+  var __rgm3=receiveGroupMsg;
+  receiveGroupMsg=function(d){
+    var r=__rgm3(d);
+    try{
+      if(d&&d.msg&&(d.msg.fwd||d.msg.gift)){
+        var g=groupById(d.group?d.group.id:''); if(!g) return r;
+        var arr=S.chats['grp:'+g.id]||[];
+        for(var i=arr.length-1;i>=0;i--){ var m=arr[i]; if(m.from==='them'&&m.ts===d.msg.ts){ if(d.msg.fwd) m.fwd=1; if(d.msg.gift) m.gift=d.msg.gift; save(); break; } }
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+function buildSelectBtn66(){
+  var bar=$3('extraTools'); if(!bar||$3('xtSelect66')) return;
+  var b=document.createElement('button'); b.className='mact'; b.id='xtSelect66'; b.textContent='☑️ '+L3('বাছুন','Select');
+  b.onclick=function(){
+    sel66.on=!sel66.on; sel66.set={};
+    b.textContent=sel66.on?'☑️ '+L3('বাছাই চলছে…','Selecting…'):'☑️ '+L3('বাছুন','Select');
+    if(sel66.on) toast(L3('মেসেজে চাপ দিয়ে বাছুন','Tap messages to select'));
+    applySelectMarks66();
+  };
+  bar.appendChild(b);
+  var gb=document.createElement('button'); gb.className='mact'; gb.id='xtGift66'; gb.textContent='🎁 '+L3('গিফট','Gift');
+  gb.onclick=function(){ openGiftPicker66(); };
+  bar.appendChild(gb);
+  var tb=document.createElement('button'); tb.className='mact'; tb.id='xtTone66'; tb.textContent='✨ '+L3('টোন','Tone');
+  tb.onclick=function(){ aiToneDraft66(); };
+  bar.appendChild(tb);
+  var gm=document.createElement('button'); gm.className='mact'; gm.id='xtGame66'; gm.textContent='🎮 '+L3('গেম','Game');
+  gm.onclick=function(){ gameChallengeMenu66(); };
+  bar.appendChild(gm);
+}
+try{
+  document.addEventListener('click',function(e){
+    if(!sel66.on) return;
+    var el=e.target&&e.target.closest?e.target.closest('.msg'):null;
+    if(!el) return;
+    var box=$3('msgs'); if(!box||!box.contains(el)) return;
+    var idx=Array.prototype.indexOf.call(box.querySelectorAll('.msg'),el);
+    if(idx<0) return;
+    if(sel66.set[idx]) delete sel66.set[idx]; else sel66.set[idx]=1;
+    e.preventDefault(); e.stopPropagation();
+    applySelectMarks66();
+  },true);
+}catch(e){}
+
+/* ---------- গিফট (ভার্চুয়াল, শুধু মজা — কোনো টাকা/ব্লকচেইন নয়) ---------- */
+if(!S.gifts66) S.gifts66=[];
+var GIFTS66=[{em:'🌹',anim:'bounce'},{em:'❤️',anim:'pulse'},{em:'🎂',anim:'bounce'},{em:'⭐',anim:'spin'},{em:'🐱',anim:'float'},{em:'🎁',anim:'pulse'},{em:'🦋',anim:'float'},{em:'🏆',anim:'bounce'}];
+var giftStyle66=document.createElement('style'); giftStyle66.id='giftStyle66';
+giftStyle66.textContent='@keyframes gfBounce66{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}} @keyframes gfPulse66{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}} @keyframes gfSpin66{from{transform:rotate(0)}to{transform:rotate(360deg)}} @keyframes gfFloat66{0%,100%{transform:translateX(0) rotate(-6deg)}50%{transform:translateX(5px) rotate(6deg)}} .giftEm66{display:inline-block;font-size:52px;line-height:1.15} .giftBounce66{animation:gfBounce66 1.1s ease-in-out infinite} .giftPulse66{animation:gfPulse66 1.2s ease-in-out infinite} .giftSpin66{animation:gfSpin66 2.6s linear infinite} .giftFloat66{animation:gfFloat66 2.2s ease-in-out infinite}';
+document.head.appendChild(giftStyle66);
+function giftAnimClass66(a){ return a==='spin'?'giftSpin66':(a==='pulse'?'giftPulse66':(a==='float'?'giftFloat66':'giftBounce66')); }
+function addGift66(gift,from){
+  if(!gift||!gift.em) return;
+  S.gifts66.unshift({em:gift.em,anim:gift.anim||'bounce',from:(from&&from.name)||'',ts:Date.now()});
+  if(S.gifts66.length>100) S.gifts66=S.gifts66.slice(0,100);
+  save();
+}
+function openGiftPicker66(){
+  if(!selCid66()){ toast(L3('আগে একটা চ্যাট খুলুন','Open a chat first')); return; }
+  sheetChoice62({title:'🎁 '+L3('গিফট পাঠান (শুধু মজা — কোনো টাকার মূল্য নেই)','Send a gift (just fun — no monetary value)'),options:GIFTS66.map(function(g,i){ return {label:g.em+' '+L3('গিফট','Gift'),value:String(i)}; })}).then(function(pick){
+    if(pick===null||pick===undefined) return;
+    var g=GIFTS66[+pick]; if(!g) return;
+    sendKind('gift','🎁 '+g.em,{gift:{em:g.em,anim:g.anim}});
+    toast('🎁 '+L3('গিফট পাঠানো হয়েছে','Gift sent'));
+  });
+}
+function openGiftCollection66(){
+  var old=$3('giftModal66'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='giftModal66';
+  var list=(S.gifts66||[]).map(function(g){
+    return '<div class="bcRow65"><span class="giftEm66 '+giftAnimClass66(g.anim)+'" style="font-size:34px">'+g.em+'</span><div style="flex:1"><div style="font-size:13.5px;font-weight:700">'+esc(g.from||'')+'</div><div style="font-size:11.5px;color:var(--mut)">'+fmtDay(g.ts)+'</div></div></div>';
+  }).join('');
+  m.innerHTML='<div class="sheet"><h3 style="margin-bottom:8px">🎁 '+L3('পাওয়া গিফট','Gifts Received')+'</h3>'
+   +'<p style="font-size:12.5px;color:var(--mut);line-height:1.55">'+L3('এগুলো শুধু অ্যাপের ভেতরের মজার গিফট — কোনো টাকার মূল্য নেই, কেনা-বেচা হয় না।','These are just for fun inside the app — no monetary value, no buying or selling.')+'</p>'
+   +(list||'<p style="color:var(--mut);font-size:13.5px">'+L3('এখনো কোনো গিফট পাননি — বন্ধুদের পাঠাতে বলুন!','No gifts yet — ask friends to send some!')+'</p>')
+   +'<button class="btn-ghost" id="giftClose66" style="width:100%;margin-top:10px">'+L3('বন্ধ করুন','Close')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelector('#giftClose66').onclick=function(){ m.remove(); };
+}
+
+/* ---------- ভয়েস মেসেজ প্লেয়ার (সিক বার + আসল পিকসের চেষ্টা) ---------- */
+function enhanceAudioMsgs66(){
+  try{
+    var box=$3('msgs'); if(!box) return;
+    var cid=selCid66(); if(!cid) return;
+    var arr=S.chats[cid]||[];
+    box.querySelectorAll('.msg').forEach(function(el,idx){
+      var m=arr[idx]; if(!m||m.kind!=='audio'||!m.text) return;
+      var au=el.querySelector('audio'); if(!au||el.querySelector('.vp66')) return;
+      au.style.display='none';
+      var wrap=document.createElement('div'); wrap.className='vp66';
+      wrap.style.cssText='display:flex;align-items:center;gap:8px;min-width:170px';
+      wrap.innerHTML='<button class="vpPlay66" style="width:36px;height:36px;border-radius:50%;background:#0096e6;color:#fff;border:none;font-size:15px;cursor:pointer;flex:0 0 auto">▶️</button>'
+       +'<div style="flex:1"><canvas class="vpCv66" width="120" height="26" style="width:100%;height:26px;display:block"></canvas>'
+       +'<input type="range" class="vpSeek66" min="0" max="1000" value="0" style="width:100%;height:18px;cursor:pointer"></div>'
+       +'<span class="vpTime66" style="font-size:11px;min-width:34px;text-align:right">0:00</span>';
+      au.parentNode.insertBefore(wrap,au);
+      var playB=wrap.querySelector('.vpPlay66'), seek=wrap.querySelector('.vpSeek66'), tm=wrap.querySelector('.vpTime66'), cv=wrap.querySelector('.vpCv66');
+      var fmt=function(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+      playB.onclick=function(ev){ ev.stopPropagation(); if(au.paused){ var pr=au.play(); if(pr&&pr.catch) pr.catch(function(){}); } else au.pause(); };
+      au.addEventListener('play',function(){ playB.textContent='⏸️'; });
+      au.addEventListener('pause',function(){ playB.textContent='▶️'; });
+      au.addEventListener('timeupdate',function(){ if(au.duration&&isFinite(au.duration)){ seek.value=Math.round(au.currentTime/au.duration*1000); tm.textContent=fmt(au.currentTime)+'/'+fmt(au.duration); } });
+      au.addEventListener('loadedmetadata',function(){ tm.textContent=fmt(au.duration); });
+      seek.addEventListener('input',function(){ if(au.duration&&isFinite(au.duration)){ au.currentTime=seek.value/1000*au.duration; } });
+      seek.addEventListener('click',function(ev){ ev.stopPropagation(); });
+      drawPeaks66(cv,au);
+    });
+  }catch(e){}
+}
+async function drawPeaks66(cv,au){
+  var cx=cv.getContext('2d'); if(!cx) return;
+  cx.fillStyle='rgba(120,140,160,.55)';
+  for(var i=0;i<24;i++){ var h=4+((i*37)%14); cx.fillRect(i*5,13-h/2,3,h); }
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC||!au.src||au.src.indexOf('data:')!==0) return;
+    var resp=await fetch(au.src); var buf=await resp.arrayBuffer();
+    var actx=new AC();
+    var audio=await actx.decodeAudioData(buf);
+    var data=audio.getChannelData(0), step=Math.max(1,Math.floor(data.length/24));
+    cx.clearRect(0,0,120,26); cx.fillStyle='rgba(0,110,190,.75)';
+    for(var j=0;j<24;j++){
+      var peak=0; for(var k=0;k<step;k+=Math.max(1,Math.floor(step/40))){ var v=Math.abs(data[j*step+k]||0); if(v>peak) peak=v; }
+      var hh=Math.max(2,Math.min(24,peak*26)); cx.fillRect(j*5,13-hh/2,3,hh);
+    }
+    try{ actx.close(); }catch(e){}
+  }catch(e){}
+}
+
+/* ---------- চ্যাট এক্সপোর্ট (.txt) ---------- */
+function exportChatPick66(){
+  var opts=[];
+  Object.keys(S.chats||{}).forEach(function(cid){
+    var a=S.chats[cid]||[]; if(!a.length) return;
+    var nm=cid;
+    try{ nm=(typeof chatName65==='function')?chatName65(cid):cid; }catch(e){}
+    opts.push({label:'💬 '+nm+' ('+a.length+')',value:cid});
+  });
+  if(!opts.length){ toast(L3('এক্সপোর্ট করার মতো চ্যাট নেই','No chats to export')); return; }
+  sheetChoice62({title:'📤 '+L3('কোন চ্যাট এক্সপোর্ট করবেন?','Export which chat?'),options:opts}).then(function(pick){
+    if(!pick) return;
+    var a=S.chats[pick]||[];
+    var nm=pick; try{ nm=(typeof chatName65==='function')?chatName65(pick):pick; }catch(e){}
+    var lines=['Call All — '+nm,'Exported: '+new Date().toLocaleString(),'----------------------------------------'];
+    a.forEach(function(m){
+      var who=m.from==='me'?(S.profile?S.profile.name:'Me'):(m.who||nm);
+      var body=m.kind==='image'?'[ছবি]':(m.kind==='audio'?'[ভয়েস মেসেজ]':(m.kind==='file'?('[ফাইল] '+(m.file?m.file.name:m.text||'')):(m.text||('['+m.kind+']'))));
+      lines.push('['+new Date(m.ts).toLocaleString()+'] '+who+': '+body);
+    });
+    if(dl66('chat-'+String(nm).replace(/[^\w\u0980-\u09FF-]+/g,'_')+'.txt',lines.join('\n'))) toast('📤 '+L3('এক্সপোর্ট হয়েছে','Exported'));
+  });
+}
+
+/* ---------- এনক্রিপ্ট করা ব্যাকআপ ---------- */
+function b64enc66(buf){ var u=new Uint8Array(buf),s=''; for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s); }
+function b64dec66(s){ var bin=atob(s),u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
+async function encKey66(pw,salt){
+  var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encBackupMenu66(){
+  var pick=await sheetChoice62({title:'🔐 '+L3('এনক্রিপ্ট করা ব্যাকআপ','Encrypted Backup'),options:[
+    {label:'⬇️ '+L3('এনক্রিপ্ট করে ডাউনলোড','Download encrypted'),value:'exp'},
+    {label:'⬆️ '+L3('এনক্রিপ্ট ফাইল থেকে ফেরান','Restore from encrypted file'),value:'imp'},
+    {label:L3('বাতিল','Cancel'),value:'x'}]});
+  if(pick==='exp'){
+    var vals=await sheetInput62({title:'🔐 '+L3('পাসওয়ার্ড দিন','Set a password'),fields:[{label:L3('পাসওয়ার্ড (ভুলে গেলে ব্যাকআপ খুলবে না)','Password (no recovery if forgotten)')},{label:L3('আবার পাসওয়ার্ড','Repeat password')}],ok:L3('তৈরি করুন','Create')});
+    if(!vals) return;
+    if(!vals[0]||vals[0]!==vals[1]){ toast('❌ '+L3('পাসওয়ার্ড মেলেনি বা খালি','Passwords do not match or empty')); return; }
+    try{
+      var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+      var key=await encKey66(vals[0],salt);
+      var plain=new TextEncoder().encode((typeof backupJSON40==='function')?backupJSON40():JSON.stringify({app:'callchat',state:S}));
+      var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,plain);
+      var out=JSON.stringify({app:'callall-enc',v:1,salt:b64enc66(salt),iv:b64enc66(iv),data:b64enc66(ct)});
+      if(dl66('callall-backup-encrypted.json',out,'application/json')) toast('🔐 '+L3('এনক্রিপ্ট করা ব্যাকআপ ডাউনলোড হয়েছে','Encrypted backup downloaded'));
+    }catch(e){ toast('❌ '+L3('এনক্রিপ্ট করা যায়নি','Encryption failed')); }
+  } else if(pick==='imp'){
+    var inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json'; inp.style.display='none';
+    document.body.appendChild(inp);
+    inp.onchange=async function(){
+      var f=inp.files&&inp.files[0]; inp.remove(); if(!f) return;
+      try{
+        var j=JSON.parse(await f.text());
+        if(!j||j.app!=='callall-enc') throw new Error('bad file');
+        var vals=await sheetInput62({title:'🔐 '+L3('ব্যাকআপের পাসওয়ার্ড','Backup password'),fields:[{label:L3('পাসওয়ার্ড','Password')}],ok:L3('খুলুন','Open')});
+        if(!vals||!vals[0]) return;
+        var key=await encKey66(vals[0],new Uint8Array(b64dec66(j.salt)));
+        var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64dec66(j.iv))},key,b64dec66(j.data));
+        var parsed=JSON.parse(new TextDecoder().decode(pt));
+        if(!parsed||!parsed.state||!parsed.state.profile) throw new Error('bad state');
+        localStorage.setItem('callchat_v2',JSON.stringify(parsed.state));
+        toast('✅ '+L3('ব্যাকআপ ফেরানো হয়েছে — অ্যাপ আবার চালু হচ্ছে','Backup restored — restarting'));
+        setTimeout(function(){ location.reload(); },700);
+      }catch(e){ toast('❌ '+L3('ফাইল বা পাসওয়ার্ড ঠিক নেই','Wrong file or password')); }
+    };
+    inp.click();
+  }
+}
+
+/* ---------- ভাষা সম্প্রসারণ (MyMemory — ৬০+ ভাষা) ---------- */
+var LANGS66=[['bn','বাংলা'],['en','English'],['hi','हिन्दी (হিন্দি)'],['ur','اردو (উর্দু)'],['ar','العربية (আরবি)'],['zh-CN','中文 (চাইনিজ)'],['es','Español'],['fr','Français'],['ru','Русский (রুশ)'],['ja','日本語 (জাপানি)'],['ko','한국어 (কোরিয়ান)'],['de','Deutsch (জার্মান)'],['it','Italiano'],['pt','Português'],['tr','Türkçe (তুর্কি)'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['th','ไทย (থাই)'],['vi','Tiếng Việt'],['fa','فارسی (ফার্সি)'],['pa','ਪੰਜਾਬੀ (পাঞ্জাবি)'],['ta','தமிழ் (তামিল)'],['te','తెలుగు (তেলুগু)'],['mr','मराठी (মারাঠি)'],['gu','ગુજરાતી'],['kn','ಕನ್ನಡ'],['ml','മലയാളം'],['or','ଓଡ଼ିଆ'],['as','অসমীয়া'],['ne','नेपाली'],['si','සිංහල'],['my','မြန်မာ'],['km','ខ្មែរ'],['lo','ລາວ'],['ka','ქართული'],['hy','Հայերեն'],['az','Azərbaycan'],['kk','Қазақша'],['uz','Oʻzbek'],['uk','Українська'],['pl','Polski'],['nl','Nederlands'],['sv','Svenska'],['da','Dansk'],['no','Norsk'],['fi','Suomi'],['el','Ελληνικά'],['cs','Čeština'],['sk','Slovenčina'],['hu','Magyar'],['ro','Română'],['bg','Български'],['sr','Српски'],['hr','Hrvatski'],['he','עברית'],['am','አማርኛ'],['sw','Kiswahili'],['tl','Filipino'],['ceb','Cebuano'],['jw','Basa Jawa'],['su','Basa Sunda'],['ha','Hausa'],['yo','Yorùbá'],['ig','Igbo'],['mg','Malagasy']];
+function extendLangSel66(){
+  var sel=$3('myLangSel'); if(!sel) return;
+  var cur=(S.settings&&S.settings.myLang)||sel.value||'bn';
+  sel.innerHTML=LANGS66.map(function(L){ return '<option value="'+L[0]+'">'+esc(L[1])+'</option>'; }).join('');
+  sel.value=cur;
+  if(!sel._ext66){ sel._ext66=1; sel.addEventListener('change',function(){ if(S.settings){ S.settings.myLang=sel.value; save(); } }); }
+}
+var langStyle66=document.createElement('style'); langStyle66.id='langStyle66';
+langStyle66.textContent='#langList61{max-height:46vh;overflow-y:auto} .langSearch66{width:100%;padding:10px 12px;border:1.5px solid rgba(0,0,0,.18);border-radius:10px;font-size:14px;margin-bottom:8px}';
+document.head.appendChild(langStyle66);
+setInterval(function(){
+  try{
+    var m=$3('langMenu61');
+    if(!m||!m.classList.contains('open')) return;
+    var list=m.querySelector('#langList61'); if(!list||list.dataset.ext66) return;
+    list.dataset.ext66='1';
+    var cur=(S.settings&&S.settings.myLang)||'bn';
+    var sheet=m.querySelector('.langSheet61');
+    if(sheet&&!sheet.querySelector('.langSearch66')){
+      var inp=document.createElement('input'); inp.className='langSearch66'; inp.placeholder=L3('ভাষা খুঁজুন…','Search language…');
+      inp.addEventListener('input',function(){
+        var q=inp.value.toLowerCase();
+        list.querySelectorAll('[data-lang61]').forEach(function(b){ b.style.display=b.textContent.toLowerCase().indexOf(q)>=0?'':'none'; });
+      });
+      var h3=sheet.querySelector('h3'); if(h3&&h3.nextSibling) sheet.insertBefore(inp,h3.nextSibling); else sheet.prepend(inp);
+    }
+    list.innerHTML=LANGS66.map(function(L){ return '<button class="langItem61" data-lang61="'+L[0]+'"><span>'+esc(L[1])+'</span>'+(L[0]===cur?'<span class="tick">✓</span>':'')+'</button>'; }).join('');
+    list.querySelectorAll('[data-lang61]').forEach(function(b){
+      b.onclick=function(){
+        var v=b.getAttribute('data-lang61');
+        S.settings.myLang=v; save(); extendLangSel66();
+        m.classList.remove('open');
+        toast('🌐 '+L3('অনুবাদের ভাষা সেট হয়েছে ✓','Translation language set ✓'));
+        try{ renderMsgs(); }catch(e){}
+      };
+    });
+  }catch(e){}
+},600);
+
+/* ---------- AI টোন (কম্পোজার ড্রাফট) ---------- */
+async function aiToneDraft66(){
+  var inp=$3('msgInput');
+  var draft=inp?(inp.value||'').trim():'';
+  if(!draft){ toast(L3('আগে মেসেজের খসড়া লিখুন','Write a draft first')); return; }
+  var key=''; try{ key=(typeof aiKey57==='function')?aiKey57():''; }catch(e){}
+  if(!key){
+    var pick=await sheetChoice62({title:'✨ '+L3('AI টোন','AI Tone'),options:[
+      {label:'🔑 '+L3('AI key সেটিংসে যান','Go to AI key settings'),value:'keys'},
+      {label:L3('বাতিল','Cancel'),value:'x'}]});
+    if(pick==='keys'){
+      toast(L3('AI টোনের জন্য নিজের AI key লাগবে — সেটিংসে Gemini/OpenAI/Grok/OpenRouter-এর যেকোনো একটার key দিন। key ছাড়া কোনো ভুয়া বদল করা হয় না।','AI Tone needs your own AI key — add a Gemini/OpenAI/Grok/OpenRouter key in AI settings. Without a key, no fake rewrite is done.'));
+      try{ showPage('more'); }catch(e){}
+      setTimeout(function(){ var c=$3('aiCard41'); if(c) c.scrollIntoView({behavior:'smooth'}); },250);
+    }
+    return;
+  }
+  var tone=await sheetChoice62({title:'✨ '+L3('কোন টোনে বদলাবেন?','Rewrite in which tone?'),options:[
+    {label:'🙏 '+L3('ভদ্র','Polite'),value:'polite'},
+    {label:'💼 '+L3('প্রফেশনাল','Professional'),value:'professional'},
+    {label:'😊 '+L3('বন্ধুসুলভ','Friendly'),value:'friendly'},
+    {label:'✂️ '+L3('সংক্ষিপ্ত','Shorter'),value:'shorter'}]});
+  if(!tone) return;
+  var names={polite:'polite and respectful',professional:'professional',friendly:'warm and friendly',shorter:'much shorter and concise'};
+  try{
+    toast('✨ '+L3('AI দিয়ে বদলানো হচ্ছে…','Rewriting with AI…'));
+    var out=await geminiChat41([{role:'user',parts:[{text:'Rewrite the following message in a '+names[tone]+' tone. Keep the same language as the original. Reply with ONLY the rewritten message, nothing else.\n\n'+draft}]}],'You rewrite chat messages in the requested tone, keeping the original language.');
+    out=String(out||'').trim();
+    if(!out){ toast('❌ '+L3('AI থেকে উত্তর আসেনি','No reply from AI')); return; }
+    inp.value=out; inp.dispatchEvent(new Event('input',{bubbles:true}));
+    toast('✨ '+L3('টোন বদলানো হয়েছে — পাঠানোর আগে দেখে নিন','Tone changed — review before sending'));
+  }catch(e){ toast('❌ '+L3('AI টোন বদল হয়নি — key/নেটওয়ার্ক দেখুন','AI tone failed — check key/network')); }
+}
+
+/* ---------- নিউজ ফিড ---------- */
+function buildFeedPage66(){
+  if($3('page-feed66')) return;
+  var chatsPage=$3('page-chats'); if(!chatsPage||!chatsPage.parentNode) return;
+  var sec=document.createElement('section'); sec.className='page'; sec.id='page-feed66';
+  sec.innerHTML='<div style="padding:12px 14px 4px"><b style="font-size:18px">📰 '+L3('ফিড','Feed')+'</b><div style="font-size:12.5px;color:var(--mut)">'+L3('আপনার গ্রুপ, ফলো করা পেজ আর পাবলিক পোস্ট — নতুন আগে','Your groups, followed pages and public posts — newest first')+'</div></div>'
+   +'<div id="feedDisc66" style="padding:4px 14px"></div><div id="feedList66" style="padding:4px 14px 16px"></div>';
+  chatsPage.parentNode.appendChild(sec);
+}
+function feedItems66(){
+  var items=[];
+  (S.pages||[]).forEach(function(p){
+    if(!p.followed&&!p.mine) return;
+    (p.posts||[]).forEach(function(post){ items.push({src:'📄 '+p.name,text:post.text||'',ts:post.ts||0,kind:'page'}); });
+  });
+  (S.groups||[]).forEach(function(g){
+    var a=S.chats['grp:'+g.id]||[];
+    a.slice(-15).forEach(function(m){
+      if((m.kind||'text')!=='text') return;
+      items.push({src:'👨‍👩‍👧‍👦 '+g.name,who:m.who||'',text:m.text||'',ts:m.ts||0,kind:'group'});
+    });
+  });
+  items.sort(function(a,b){ return b.ts-a.ts; });
+  return items.slice(0,60);
+}
+function renderFeed66(){
+  buildFeedPage66();
+  var disc=$3('feedDisc66'), list=$3('feedList66'); if(!list) return;
+  var sugg=(S.pages||[]).filter(function(p){ return !p.followed&&!p.mine; }).slice(0,6);
+  if(disc){
+    disc.innerHTML=sugg.length?('<div style="font-weight:700;font-size:13.5px;margin:6px 0">🧭 '+L3('আবিষ্কার — নতুন পেজ','Discover — new pages')+'</div><div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px">'
+     +sugg.map(function(p){ return '<div style="flex:0 0 auto;background:var(--card,#fff);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:10px;min-width:130px"><div style="font-weight:700;font-size:13.5px">📄 '+esc(p.name)+'</div><div style="font-size:11.5px;color:var(--mut)">'+esc(p.cat||'')+'</div><button class="btn-sm" data-ffeed66="'+esc(p.id)+'" style="margin-top:6px">'+L3('ফলো','Follow')+'</button></div>'; }).join('')+'</div>'):'';
+    disc.querySelectorAll('[data-ffeed66]').forEach(function(b){ b.onclick=function(){ var p=(S.pages||[]).find(function(x){ return x.id===b.getAttribute('data-ffeed66'); }); if(p){ p.followed=true; p.followers=(p.followers||0)+1; save(); renderFeed66(); toast('✅ '+L3('ফলো করা হয়েছে','Followed')); } }; });
+  }
+  var items=feedItems66();
+  list.innerHTML=items.length?items.map(function(it){
+    return '<div style="background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:13px;padding:11px 13px;margin-bottom:9px"><div style="font-size:12.5px;color:var(--mut);font-weight:700">'+esc(it.src)+(it.who?' • '+esc(it.who):'')+' <span style="font-weight:400">• '+fmtDay(it.ts)+'</span></div><div style="font-size:14.5px;line-height:1.55;margin-top:3px">'+esc(it.text)+'</div></div>';
+  }).join(''):'<div class="empty"><span class="big">📰</span>'+L3('এখনো ফিডে কিছু নেই — পেজ ফলো করুন বা গ্রুপে কথা বলুন, পোস্ট এখানে আসবে।','Nothing in the feed yet — follow pages or chat in groups and posts will appear here.')+'</div>';
+}
+try{
+  var __sp3=showPage;
+  showPage=function(p){ var r=__sp3(p); if(p==='feed66'){ try{ renderFeed66(); }catch(e){} } return r; };
+}catch(e){}
+function buildFeedEntries66(){
+  var sec=$3('extraFeat66');
+  if(sec&&!sec.querySelector('[data-xf66="feed"]')){
+    var wrap=sec.querySelector('div');
+    if(wrap){
+      var b=document.createElement('button'); b.className='btn-sm'; b.setAttribute('data-xf66','feed'); b.textContent='📰 '+L3('ফিড','Feed');
+      b.onclick=function(){ showPage('feed66'); };
+      wrap.appendChild(b);
+      var b2=document.createElement('button'); b2.className='btn-sm'; b2.setAttribute('data-xf66','mini'); b2.textContent='🧩 '+L3('মিনি অ্যাপ','Mini Apps');
+      b2.onclick=function(){ openMiniApps66(); };
+      wrap.appendChild(b2);
+      var b3=document.createElement('button'); b3.className='btn-sm'; b3.setAttribute('data-xf66','gifts'); b3.textContent='🎁 '+L3('পাওয়া গিফট','Gifts');
+      b3.onclick=function(){ openGiftCollection66(); };
+      wrap.appendChild(b3);
+    }
+  }
+}
+
+/* ---------- মিনি অ্যাপ ---------- */
+if(!S.miniApps66) S.miniApps66=[];
+function openMiniApps66(){
+  var old=$3('miniModal66'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='miniModal66';
+  var mine=(S.miniApps66||[]).map(function(a,i){ return '<div class="bcRow65"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.5px">🧩 '+esc(a.name)+'</div><div style="font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(a.url)+'</div></div><button class="btn-sm" data-miniopen66="'+i+'">'+L3('খুলুন','Open')+'</button><button class="btn-sm ghost" data-minidel66="'+i+'">🗑️</button></div>'; }).join('');
+  m.innerHTML='<div class="sheet"><h3 style="margin-bottom:6px">🧩 '+L3('মিনি অ্যাপ','Mini Apps')+'</h3>'
+   +'<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:0 0 10px">'+L3('বিল্ট-ইন টুলগুলো সম্পূর্ণ অফলাইনে চলে। বাইরের মিনি অ্যাপ তাদের নিজস্ব সাইট — Call All শুধু খোলে; সাইট ফ্রেম আটকালে “বাইরে খুলুন” ব্যবহার করুন।','Built-in tools run fully offline. External mini apps are their own sites — Call All only opens them; if a site blocks framing, use “Open outside”.')+'</p>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<button class="btn-sm" data-minitool66="calc">🧮 '+L3('ক্যালকুলেটর','Calculator')+'</button>'
+   +'<button class="btn-sm" data-minitool66="conv">🔁 '+L3('একক রূপান্তর','Converter')+'</button>'
+   +'<button class="btn-sm" data-minitool66="note">📝 '+L3('নোটপ্যাড','Notepad')+'</button></div>'
+   +(mine||'')
+   +'<button class="btn-main" id="miniAdd66" style="width:100%;margin-top:8px">➕ '+L3('নতুন মিনি অ্যাপ যোগ (নাম + URL)','Add mini app (name + URL)')+'</button>'
+   +'<button class="btn-ghost" id="miniClose66" style="width:100%;margin-top:8px">'+L3('বন্ধ করুন','Close')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelector('#miniClose66').onclick=function(){ m.remove(); };
+  m.querySelector('#miniAdd66').onclick=async function(){
+    var vals=await sheetInput62({title:'🧩 '+L3('মিনি অ্যাপ যোগ','Add mini app'),fields:[{label:L3('নাম','Name')},{label:'URL (https://…)',ph:'https://'}],ok:L3('যোগ করুন','Add')});
+    if(!vals) return;
+    var nm=(vals[0]||'').trim(), url=(vals[1]||'').trim();
+    if(!nm||!/^https?:\/\//i.test(url)){ toast(L3('সঠিক নাম ও https:// URL দিন','Enter a name and a valid https:// URL')); return; }
+    S.miniApps66.push({name:nm,url:url}); save(); m.remove(); openMiniApps66(); toast('🧩 '+L3('যোগ হয়েছে','Added'));
+  };
+  m.querySelectorAll('[data-minitool66]').forEach(function(b){ b.onclick=function(){ m.remove(); openMiniTool66(b.getAttribute('data-minitool66')); }; });
+  m.querySelectorAll('[data-miniopen66]').forEach(function(b){ b.onclick=function(){ var a=S.miniApps66[+b.getAttribute('data-miniopen66')]; m.remove(); if(a) openMiniWeb66(a); }; });
+  m.querySelectorAll('[data-minidel66]').forEach(function(b){ b.onclick=function(){ S.miniApps66.splice(+b.getAttribute('data-minidel66'),1); save(); m.remove(); openMiniApps66(); }; });
+}
+function miniShell66(title){
+  var old=$3('miniScr66'); if(old) old.remove();
+  var shell=$3('shell'); if(!shell) return null;
+  var ov=document.createElement('div'); ov.id='miniScr66';
+  ov.style.cssText='position:absolute;inset:0;background:var(--bg,#eef3f7);z-index:80;display:flex;flex-direction:column';
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b style="flex:1">'+esc(title)+'</b><button class="btn-sm ghost" id="miniBack66">✕ '+L3('বন্ধ','Close')+'</button></div><div id="miniBody66" style="flex:1;overflow:auto;padding:12px"></div>';
+  shell.appendChild(ov);
+  ov.querySelector('#miniBack66').onclick=function(){ ov.remove(); };
+  return ov.querySelector('#miniBody66');
+}
+function openMiniWeb66(a){
+  var body=miniShell66('🧩 '+a.name); if(!body) return;
+  body.style.padding='0';
+  body.innerHTML='<div style="padding:8px 12px;font-size:12px;color:var(--mut);background:#fff7e0">'+L3('বাইরের মিনি অ্যাপ — তাদের নিজস্ব সাইট, Call All শুধু খোলে। ফাঁকা দেখালে সাইটটি ফ্রেম আটকেছে।','External mini app — their own site; Call All only opens it. Blank means the site blocks framing.')+' <button class="btn-sm" id="miniExt66">'+L3('বাইরে খুলুন','Open outside')+'</button></div>'
+   +'<iframe src="'+esc(a.url)+'" style="width:100%;height:calc(100% - 40px);border:none;background:#fff" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>';
+  body.querySelector('#miniExt66').onclick=function(){ window.open(a.url,'_blank'); };
+}
+function openMiniTool66(tool){
+  var body=miniShell66(tool==='calc'?'🧮 '+L3('ক্যালকুলেটর','Calculator'):(tool==='conv'?'🔁 '+L3('একক রূপান্তর','Converter'):'📝 '+L3('নোটপ্যাড','Notepad')));
+  if(!body) return;
+  if(tool==='calc'){
+    body.innerHTML='<div id="calcDisp66" style="background:var(--card,#fff);border-radius:12px;padding:16px;font-size:26px;text-align:right;min-height:64px;word-break:break-all">0</div>'
+     +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">'
+     +['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','🟰'].map(function(k){ return '<button class="btn-sm" data-ck66="'+k+'" style="padding:15px 0;font-size:18px">'+k+'</button>'; }).join('')+'</div>';
+    var expr='';
+    var disp=body.querySelector('#calcDisp66');
+    body.querySelectorAll('[data-ck66]').forEach(function(b){ b.onclick=function(){
+      var k=b.getAttribute('data-ck66');
+      if(k==='C') expr='';
+      else if(k==='⌫') expr=expr.slice(0,-1);
+      else if(k==='🟰'){
+        try{
+          var safe=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+          if(!/^[\d+\-*/.()% ]+$/.test(safe)) throw new Error('bad');
+          var v=Function('"use strict";return('+safe+')')();
+          expr=String(Math.round(v*1e10)/1e10);
+        }catch(e){ toast(L3('হিসাবটা ঠিক হয়নি','Invalid calculation')); return; }
+      }
+      else expr+=k;
+      disp.textContent=expr||'0';
+    }; });
+  } else if(tool==='conv'){
+    body.innerHTML='<div style="background:var(--card,#fff);border-radius:12px;padding:14px">'
+     +'<label style="font-size:13px;font-weight:700">'+L3('ধরন','Type')+'</label><select id="convType66" style="width:100%;padding:10px;border-radius:10px;margin:6px 0 10px"><option value="len">'+L3('দৈর্ঘ্য (কিমি ↔ মাইল)','Length (km ↔ mile)')+'</option><option value="wt">'+L3('ওজন (কেজি ↔ পাউন্ড)','Weight (kg ↔ lb)')+'</option><option value="tmp">'+L3('তাপমাত্রা (°C ↔ °F)','Temperature (°C ↔ °F)')+'</option></select>'
+     +'<input type="number" id="convIn66" placeholder="0" style="width:100%;padding:11px;border-radius:10px;border:1.5px solid rgba(0,0,0,.18);font-size:16px">'
+     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-sm" id="convAB66" style="flex:1"></button><button class="btn-sm ghost" id="convBA66" style="flex:1"></button></div>'
+     +'<div id="convOut66" style="font-size:19px;font-weight:800;margin-top:12px;text-align:center"></div></div>';
+    var names={len:['কিমি','মাইল'],wt:['কেজি','পাউন্ড'],tmp:['°C','°F']};
+    var upd=function(){
+      var tp=body.querySelector('#convType66').value;
+      body.querySelector('#convAB66').textContent=names[tp][0]+' → '+names[tp][1];
+      body.querySelector('#convBA66').textContent=names[tp][1]+' → '+names[tp][0];
+    };
+    var calc=function(dir){
+      var tp=body.querySelector('#convType66').value;
+      var v=parseFloat(body.querySelector('#convIn66').value);
+      if(isNaN(v)){ body.querySelector('#convOut66').textContent=''; return; }
+      var out;
+      if(tp==='len') out=dir==='ab'?v*0.621371:v*1.60934;
+      else if(tp==='wt') out=dir==='ab'?v*2.20462:v*0.453592;
+      else out=dir==='ab'?(v*9/5+32):((v-32)*5/9);
+      body.querySelector('#convOut66').textContent=(Math.round(out*1000)/1000)+' '+(dir==='ab'?names[tp][1]:names[tp][0]);
+    };
+    body.querySelector('#convType66').onchange=upd;
+    body.querySelector('#convAB66').onclick=function(){ calc('ab'); };
+    body.querySelector('#convBA66').onclick=function(){ calc('ba'); };
+    upd();
+  } else {
+    var saved=''; try{ saved=localStorage.getItem('ca_notes66')||''; }catch(e){}
+    body.innerHTML='<textarea id="notePad66" style="width:100%;height:60vh;padding:13px;border-radius:12px;border:1.5px solid rgba(0,0,0,.16);font-size:15px;line-height:1.6" placeholder="'+L3('এখানে লিখুন — নিজে নিজে সেভ হয়…','Write here — saves automatically…')+'">'+esc(saved)+'</textarea><div style="font-size:12px;color:var(--mut);margin-top:6px">💾 '+L3('শুধু এই ডিভাইসে সেভ থাকে','Saved on this device only')+'</div>';
+    var ta=body.querySelector('#notePad66');
+    ta.addEventListener('input',function(){ try{ localStorage.setItem('ca_notes66',ta.value); }catch(e){} });
+  }
+}
+
+/* ---------- পারফরম্যান্স: উইন্ডোড রেন্ডার + lazy ছবি ---------- */
+var msgWin66={};
+try{
+  var __rm3=renderMsgs;
+  renderMsgs=function(){
+    var r=__rm3.apply(this,arguments);
+    try{
+      var cid=selCid66(); if(!cid) return r;
+      var box=$3('msgs'); if(!box) return r;
+      box.querySelectorAll('.msg img').forEach(function(im){ im.loading='lazy'; im.decoding='async'; });
+      /* গিফট কার্ড + ফরোয়ার্ড লেবেল */
+      var arr=S.chats[cid]||[];
+      box.querySelectorAll('.msg').forEach(function(el,idx){
+        var m=arr[idx]; if(!m) return;
+        if(m.kind==='gift'&&m.gift&&!el.querySelector('.giftCard66')){
+          el.innerHTML='<div class="giftCard66" style="text-align:center;padding:4px 2px"><span class="giftEm66 '+giftAnimClass66(m.gift.anim)+'">'+esc(m.gift.em)+'</span><div style="font-size:12px;font-weight:700">🎁 '+L3('গিফট','Gift')+'</div></div><div class="mt">'+fmtTime(m.ts)+(m.from==='me'?' ✓✓':'')+'</div>';
+        }
+        if(m.fwd&&!el.querySelector('.fwdTag66')){
+          var ft=document.createElement('div'); ft.className='fwdTag66'; ft.style.cssText='font-size:11px;opacity:.75;font-style:italic'; ft.textContent='↪️ '+L3('ফরোয়ার্ড করা','Forwarded');
+          el.insertBefore(ft,el.firstChild);
+        }
+      });
+      /* উইন্ডো: শেষ Nটি দেখানো, আগেরগুলো "আরও দেখুন" */
+      var lim=msgWin66[cid]||50;
+      var els=box.querySelectorAll('.msg');
+      var oldBtn=$3('winMore66'); if(oldBtn) oldBtn.remove();
+      if(els.length>lim){
+        var hideN=els.length-lim;
+        for(var i=0;i<hideN;i++){ if(els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
+        var btn=document.createElement('button'); btn.id='winMore66'; btn.className='btn-sm ghost';
+        btn.style.cssText='display:block;margin:6px auto;width:auto';
+        btn.textContent='⬆️ '+L3('আগের মেসেজ দেখুন','Load earlier messages')+' ('+hideN+')';
+        btn.onclick=function(){ msgWin66[cid]=lim+50; renderMsgs(); };
+        var day=box.querySelector('.daysep');
+        if(day&&day.nextSibling) box.insertBefore(btn,day.nextSibling); else box.prepend(btn);
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- init (part 3) ---------- */
+try{ extendLangSel66(); }catch(e){}
+try{ buildSelectBtn66(); }catch(e){}
+try{ buildFeedPage66(); }catch(e){}
+try{ buildFeedEntries66(); }catch(e){}
+try{ restoreCinDownloads66(); }catch(e){}
+try{ checkUpdate66(); }catch(e){}
+try{ showAppLock66(); }catch(e){}
+try{ checkJoinLink66(); }catch(e){}
+setTimeout(function(){ try{ buildSelectBtn66(); }catch(e){} try{ buildFeedEntries66(); }catch(e){} try{ checkJoinLink66(); }catch(e){} },1600);
+window.__v66p3={openDataUsage66:openDataUsage66,appLockMenu66:appLockMenu66,exportChatPick66:exportChatPick66,encBackupMenu66:encBackupMenu66,openGiftPicker66:openGiftPicker66,openGiftCollection66:openGiftCollection66,GIFTS66:GIFTS66,addGift66:addGift66,downloadCin66:downloadCin66,deleteCinDl66:deleteCinDl66,toggleCinSub66:toggleCinSub66,grpAdmins66:grpAdmins66,isGrpAdmin66:isGrpAdmin66,applyGrpAdmin66:applyGrpAdmin66,grpInviteLink66:grpInviteLink66,forwardMsgs66:forwardMsgs66,sel66:sel66,aiToneDraft66:aiToneDraft66,renderFeed66:renderFeed66,feedItems66:feedItems66,openMiniApps66:openMiniApps66,openMiniTool66:openMiniTool66,LANGS66:LANGS66,fmtBytes66:fmtBytes66};
+
+</script>
+<script>
+/* ===== v6.3 P4 ===== */
+/* ================= v6.3 (suffix 66) — PART 4 =================
+   🎮 গেমস: লুডু (অনলাইন/বট/একই-ডিভাইস) • কাটাকুটি • সাপ • 2048 • মেমরি ম্যাচ
+   অনলাইন খেলা চলে বিদ্যমান পিয়ার ডেটা চ্যানেলে; হোস্টের state-ই চূড়ান্ত। */
+function L4(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+function $4(id){ return document.getElementById(id); }
+
+/* ================= লুডু ইঞ্জিন (খাঁটি লজিক — QA-যোগ্য) ================= */
+var LUDO_START66=[0,26];
+var LUDO_SAFE66={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
+function ludoNew66(){ return {pos:[[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:0,dice:0,sixes:0,over:false,winner:-1}; }
+function ludoAbs66(player,rel){ return (LUDO_START66[player]+rel)%52; }
+function ludoMovable66(st,player,dice){
+  var out=[];
+  if(st.over||!dice) return out;
+  if(st.sixes>=3) return out; /* পরপর ৩ ছক্কা = চাল বাতিল */
+  for(var ti=0;ti<4;ti++){
+    var rel=st.pos[player][ti];
+    if(rel===-1){ if(dice===6) out.push(ti); }
+    else if(rel<56&&rel+dice<=56) out.push(ti);
+  }
+  return out;
+}
+function ludoRoll66(st,dice){
+  st.dice=dice;
+  if(dice===6) st.sixes++; else st.sixes=0;
+  return st;
+}
+/* ti=-1 মানে পাস (চাল নেই) */
+function ludoApply66(st,player,ti,dice){
+  var ev={extra:false,captured:false,finished:false,win:false,passed:false};
+  if(st.over) return ev;
+  if(ti>=0){
+    var rel=st.pos[player][ti];
+    if(rel===-1){ st.pos[player][ti]=0; }
+    else{
+      var nr=rel+dice; st.pos[player][ti]=nr;
+      if(nr===56){ ev.finished=true; }
+      else if(nr<=50){
+        var abs=ludoAbs66(player,nr), opp=1-player;
+        if(!LUDO_SAFE66[abs]){
+          for(var k=0;k<4;k++){
+            var orel=st.pos[opp][k];
+            if(orel>=0&&orel<=50&&ludoAbs66(opp,orel)===abs){ st.pos[opp][k]=-1; ev.captured=true; }
+          }
+        }
+      }
+    }
+    if(st.pos[player].every(function(r){ return r===56; })){ ev.win=true; st.over=true; st.winner=player; }
+  } else ev.passed=true;
+  ev.extra=!ev.win&&(dice===6||ev.captured||ev.finished);
+  if(!ev.extra&&!ev.win){ st.turn=1-player; st.sixes=0; }
+  st.dice=0;
+  return ev;
+}
+function ludoBotPick66(st,player,dice){
+  var mv=ludoMovable66(st,player,dice); if(!mv.length) return -1;
+  var best=mv[0],bestScore=-1e9;
+  mv.forEach(function(ti){
+    var rel=st.pos[player][ti], score=0, nr=(rel===-1)?0:rel+dice;
+    if(rel===-1) score=50;
+    if(nr===56) score=100;
+    else if(nr<=50){
+      var abs=ludoAbs66(player,nr), opp=1-player;
+      if(!LUDO_SAFE66[abs]) for(var k=0;k<4;k++){ var orel=st.pos[opp][k]; if(orel>=0&&orel<=50&&ludoAbs66(opp,orel)===abs) score=80; }
+      if(LUDO_SAFE66[abs]) score+=10;
+      score+=nr/10;
+    } else score+=nr/10;
+    if(score>bestScore){ bestScore=score; best=ti; }
+  });
+  return best;
+}
+/* বোর্ডের ১৫×১৫ পথ */
+var LUDO_PATH66=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+var LUDO_HOME66=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[7,13],[7,12],[7,11],[7,10],[7,9]]];
+var LUDO_BASE66=[[[1,1],[1,4],[4,1],[4,4]],[[10,10],[10,13],[13,10],[13,13]]];
+var LUDO_COLORS66=['#d23b2e','#1565c0'];
+
+/* ================= কাটাকুটি ইঞ্জিন ================= */
+var TTT_LINES66=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function tttNew66(){ return {board:['','','','','','','','',''],turn:0,over:false,winner:-1,draw:false}; }
+function tttWinner66(b){
+  for(var i=0;i<TTT_LINES66.length;i++){ var L=TTT_LINES66[i]; if(b[L[0]]&&b[L[0]]===b[L[1]]&&b[L[1]]===b[L[2]]) return b[L[0]]; }
+  return '';
+}
+function tttApply66(st,player,cell){
+  if(st.over||st.board[cell]) return false;
+  st.board[cell]=player===0?'X':'O';
+  var w=tttWinner66(st.board);
+  if(w){ st.over=true; st.winner=(w==='X')?0:1; }
+  else if(st.board.every(function(c){ return c; })){ st.over=true; st.draw=true; }
+  else st.turn=1-player;
+  return true;
+}
+function tttBotPick66(st,player){
+  var me=player===0?'X':'O', opp=player===0?'O':'X', i;
+  var empt=st.board.map(function(c,i2){ return c?'':i2; }).filter(function(x){ return x!==''; });
+  if(!empt.length) return -1;
+  for(i=0;i<empt.length;i++){ var c1=empt[i]; st.board[c1]=me; if(tttWinner66(st.board)===me){ st.board[c1]=''; return c1; } st.board[c1]=''; }
+  for(i=0;i<empt.length;i++){ var c2=empt[i]; st.board[c2]=opp; if(tttWinner66(st.board)===opp){ st.board[c2]=''; return c2; } st.board[c2]=''; }
+  if(st.board[4]==='') return 4;
+  return empt[Math.floor(Math.random()*empt.length)];
+}
+
+/* ================= অনলাইন সেশন ================= */
+var game66=null;            /* চলমান সেশন */
+var pendingGame66={};       /* gid -> {peerKey, grpId, g} */
+var declinedGame66={};
+function gamePeerName66(){
+  if(!game66) return '';
+  if(game66.mode==='bot') return L4('কম্পিউটার','Computer');
+  if(game66.mode==='local') return L4('একই ডিভাইসে ২ জন','2 players, same device');
+  var c=contactByKey(game66.peerKey); return c?c.name:(game66.peerName||'');
+}
+function gameSend66(payload){
+  if(!game66||game66.mode!=='online'||!game66.peerKey) return;
+  try{ sendTo(game66.peerKey,payload); }catch(e){}
+}
+function gameStatePayload66(){
+  return {type:'game-state66',gid:game66.gid,g:game66.g,state:game66.state};
+}
+function startGameSession66(opts){
+  game66={g:opts.g,gid:opts.gid,mode:opts.mode,peerKey:opts.peerKey||'',peerName:opts.peerName||'',grpId:opts.grpId||'',host:!!opts.host,me:(opts.me===undefined?0:opts.me),
+    state:(opts.g==='ludo')?ludoNew66():tttNew66(),over:false};
+  openGameScr66();
+  updateGameChip66();
+  if(game66.mode==='online'&&game66.host) gameSend66(gameStatePayload66());
+  maybeBot66();
+}
+function endGameSession66(note){
+  if(game66&&game66.mode==='online'&&!game66.over){ gameSend66({type:'game-end66',gid:game66.gid,g:game66.g,resign:true,by:(typeof myKey==='function')?myKey():''}); }
+  game66=null;
+  var scr=$4('gameScr66'); if(scr) scr.remove();
+  updateGameChip66();
+  if(note) toast(note);
+}
+function updateGameChip66(){
+  var old=$4('gameChip66'); if(old) old.remove();
+  if(!game66) return;
+  var shell=$4('shell'); if(!shell) return;
+  var chip=document.createElement('button'); chip.id='gameChip66';
+  chip.style.cssText='position:absolute;bottom:86px;right:12px;z-index:70;background:#1565c0;color:#fff;border-radius:22px;padding:9px 15px;font-size:13.5px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.3)';
+  chip.textContent='🎮 '+L4('চলমান খেলা','Game in progress')+' — '+(game66.g==='ludo'?L4('লুডু','Ludo'):L4('কাটাকুটি','Tic-Tac-Toe'));
+  chip.onclick=function(){ openGameScr66(); };
+  shell.appendChild(chip);
+}
+function postGameResult66(text){
+  try{
+    var nm={from:'me',kind:'gameresult',text:text,ts:Date.now()};
+    if(game66&&game66.grpId){
+      nm.who=S.profile.name;
+      pushMsg('grp:'+game66.grpId,nm);
+      var g=groupById(game66.grpId);
+      if(g) g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:g,msg:{kind:'gameresult',text:text,ts:nm.ts,who:S.profile.name},from:myInfo()}); });
+    } else if(game66&&game66.peerKey){
+      pushMsg(game66.peerKey,nm);
+      var c2=contactByKey(game66.peerKey);
+      if(c2&&!c2.demo) sendTo(game66.peerKey,{type:'msg',kind:'gameresult',text:text,ts:nm.ts,from:myInfo()});
+    }
+    save(); renderChatList();
+  }catch(e){}
+}
+function gameWinText66(){
+  if(game66.g==='ludo'){
+    var w=game66.state.winner;
+    var wname=(game66.mode==='online')?((w===game66.me)?(S.profile?S.profile.name:''):gamePeerName66()):(game66.mode==='bot'?(w===0?(S.profile?S.profile.name:''):L4('কম্পিউটার','Computer')):(w===0?L4('লাল খেলোয়াড়','Red player'):L4('নীল খেলোয়াড়','Blue player')));
+    return '🏆 '+L4('লুডু: ','Ludo: ')+wname+' '+L4('জিতেছেন!','won!');
+  }
+  if(game66.state.draw) return '🤝 '+L4('কাটাকুটি: ড্র হয়েছে!','Tic-Tac-Toe: draw!');
+  var w2=game66.state.winner;
+  var wn=(game66.mode==='online')?((w2===game66.me)?(S.profile?S.profile.name:''):gamePeerName66()):(game66.mode==='bot'?(w2===0?(S.profile?S.profile.name:''):L4('কম্পিউটার','Computer')):(w2===0?'X':'O'));
+  return '🏆 '+L4('কাটাকুটি: ','Tic-Tac-Toe: ')+wn+' '+L4('জিতেছেন!','won!');
+}
+function finishIfOver66(wasMover){
+  if(!game66||!game66.state.over||game66.over) return false;
+  game66.over=true;
+  var txt=gameWinText66();
+  if(wasMover){
+    postGameResult66(txt);
+    if(game66.mode==='online') gameSend66({type:'game-end66',gid:game66.gid,g:game66.g,winner:game66.state.winner,draw:!!game66.state.draw});
+  }
+  renderGame66();
+  toast(txt);
+  return true;
+}
+
+/* ---------- লুডু চাল ---------- */
+function myTurn66(){
+  if(!game66) return false;
+  if(game66.mode==='local') return true;
+  if(game66.mode==='bot') return game66.state.turn===0;
+  return game66.state.turn===game66.me;
+}
+function rollDice66(){
+  if(!game66||game66.g!=='ludo'||game66.state.over||game66.state.dice) return;
+  if(!myTurn66()){ toast(L4('এখন অপর পাশের পালা','It is the other side’s turn')); return; }
+  var d=1+Math.floor(Math.random()*6);
+  ludoRoll66(game66.state,d);
+  if(game66.mode==='online') gameSend66({type:'game-dice66',gid:game66.gid,g:'ludo',dice:d});
+  renderGame66();
+  var mv=ludoMovable66(game66.state,game66.state.turn,d);
+  if(!mv.length){
+    toast('🎲 '+d+' — '+L4('কোনো চাল নেই, পালা বদল','no move possible, turn passes'));
+    setTimeout(function(){ doLudoMove66(-1); },900);
+  } else if(game66.mode==='bot'&&game66.state.turn===1){ setTimeout(botLudoMove66,650); }
+  else if(game66.mode==='online'&&game66.state.turn!==game66.me){ /* অপর পাশ চাল দেবে */ }
+}
+function doLudoMove66(ti){
+  if(!game66||game66.g!=='ludo') return;
+  var st=game66.state, player=st.turn, dice=st.dice;
+  if(ti>=0&&ludoMovable66(st,player,dice).indexOf(ti)<0) return;
+  ludoApply66(st,player,ti,dice);
+  if(game66.mode==='online'){
+    gameSend66({type:'game-move66',gid:game66.gid,g:'ludo',ti:ti});
+    if(game66.host) gameSend66(gameStatePayload66());
+  }
+  if(!finishIfOver66(true)){ renderGame66(); maybeBot66(); }
+}
+function botLudoMove66(){
+  if(!game66||game66.mode!=='bot'||game66.g!=='ludo'||game66.state.turn!==1||game66.state.over) return;
+  if(!game66.state.dice){ rollDice66(); return; }
+  var ti=ludoBotPick66(game66.state,1,game66.state.dice);
+  doLudoMove66(ti);
+}
+function maybeBot66(){
+  if(!game66||game66.mode!=='bot'||game66.state.over) return;
+  if(game66.g==='ludo'&&game66.state.turn===1) setTimeout(function(){ if(game66&&!game66.state.dice) rollDice66(); },700);
+  if(game66.g==='ttt'&&game66.state.turn===1) setTimeout(function(){
+    if(!game66||game66.state.over) return;
+    var cell=tttBotPick66(game66.state,1);
+    if(cell>=0){ tttApply66(game66.state,1,cell); if(!finishIfOver66(true)) renderGame66(); }
+  },650);
+}
+/* ---------- কাটাকুটি চাল ---------- */
+function doTttMove66(cell){
+  if(!game66||game66.g!=='ttt'||game66.state.over) return;
+  if(!myTurn66()){ toast(L4('এখন অপর পাশের পালা','It is the other side’s turn')); return; }
+  if(!tttApply66(game66.state,game66.state.turn,cell)) return;
+  if(game66.mode==='online'){
+    gameSend66({type:'game-move66',gid:game66.gid,g:'ttt',cell:cell});
+    if(game66.host) gameSend66(gameStatePayload66());
+  }
+  if(!finishIfOver66(true)){ renderGame66(); maybeBot66(); }
+}
+
+/* ---------- পিয়ার থেকে আসা প্যাকেট (Part 2 রাউট করে) ---------- */
+function gameSessMatch66(d){ return game66&&d&&game66.gid===d.gid; }
+function onGameInvite66(key,d){ toast('🎲 '+L4('খেলার আমন্ত্রণ এসেছে — চ্যাটের কার্ড থেকে যোগ দিন','Game invite received — join from the chat card')); }
+function onGameDecline66(key,d){
+  if(pendingGame66[d.gid]){ delete pendingGame66[d.gid]; toast('🙁 '+L4('খেলার আমন্ত্রণ নাকচ হয়েছে','Game invite declined')); }
+}
+function onGameAccept66(key,d){
+  var p=pendingGame66[d.gid]; if(!p) return;
+  delete pendingGame66[d.gid];
+  startGameSession66({g:d.g||p.g,gid:d.gid,mode:'online',peerKey:key,grpId:p.grpId||'',host:true,me:0});
+  toast('🎮 '+L4('খেলা শুরু! আপনি হোস্ট — আপনার পালা প্রথমে','Game started! You are the host — your turn first'));
+}
+function onGameDice66(key,d){
+  if(!gameSessMatch66(d)||game66.g!=='ludo') return;
+  ludoRoll66(game66.state,d.dice);
+  renderGame66();
+  if(!ludoMovable66(game66.state,game66.state.turn,d.dice).length) toast('🎲 '+d.dice+' — '+L4('অপর পাশের কোনো চাল নেই','no move for the other side'));
+}
+function onGameRoll66(key,d){ if(d&&d.dice) onGameDice66(key,d); }
+function onGameMove66(key,d){
+  if(!gameSessMatch66(d)) return;
+  if(game66.g==='ludo'){
+    var st=game66.state;
+    ludoApply66(st,st.turn,(d.ti===undefined?-1:d.ti),st.dice||d.dice||0);
+    if(game66.host) gameSend66(gameStatePayload66());
+    if(!finishIfOver66(false)) renderGame66();
+  } else {
+    tttApply66(game66.state,game66.state.turn,d.cell);
+    if(game66.host) gameSend66(gameStatePayload66());
+    if(!finishIfOver66(false)) renderGame66();
+  }
+}
+function onGameState66(key,d){
+  if(!gameSessMatch66(d)) return;
+  if(game66.host) return; /* হোস্টের state-ই চূড়ান্ত; হোস্ট অন্যের state নেয় না */
+  if(d.state){ game66.state=d.state; renderGame66(); }
+}
+function onGameEnd66(key,d){
+  if(!gameSessMatch66(d)) return;
+  if(d.resign){
+    toast('🏳️ '+L4('অপর পাশ খেলা ছেড়ে দিয়েছেন — খেলা শেষ','The other side resigned — game over'));
+    postGameResult66('🏆 '+(game66.g==='ludo'?L4('লুডু','Ludo'):L4('কাটাকুটি','Tic-Tac-Toe'))+': '+(S.profile?S.profile.name:'')+' '+L4('জিতেছেন (অপর পাশ ছেড়ে দিয়েছেন)','won (opponent resigned)'));
+  } else {
+    toast('🏆 '+L4('খেলা শেষ','Game over'));
+  }
+  game66.over=true;
+  renderGame66();
+}
+/* সংযোগ ছিন্ন হলে চলমান অনলাইন খেলা পরিষ্কার */
+try{
+  var __ecu4=endCallUI;
+  endCallUI=function(){
+    var r=__ecu4.apply(this,arguments);
+    try{ if(game66&&game66.mode==='online'){ game66=null; var s=$4('gameScr66'); if(s) s.remove(); updateGameChip66(); toast('🎮 '+L4('খেলা শেষ — সংযোগ ছিন্ন','Game ended — connection lost')); } }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- চ্যাটে আমন্ত্রণ কার্ড ---------- */
+function gameChallengeMenu66(){
+  var cid=null; try{ cid=currentChatId(); }catch(e){}
+  if(!cid){ toast(L4('আগে একটা চ্যাট খুলুন','Open a chat first')); return; }
+  sheetChoice62({title:'🎮 '+L4('কোন খেলায় চ্যালেঞ্জ করবেন?','Challenge to which game?'),options:[
+    {label:'🎲 '+L4('লুডু','Ludo'),value:'ludo'},
+    {label:'⭕ '+L4('কাটাকুটি','Tic-Tac-Toe'),value:'ttt'}]}).then(function(pick){
+    if(!pick) return;
+    var gid='gm'+Date.now().toString(36)+Math.floor(Math.random()*999);
+    var isGrp=cid.indexOf('grp:')===0;
+    var peerKey=isGrp?'':cid;
+    pendingGame66[gid]={peerKey:peerKey,grpId:isGrp?cid.slice(4):'',g:pick};
+    sendKind('game',(pick==='ludo'?'🎲 '+L4('লুডু খেলার আমন্ত্রণ','Ludo challenge'):'⭕ '+L4('কাটাকুটি খেলার আমন্ত্রণ','Tic-Tac-Toe challenge')),{game:{g:pick,gid:gid,host:(typeof myKey==='function')?myKey():''}});
+    if(peerKey){ try{ sendTo(peerKey,{type:'game-invite66',gid:gid,g:pick,from:myInfo()}); }catch(e){} }
+    toast('🎲 '+L4('আমন্ত্রণ পাঠানো হয়েছে — অপর পাশ যোগ দিলে খেলা শুরু হবে','Invite sent — the game starts when they join'));
+  });
+}
+function acceptGame66(m,chatKey,isGrp){
+  if(!m.game||!m.game.gid) return;
+  if(game66&&game66.gid===m.game.gid){ openGameScr66(); return; }
+  var hostKey=m.game.host||chatKey;
+  startGameSession66({g:m.game.g,gid:m.game.gid,mode:'online',peerKey:hostKey,grpId:isGrp?(chatKey||'').replace('grp:',''):'',host:false,me:1});
+  try{ sendTo(hostKey,{type:'game-accept66',gid:m.game.gid,g:m.game.g,from:myInfo()}); }catch(e){}
+  toast('🎮 '+L4('খেলা শুরু! হোস্টের পালা প্রথমে','Game started! Host moves first'));
+}
+function declineGame66(m,chatKey){
+  declinedGame66[m.game.gid]=1;
+  var hostKey=(m.game&&m.game.host)||chatKey;
+  try{ sendTo(hostKey,{type:'game-decline66',gid:m.game.gid,g:m.game.g,from:myInfo()}); }catch(e){}
+  try{ renderMsgs(); }catch(e){}
+}
+function enhanceGameMsgs66(){
+  try{
+    var box=$4('msgs'); if(!box) return;
+    var cid=null; try{ cid=currentChatId(); }catch(e){}
+    if(!cid) return;
+    var arr=S.chats[cid]||[];
+    var isGrp=cid.indexOf('grp:')===0;
+    box.querySelectorAll('.msg').forEach(function(el,idx){
+      var m=arr[idx]; if(!m) return;
+      if(m.kind==='gameresult'&&!el.querySelector('.grCard66')){
+        el.style.background='linear-gradient(135deg,#fff8e1,#ffecb3)'; el.style.color='#5d4037';
+        var d=document.createElement('div'); d.className='grCard66'; d.style.cssText='text-align:center;font-weight:800;font-size:15px;padding:2px 0'; d.textContent=m.text||'';
+        el.innerHTML=''; el.appendChild(d);
+        var mt=document.createElement('div'); mt.className='mt'; mt.textContent=fmtTime(m.ts); el.appendChild(mt);
+      }
+      if(m.kind==='game'&&m.game&&!el.querySelector('.gmCard66')){
+        var card=document.createElement('div'); card.className='gmCard66'; card.style.cssText='text-align:center;padding:4px 2px';
+        var title=(m.game.g==='ludo')?'🎲 '+L4('লুডু খেলার আমন্ত্রণ','Ludo Challenge'):'⭕ '+L4('কাটাকুটি খেলার আমন্ত্রণ','Tic-Tac-Toe Challenge');
+        card.innerHTML='<div style="font-size:30px">'+(m.game.g==='ludo'?'🎲':'⭕')+'</div><div style="font-weight:800;font-size:14.5px">'+title+'</div>';
+        if(m.from==='them'&&!declinedGame66[m.game.gid]&&!(game66&&game66.gid===m.game.gid)){
+          var jb=document.createElement('button'); jb.className='btn-sm'; jb.style.margin='7px 4px 2px'; jb.textContent='▶️ '+L4('যোগ দিন','Join');
+          jb.onclick=function(ev){ ev.stopPropagation(); acceptGame66(m,cid,isGrp); };
+          var db=document.createElement('button'); db.className='btn-sm ghost'; db.style.margin='7px 4px 2px'; db.textContent=L4('না','Decline');
+          db.onclick=function(ev){ ev.stopPropagation(); declineGame66(m,cid); };
+          card.appendChild(jb); card.appendChild(db);
+        } else if(m.from==='them'&&game66&&game66.gid===m.game.gid){
+          card.innerHTML+='<div style="font-size:12px;color:var(--mut)">'+L4('খেলা চলছে','Game in progress')+'</div>';
+        } else if(m.from==='me'){
+          card.innerHTML+='<div style="font-size:12px;color:var(--mut)">'+(pendingGame66[m.game.gid]?L4('অপর পাশের অপেক্ষায়…','Waiting for the other side…'):L4('আমন্ত্রণ পাঠানো হয়েছে','Invite sent'))+'</div>';
+        }
+        el.insertBefore(card,el.firstChild);
+      }
+    });
+  }catch(e){}
+}
+/* game extra সংরক্ষণ (রিসিভ পথে) */
+try{
+  var __rc4=receiveMsg;
+  receiveMsg=function(key,d){
+    var r=__rc4(key,d);
+    try{
+      if(d&&d.game){
+        var arr=S.chats[key]||[];
+        for(var i=arr.length-1;i>=0;i--){ if(arr[i].from==='them'&&arr[i].ts===d.ts){ arr[i].game=d.game; save(); break; } }
+      }
+    }catch(e){}
+    return r;
+  };
+  var __rgm4=receiveGroupMsg;
+  receiveGroupMsg=function(d){
+    var r=__rgm4(d);
+    try{
+      if(d&&d.msg&&d.msg.game&&d.group){
+        var arr=S.chats['grp:'+d.group.id]||[];
+        for(var i=arr.length-1;i>=0;i--){ if(arr[i].from==='them'&&arr[i].ts===d.msg.ts){ arr[i].game=d.msg.game; save(); break; } }
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ================= গেম স্ক্রিন ================= */
+function openGameScr66(){
+  if(!game66) return;
+  var scr=$4('gameScr66');
+  if(!scr){
+    var shell=$4('shell'); if(!shell) return;
+    scr=document.createElement('div'); scr.id='gameScr66';
+    scr.style.cssText='position:absolute;inset:0;background:var(--bg,#eef3f7);z-index:85;display:flex;flex-direction:column';
+    scr.innerHTML='<div style="display:flex;align-items:center;gap:7px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b id="gameTitle66" style="flex:1"></b><button class="btn-sm ghost" id="gameAgain66">🔁 '+L4('আবার','Again')+'</button><button class="btn-sm ghost" id="gameResign66">🏳️ '+L4('ছাড়ুন','Resign')+'</button><button class="btn-sm ghost" id="gameHide66">✕</button></div><div id="gameBody66" style="flex:1;overflow:auto;padding:12px"></div>';
+    shell.appendChild(scr);
+    scr.querySelector('#gameHide66').onclick=function(){ scr.remove(); updateGameChip66(); };
+    scr.querySelector('#gameResign66').onclick=function(){
+      if(game66&&game66.mode==='online'&&!game66.over){
+        gameSend66({type:'game-end66',gid:game66.gid,g:game66.g,resign:true,by:(typeof myKey==='function')?myKey():''});
+        postGameResult66('🏆 '+(game66.g==='ludo'?L4('লুডু','Ludo'):L4('কাটাকুটি','Tic-Tac-Toe'))+': '+gamePeerName66()+' '+L4('জিতেছেন (আপনি ছেড়ে দিয়েছেন)','won (you resigned)'));
+      }
+      endGameSession66('🏳️ '+L4('খেলা ছেড়ে দিয়েছেন','You left the game'));
+    };
+    scr.querySelector('#gameAgain66').onclick=function(){
+      if(!game66) return;
+      game66.state=(game66.g==='ludo')?ludoNew66():tttNew66(); game66.over=false;
+      if(game66.mode==='online'&&game66.host) gameSend66(gameStatePayload66());
+      renderGame66(); maybeBot66();
+    };
+  }
+  renderGame66();
+}
+function renderGame66(){
+  if(!game66) return;
+  var body=$4('gameBody66'); if(!body) return;
+  var t=$4('gameTitle66');
+  if(t) t.textContent=(game66.g==='ludo'?'🎲 '+L4('লুডু','Ludo'):'⭕ '+L4('কাটাকুটি','Tic-Tac-Toe'))+' • '+gamePeerName66();
+  if(game66.g==='ludo') renderLudo66(body); else renderTtt66(body);
+}
+var DICE_FACE66=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+function renderLudo66(body){
+  var st=game66.state;
+  var turnName=game66.mode==='online'?((st.turn===game66.me)?L4('আপনার পালা','Your turn'):L4('অপর পাশের পালা','Opponent’s turn')):(game66.mode==='bot'?(st.turn===0?L4('আপনার পালা','Your turn'):L4('কম্পিউটারের পালা','Computer’s turn')):(st.turn===0?L4('লালের পালা','Red’s turn'):L4('নীলের পালা','Blue’s turn')));
+  var status=st.over?('🏆 '+gameWinText66()):(turnName+(st.dice?' • 🎲 '+st.dice:''));
+  var html='<div style="text-align:center;font-weight:800;font-size:15.5px;margin-bottom:8px">'+status+'</div>';
+  var grid=[];
+  for(var r=0;r<15;r++){ grid.push([]); for(var c=0;c<15;c++) grid[r].push(null); }
+  LUDO_PATH66.forEach(function(p,i){ grid[p[0]][p[1]]={t:'p',i:i}; });
+  LUDO_HOME66.forEach(function(hs,p){ hs.forEach(function(p2,j){ grid[p2[0]][p2[1]]={t:'h',p:p}; }); });
+  grid[7][7]={t:'c'};
+  /* টোকেন অবস্থান */
+  var tokAt={};
+  [0,1].forEach(function(p){
+    st.pos[p].forEach(function(rel,ti){
+      var key=null;
+      if(rel===-1) key=LUDO_BASE66[p][ti][0]+','+LUDO_BASE66[p][ti][1];
+      else if(rel<=50){ var a=LUDO_PATH66[ludoAbs66(p,rel)]; key=a[0]+','+a[1]; }
+      else if(rel<=55){ var h=LUDO_HOME66[p][rel-51]; key=h[0]+','+h[1]; }
+      else key='7,7';
+      if(key){ (tokAt[key]=tokAt[key]||[]).push({p:p,ti:ti}); }
+    });
+  });
+  var movable=(myTurn66()&&st.dice&&!st.over)?ludoMovable66(st,st.turn,st.dice):[];
+  var cellHtml='';
+  for(var rr=0;rr<15;rr++) for(var cc=0;cc<15;cc++){
+    var cell=grid[rr][cc], key2=rr+','+cc, bg='transparent', extra='';
+    var inBase0=rr<6&&cc<6, inBase1=rr>8&&cc>8;
+    if(inBase0) bg='#f6d5d2'; if(inBase1) bg='#cfdef3';
+    if(rr>=6&&rr<=8&&cc>=6&&cc<=8) bg='#f3e5c0';
+    if(cell&&cell.t==='p'){ bg='#ffffff'; if(LUDO_SAFE66[cell.i]) bg='#e8f5e9'; }
+    if(cell&&cell.t==='h') bg=cell.p===0?'#ef9a9a':'#90caf9';
+    if(cell&&cell.t==='c') bg='#ffd54f';
+    var toks=tokAt[key2]||[];
+    var inner=toks.map(function(tk){
+      var canMove=movable.indexOf(tk.ti)>=0&&tk.p===st.turn;
+      return '<span data-ltok66="'+tk.p+':'+tk.ti+'" style="display:inline-block;width:15px;height:15px;border-radius:50%;background:'+LUDO_COLORS66[tk.p]+';color:#fff;font-size:9.5px;line-height:15px;text-align:center;border:1.5px solid #fff;box-shadow:0 0 2px rgba(0,0,0,.5);'+(canMove?'outline:2.5px solid #ffb300;cursor:pointer':'')+'">'+(tk.ti+1)+'</span>';
+    }).join('');
+    if(cell&&cell.t==='p'&&LUDO_SAFE66[cell.i]&&!inner) inner='<span style="font-size:8px;color:#7a7">★</span>';
+    cellHtml+='<div style="background:'+bg+';aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;border-radius:2px;min-height:10px">'+inner+'</div>';
+  }
+  html+='<div style="display:grid;grid-template-columns:repeat(15,1fr);gap:1px;max-width:400px;margin:0 auto;background:#bdbdbd;padding:1px;border-radius:6px">'+cellHtml+'</div>';
+  html+='<div style="text-align:center;margin-top:12px;display:flex;gap:10px;justify-content:center;align-items:center">'
+   +'<span style="font-size:38px">'+(st.dice?DICE_FACE66[st.dice]:'🎲')+'</span>'
+   +((!st.over&&myTurn66()&&!st.dice)?'<button class="btn-main" id="ludoRoll66" style="padding:11px 22px">🎲 '+L4('ছক্কা ফেলুন','Roll Dice')+'</button>':'')
+   +((!st.over&&myTurn66()&&st.dice)?'<span style="font-size:13px;color:var(--mut)">'+L4('হলুদ দাগ দেওয়া টোকেনে চাপ দিন','Tap a highlighted token')+'</span>':'')
+   +'</div>';
+  html+='<div style="display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:12.5px"><span style="color:'+LUDO_COLORS66[0]+';font-weight:800">● '+(game66.mode==='local'?L4('লাল','Red'):((game66.me===0||game66.mode!=='online')?L4('আপনি','You'):gamePeerName66()))+'</span><span style="color:'+LUDO_COLORS66[1]+';font-weight:800">● '+(game66.mode==='local'?L4('নীল','Blue'):(game66.mode==='bot'?L4('কম্পিউটার','Computer'):((game66.me===1)?L4('আপনি','You'):gamePeerName66())))+'</span></div>';
+  body.innerHTML=html;
+  var rb=$4('ludoRoll66'); if(rb) rb.onclick=function(){ rollDice66(); };
+  body.querySelectorAll('[data-ltok66]').forEach(function(el){
+    el.onclick=function(){
+      var parts=el.getAttribute('data-ltok66').split(':');
+      if(+parts[0]!==game66.state.turn) return;
+      doLudoMove66(+parts[1]);
+    };
+  });
+}
+function renderTtt66(body){
+  var st=game66.state;
+  var status=st.over?('🏆 '+gameWinText66()):(myTurn66()?L4('আপনার পালা','Your turn')+' ('+(st.turn===0?'X':'O')+')':L4('অপর পাশের পালা','Opponent’s turn')+' ('+(st.turn===0?'X':'O')+')');
+  body.innerHTML='<div style="text-align:center;font-weight:800;font-size:15.5px;margin-bottom:12px">'+status+'</div>'
+   +'<div style="display:grid;grid-template-columns:repeat(3,86px);gap:8px;justify-content:center">'
+   +st.board.map(function(v,i){ return '<button data-ttt66="'+i+'" style="height:86px;font-size:38px;font-weight:900;border-radius:14px;background:var(--card,#fff);border:2px solid rgba(0,0,0,.12);color:'+(v==='X'?'#d23b2e':'#1565c0')+'">'+v+'</button>'; }).join('')+'</div>';
+  body.querySelectorAll('[data-ttt66]').forEach(function(b){ b.onclick=function(){ doTttMove66(+b.getAttribute('data-ttt66')); }; });
+}
+
+/* ================= সোলো গেমস ================= */
+var snake66={timer:null,dir:[1,0],body:[],food:null,score:0,run:false};
+function openSnake66(){
+  var body=openSoloScr66('🐍 '+L4('সাপ','Snake')); if(!body) return;
+  var hi=0; try{ hi=+localStorage.getItem('ca_snake_hi66')||0; }catch(e){}
+  body.innerHTML='<div style="text-align:center"><div style="font-weight:800;margin-bottom:6px">🏆 '+L4('স্কোর','Score')+': <span id="snScore66">0</span> • '+L4('সেরা','Best')+': '+hi+'</div>'
+   +'<canvas id="snCv66" width="300" height="300" style="background:#10240f;border-radius:10px;max-width:92vw"></canvas>'
+   +'<div style="margin-top:10px"><button class="btn-main" id="snStart66" style="padding:10px 24px">▶️ '+L4('শুরু','Start')+'</button></div>'
+   +'<div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:12px"><span></span><button class="btn-sm" data-snd66="0,-1" style="padding:12px">▲</button><span></span><button class="btn-sm" data-snd66="-1,0" style="padding:12px">◀</button><button class="btn-sm" data-snd66="0,1" style="padding:12px">▼</button><button class="btn-sm" data-snd66="1,0" style="padding:12px">▶</button></div></div>';
+  var cv=body.querySelector('#snCv66'), cx=cv.getContext('2d');
+  function draw(){
+    if(!cx) return;
+    cx.fillStyle='#10240f'; cx.fillRect(0,0,300,300);
+    cx.fillStyle='#e53935'; if(snake66.food) cx.fillRect(snake66.food[0]*15+1,snake66.food[1]*15+1,13,13);
+    cx.fillStyle='#66bb6a';
+    snake66.body.forEach(function(sg,i){ cx.fillStyle=i===0?'#a5d6a7':'#66bb6a'; cx.fillRect(sg[0]*15+1,sg[1]*15+1,13,13); });
+  }
+  function placeFood(){ snake66.food=[Math.floor(Math.random()*20),Math.floor(Math.random()*20)]; }
+  function step(){
+    var head=[snake66.body[0][0]+snake66.dir[0],snake66.body[0][1]+snake66.dir[1]];
+    if(head[0]<0||head[1]<0||head[0]>19||head[1]>19||snake66.body.some(function(sg){ return sg[0]===head[0]&&sg[1]===head[1]; })){
+      clearInterval(snake66.timer); snake66.run=false;
+      var sc=snake66.score, old=0; try{ old=+localStorage.getItem('ca_snake_hi66')||0; if(sc>old) localStorage.setItem('ca_snake_hi66',String(sc)); }catch(e){}
+      toast('🐍 '+L4('খেলা শেষ! স্কোর: ','Game over! Score: ')+sc);
+      return;
+    }
+    snake66.body.unshift(head);
+    if(snake66.food&&head[0]===snake66.food[0]&&head[1]===snake66.food[1]){ snake66.score++; var se=$4('snScore66'); if(se) se.textContent=snake66.score; placeFood(); }
+    else snake66.body.pop();
+    draw();
+  }
+  body.querySelector('#snStart66').onclick=function(){
+    snake66.body=[[10,10],[9,10],[8,10]]; snake66.dir=[1,0]; snake66.score=0; snake66.run=true;
+    var se=$4('snScore66'); if(se) se.textContent='0';
+    placeFood(); draw();
+    clearInterval(snake66.timer); snake66.timer=setInterval(step,140);
+  };
+  body.querySelectorAll('[data-snd66]').forEach(function(b){ b.onclick=function(){
+    var p=b.getAttribute('data-snd66').split(',').map(Number);
+    if(snake66.dir[0]===-p[0]&&snake66.dir[1]===-p[1]) return;
+    snake66.dir=p;
+  }; });
+  draw();
+}
+var g2048={grid:[],score:0};
+function open204866(){
+  var body=openSoloScr66('🔢 2048'); if(!body) return;
+  function newGame(){
+    g2048.grid=Array.from({length:16},function(){ return 0; }); g2048.score=0;
+    addTile(); addTile(); draw();
+  }
+  function addTile(){
+    var emp=g2048.grid.map(function(v,i){ return v?null:i; }).filter(function(x){ return x!==null; });
+    if(!emp.length) return;
+    g2048.grid[emp[Math.floor(Math.random()*emp.length)]]=Math.random()<0.9?2:4;
+  }
+  function draw(){
+    var colors={0:'#e8e2d4',2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'};
+    body.innerHTML='<div style="text-align:center"><div style="font-weight:800;margin-bottom:8px">🏆 '+L4('স্কোর','Score')+': '+g2048.score+'</div>'
+     +'<div style="display:grid;grid-template-columns:repeat(4,64px);gap:6px;justify-content:center">'
+     +g2048.grid.map(function(v){ return '<div style="height:64px;border-radius:9px;background:'+(colors[v]||'#edc22e')+';display:flex;align-items:center;justify-content:center;font-size:'+(v>=1024?17:21)+'px;font-weight:900;color:'+(v<=4?'#776e65':'#fff')+'">'+(v||'')+'</div>'; }).join('')+'</div>'
+     +'<div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:14px"><span></span><button class="btn-sm" data-mv66="up" style="padding:12px">▲</button><span></span><button class="btn-sm" data-mv66="left" style="padding:12px">◀</button><button class="btn-sm" data-mv66="down" style="padding:12px">▼</button><button class="btn-sm" data-mv66="right" style="padding:12px">▶</button></div>'
+     +'<button class="btn-sm ghost" id="g2048New66" style="margin-top:12px">🔁 '+L4('নতুন খেলা','New game')+'</button></div>';
+    body.querySelectorAll('[data-mv66]').forEach(function(b){ b.onclick=function(){ move(b.getAttribute('data-mv66')); }; });
+    body.querySelector('#g2048New66').onclick=newGame;
+  }
+  function slide(row){
+    var a=row.filter(function(v){ return v; }), out=[];
+    for(var i=0;i<a.length;i++){
+      if(a[i]===a[i+1]){ out.push(a[i]*2); g2048.score+=a[i]*2; i++; }
+      else out.push(a[i]);
+    }
+    while(out.length<4) out.push(0);
+    return out;
+  }
+  function move(dir){
+    var g=g2048.grid.slice(), changed=false;
+    function line(idx){ return idx.map(function(i){ return g[i]; }); }
+    function setLine(idx,vals){ idx.forEach(function(cell,j){ if(g[cell]!==vals[j]) changed=true; g[cell]=vals[j]; }); }
+    for(var k=0;k<4;k++){
+      var idx;
+      if(dir==='left') idx=[k*4,k*4+1,k*4+2,k*4+3];
+      else if(dir==='right') idx=[k*4+3,k*4+2,k*4+1,k*4];
+      else if(dir==='up') idx=[k,k+4,k+8,k+12];
+      else idx=[k+12,k+8,k+4,k];
+      setLine(idx,slide(line(idx)));
+    }
+    if(changed){ g2048.grid=g; addTile(); draw();
+      if(!g2048.grid.some(function(v){ return !v; })){
+        var can=false;
+        for(var i2=0;i2<16;i2++){ var r2=Math.floor(i2/4),c2=i2%4; if(c2<3&&g2048.grid[i2]===g2048.grid[i2+1]) can=true; if(r2<3&&g2048.grid[i2]===g2048.grid[i2+4]) can=true; }
+        if(!can) toast('🔢 '+L4('খেলা শেষ! স্কোর: ','Game over! Score: ')+g2048.score);
+      }
+    }
+  }
+  newGame();
+}
+function openMemory66(){
+  var body=openSoloScr66('🧠 '+L4('মেমরি ম্যাচ','Memory Match')); if(!body) return;
+  var ems=['🍎','🚗','🐱','🌙','⚽','🎸'];
+  var deck=ems.concat(ems).map(function(e,i){ return {e:e,id:i}; }).sort(function(){ return Math.random()-0.5; });
+  var open=[],matched={},moves=0,lock=false;
+  function draw(){
+    body.innerHTML='<div style="text-align:center"><div style="font-weight:800;margin-bottom:8px">🔄 '+L4('চাল','Moves')+': '+moves+' • ✅ '+(deck.filter(function(cd){ return cd._m; }).length/2)+'/6</div>'
+     +'<div style="display:grid;grid-template-columns:repeat(4,62px);gap:8px;justify-content:center">'
+     +deck.map(function(cd,i){
+       var isM=deck[i]._m;
+       return '<button data-mem66="'+i+'" style="height:62px;font-size:29px;border-radius:12px;background:'+(isM?'#c8e6c9':(open.indexOf(i)>=0?'#fff3e0':'#90a4ae'))+';border:2px solid rgba(0,0,0,.1)">'+((isM||open.indexOf(i)>=0)?cd.e:'❓')+'</button>';
+     }).join('')+'</div>'
+     +'<button class="btn-sm ghost" id="memNew66" style="margin-top:12px">🔁 '+L4('নতুন খেলা','New game')+'</button></div>';
+    body.querySelectorAll('[data-mem66]').forEach(function(b){ b.onclick=function(){ flip(+b.getAttribute('data-mem66')); }; });
+    body.querySelector('#memNew66').onclick=openMemory66;
+  }
+  function flip(i){
+    if(lock||deck[i]._m||open.indexOf(i)>=0) return;
+    open.push(i); draw();
+    if(open.length===2){
+      moves++;
+      var a=deck[open[0]], b=deck[open[1]];
+      if(a.e===b.e){ a._m=true; b._m=true; open=[]; draw();
+        if(deck.every(function(cd){ return cd._m; })) toast('🧠 '+L4('সব মিলেছে! চাল: ','All matched! Moves: ')+moves);
+      } else { lock=true; setTimeout(function(){ open=[]; lock=false; draw(); },750); }
+    }
+  }
+  draw();
+}
+function openSoloScr66(title){
+  var old=$4('soloScr66'); if(old) old.remove();
+  var shell=$4('shell'); if(!shell) return null;
+  var ov=document.createElement('div'); ov.id='soloScr66';
+  ov.style.cssText='position:absolute;inset:0;background:var(--bg,#eef3f7);z-index:84;display:flex;flex-direction:column';
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b style="flex:1">'+title+'</b><button class="btn-sm ghost" id="soloX66">✕ '+L4('বন্ধ','Close')+'</button></div><div id="soloBody66" style="flex:1;overflow:auto;padding:14px"></div>';
+  shell.appendChild(ov);
+  ov.querySelector('#soloX66').onclick=function(){ if(snake66.timer) clearInterval(snake66.timer); ov.remove(); };
+  return ov.querySelector('#soloBody66');
+}
+
+/* ================= গেমস হাব ================= */
+function openGames66(){
+  var old=$4('gamesModal66'); if(old) old.remove();
+  var m=document.createElement('div'); m.className='modal open'; m.id='gamesModal66';
+  var inChat=false; try{ inChat=!!currentChatId(); }catch(e){}
+  m.innerHTML='<div class="sheet"><h3 style="margin-bottom:8px">🎮 '+L4('গেমস','Games')+'</h3>'
+   +(game66?'<button class="btn-main" id="gmResume66" style="width:100%;margin-bottom:10px">▶️ '+L4('চলমান খেলায় ফিরুন','Resume current game')+'</button>':'')
+   +'<div style="font-weight:800;margin-bottom:6px">🎲 '+L4('লুডু','Ludo')+'</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">'
+   +'<button class="btn-sm" data-gm66="ludo-bot">🤖 '+L4('কম্পিউটারের সাথে','Vs Computer')+'</button>'
+   +'<button class="btn-sm" data-gm66="ludo-local">👥 '+L4('একই ডিভাইসে ২ জন','2P Same Device')+'</button>'
+   +(inChat?'<button class="btn-sm" data-gm66="ludo-online">🌐 '+L4('এই চ্যাটে চ্যালেঞ্জ','Challenge in this chat')+'</button>':'')
+   +'</div>'
+   +'<div style="font-weight:800;margin-bottom:6px">⭕ '+L4('কাটাকুটি','Tic-Tac-Toe')+'</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px">'
+   +'<button class="btn-sm" data-gm66="ttt-bot">🤖 '+L4('কম্পিউটারের সাথে','Vs Computer')+'</button>'
+   +'<button class="btn-sm" data-gm66="ttt-local">👥 '+L4('একই ডিভাইসে ২ জন','2P Same Device')+'</button>'
+   +(inChat?'<button class="btn-sm" data-gm66="ttt-online">🌐 '+L4('এই চ্যাটে চ্যালেঞ্জ','Challenge in this chat')+'</button>':'')
+   +'</div>'
+   +'<div style="font-weight:800;margin-bottom:6px">🕹️ '+L4('একা খেলুন','Solo')+'</div>'
+   +'<div style="display:flex;gap:7px;flex-wrap:wrap">'
+   +'<button class="btn-sm" data-gm66="snake">🐍 '+L4('সাপ','Snake')+'</button>'
+   +'<button class="btn-sm" data-gm66="2048">🔢 2048</button>'
+   +'<button class="btn-sm" data-gm66="memory">🧠 '+L4('মেমরি ম্যাচ','Memory Match')+'</button>'
+   +'</div>'
+   +(!inChat?'<p style="font-size:12.5px;color:var(--mut);margin-top:10px">'+L4('অনলাইনে বন্ধুর সাথে খেলতে যেকোনো চ্যাট খুলে 🎮 বাটনে চাপ দিন।','To play online with a friend, open any chat and tap 🎮.')+'</p>':'')
+   +'<button class="btn-ghost" id="gmClose66" style="width:100%;margin-top:12px">'+L4('বন্ধ করুন','Close')+'</button></div>';
+  document.body.appendChild(m);
+  m.querySelector('#gmClose66').onclick=function(){ m.remove(); };
+  var rs=$4('gmResume66'); if(rs) rs.onclick=function(){ m.remove(); openGameScr66(); };
+  m.querySelectorAll('[data-gm66]').forEach(function(b){ b.onclick=function(){
+    var v=b.getAttribute('data-gm66'); m.remove();
+    if(v==='ludo-bot') startGameSession66({g:'ludo',gid:'bot'+Date.now(),mode:'bot',me:0});
+    else if(v==='ludo-local') startGameSession66({g:'ludo',gid:'loc'+Date.now(),mode:'local',me:0});
+    else if(v==='ttt-bot') startGameSession66({g:'ttt',gid:'bot'+Date.now(),mode:'bot',me:0});
+    else if(v==='ttt-local') startGameSession66({g:'ttt',gid:'loc'+Date.now(),mode:'local',me:0});
+    else if(v==='ludo-online'||v==='ttt-online') gameChallengeMenu66();
+    else if(v==='snake') openSnake66();
+    else if(v==='2048') open204866();
+    else if(v==='memory') openMemory66();
+  }; });
+}
+window.__v66games={ludoNew66:ludoNew66,ludoMovable66:ludoMovable66,ludoApply66:ludoApply66,ludoRoll66:ludoRoll66,ludoBotPick66:ludoBotPick66,ludoAbs66:ludoAbs66,tttNew66:tttNew66,tttApply66:tttApply66,tttBotPick66:tttBotPick66,tttWinner66:tttWinner66,startGameSession66:startGameSession66,get game66(){ return game66; },openGames66:openGames66,acceptGame66:acceptGame66};
+
+</script>
 </body>
 </html>
