@@ -1161,7 +1161,7 @@ function currentChatId(){ return activeGroup?groupChatId(activeGroup):activeChat
 function renderMsgs(){
   const box=document.getElementById('msgs'); const cid=currentChatId(); const a=S.chats[cid]||[];
   box.innerHTML=`<div class="daysep">${t('today')}</div>`+a.map((m,i)=>{
-    let inner=''; if(m.kind==='image') inner=`<img src="${m.text}" alt="">`; else if(m.kind==='audio') inner=`<audio controls src="${m.text}"></audio>`; else inner=esc(m.text);
+    let inner=''; if(m.kind==='image') inner=`<img src="${m.text}" alt="">`; else if(m.kind==='audio') inner=`<audio controls preload="metadata" src="${m.text}" data-vts="${m.ts}" data-vfrom="${m.from}" data-vname="${esc(activeGroup?(m.who||''):((m.from==='me')?'আপনি':((contactByKey(activeChat)||{}).name||'')))}"></audio>`; else inner=esc(m.text);
     const who=(activeGroup&&m.from!=='me'&&m.who)?`<div class="who">${esc(m.who)}</div>`:'';
     return `<div class="msg ${m.from}">${who}${inner}<div class="mt">${fmtTime(m.ts)} ${m.from==='me'?'✓✓':''}</div><button class="del" data-del="${i}">✕</button></div>`; }).join('');
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ a.splice(+b.dataset.del,1); save(); renderMsgs(); renderChatList(); });
@@ -18875,7 +18875,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ)';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -19061,7 +19061,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.10';
+var WEB_VER76='7.11';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19653,7 +19653,7 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.10', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.11', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
@@ -20013,7 +20013,7 @@ try{
 }catch(e){}
 try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
 try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
-window.__v78reels={ integrated:true, version:'7.10' };
+window.__v78reels={ integrated:true, version:'7.11' };
 })();
 </script>
 <script>
@@ -20750,6 +20750,198 @@ window.__v710={version:'7.10',
   addMember:addGroupMember710, editWelcome:editWelcome710, welcomeText:welcomeText710,
   isAdmin:isGroupAdmin710, setListen:setListen710, isListen:function(){ return listenOnly710; },
   showQuality:showQuality710, saveQuality:saveQuality710, loadQuality:loadQuality710, badStreak:badStreak710};
+})();
+</script>
+<script>
+/* ================= v7.11 — NEXT_VERSION_SCOPE (IB-27 + IB-29 + IB-31) =================
+   IB-27: চ্যাট তালিকার উপরে "⭐ প্রিয়জন" পিন সেকশন — প্রিয়জনদের এক ট্যাপে 💬 চ্যাট /
+          📞 ভয়েস কল / 📹 ভিডিও কল। কন্ট্যাক্ট ট্যাবের ⭐ প্রিয়জন (S.favs) থেকেই নেওয়া —
+          আলাদা কোনো ডেটা নয়, শুধু তালিকার সাজানো।
+   IB-29: ভয়েস মেসেজ ব্যাকগ্রাউন্ড প্লেব্যাক — চ্যাট থেকে বেরিয়ে গেলেও / অন্য পেজে গেলেও
+          চলবে; নিচে স্থায়ী মিনি-প্লেয়ার (থামান/চালান + অগ্রগতি), MediaSession থাকলে
+          লক-স্ক্রিন কন্ট্রোলও; নতুন মেসেজ এলে renderMsgs আবার আঁকলেও চলমান ভয়েস থামবে না
+          (একই মেসেজ খুঁজে সেখান থেকে চালু)। সৎ লেবেল: "ব্যাকগ্রাউন্ড প্লেব্যাক — ফোনের
+          নিজের সুবিধা" — একই অডিও ফাইল, বাড়তি ডেটা নয়।
+   IB-31: কলে লাইভ ডেটা খরচ মিটার — getStats থেকে মাপা বাইট (অডিও/ভিডিও আলাদা), না পাওয়া
+          গেলে হারে আনুমানিক হিসাব; সব হিসাব শুধু এই ডিভাইসে, সার্ভারে কিছু যায় না।
+          সৎ লেবেল: "আনুমানিক — ডিভাইসের মাপা হিসাব"। */
+(function(){
+'use strict';
+/* ---------- shared CSS (v7.11) ---------- */
+(function(){
+  var st=document.createElement('style'); st.id='css711';
+  st.textContent='#favPin711{border-bottom:1px solid var(--line)}'
+    +'.favPinHead711{padding:12px 16px 2px;color:var(--mut);font-size:12.5px;font-weight:700}'
+    +'.favPinRow711 .icobtn{font-size:19px}'
+    +'#vmBar711{position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:55;display:none;background:#0b2f4a;color:#fff;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.35);padding:9px 10px}'
+    +'#vmBar711.open{display:block}'
+    +'#vmBar711 .vmTop711{display:flex;align-items:center;gap:8px}'
+    +'#vmBar711 .vmName711{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:700}'
+    +'#vmBar711 .vmSub711{font-size:11.5px;opacity:.85;margin-top:2px}'
+    +'#vmBar711 .vmBtn711{background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:10px;padding:7px 11px;font-size:15px;cursor:pointer;font-weight:700}'
+    +'#vmBar711 .vmProg711{height:4px;background:rgba(255,255,255,.25);border-radius:2px;margin-top:8px;overflow:hidden}'
+    +'#vmBar711 .vmFill711{height:100%;width:0%;background:#4ade80}'
+    +'#dataMeter711{font-size:12px;opacity:.92;margin-top:3px;min-height:15px}';
+  document.head.appendChild(st);
+})();
+
+/* ================= IB-27: চ্যাট তালিকার উপরে প্রিয়জন পিন ================= */
+function renderFavPin711(){
+  var el=document.getElementById('chatList'); if(!el) return;
+  var old=document.getElementById('favPin711'); if(old) old.remove();
+  var q=''; try{ q=(document.getElementById('chatSearch').value||'').trim(); }catch(e){}
+  if(q) return;
+  var favs=(S.favs||[]).map(function(k){ return contactByKey(k); }).filter(Boolean);
+  if(!favs.length) return;
+  var h='<div id="favPin711"><div class="favPinHead711">⭐ প্রিয়জন — এক ট্যাপে কল</div>'
+    +favs.map(function(c){
+      return '<div class="row favPinRow711" style="cursor:default">'+avHTML(c,48)
+        +'<div class="mid"><div class="nm">'+esc(c.name)+' <span style="font-size:11px;color:var(--mut)">⭐ প্রিয়</span></div><div class="sub">'+(c.online?t('online'):t('offline'))+'</div></div>'
+        +'<button class="icobtn" data-fc711="'+esc(c.key)+'" title="চ্যাট">💬</button>'
+        +'<button class="icobtn" data-fv711="'+esc(c.key)+'" title="ভয়েস কল">📞</button>'
+        +'<button class="icobtn" data-fd711="'+esc(c.key)+'" title="ভিডিও কল">📹</button></div>';
+    }).join('')+'</div>';
+  el.insertAdjacentHTML('afterbegin',h);
+  el.querySelectorAll('[data-fc711]').forEach(function(b){ b.onclick=function(){ openChat(b.dataset.fc711); }; });
+  el.querySelectorAll('[data-fv711]').forEach(function(b){ b.onclick=function(){ startCall(b.dataset.fv711,false); }; });
+  el.querySelectorAll('[data-fd711]').forEach(function(b){ b.onclick=function(){ startCall(b.dataset.fd711,true); }; });
+}
+try{
+  var __rcl711=renderChatList;
+  renderChatList=function(){ var r=__rcl711.apply(this,arguments); try{ renderFavPin711(); }catch(e){} return r; };
+  var __tf711=toggleFav39;
+  toggleFav39=function(k){ var r=__tf711.apply(this,arguments); try{ renderChatList(); }catch(e){} return r; };
+  renderFavPin711();
+}catch(e){}
+
+/* ================= IB-29: ভয়েস মেসেজ ব্যাকগ্রাউন্ড প্লেব্যাক ================= */
+var voice711=null; /* {el,ts,from,name,playing} */
+function safePlay711(el){ try{ var p=el.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+function buildVmBar711(){
+  if(document.getElementById('vmBar711')) return;
+  var bar=document.createElement('div'); bar.id='vmBar711';
+  bar.innerHTML='<div class="vmTop711"><button class="vmBtn711" id="vmPlay711">⏸️</button>'
+    +'<div style="flex:1;min-width:0"><div class="vmName711" id="vmName711">🎤 ভয়েস মেসেজ</div>'
+    +'<div class="vmSub711">ব্যাকগ্রাউন্ডে চলবে — স্ক্রিন বন্ধ করলেও, অন্য পেজে গেলেও</div></div>'
+    +'<button class="vmBtn711" id="vmClose711" title="বন্ধ করুন">✕</button></div>'
+    +'<div class="vmProg711"><div class="vmFill711" id="vmFill711"></div></div>';
+  document.body.appendChild(bar);
+  document.getElementById('vmPlay711').onclick=function(){ toggleVoice711(); };
+  document.getElementById('vmClose711').onclick=function(){ stopVoice711(); };
+}
+function showVmBar711(show){ var b=document.getElementById('vmBar711'); if(b) b.classList.toggle('open',!!show); }
+function setVmName711(n){ var el=document.getElementById('vmName711'); if(el) el.textContent='🎤 ভয়েস মেসেজ — '+n; }
+function setVmPlay711(playing){ var b=document.getElementById('vmPlay711'); if(b) b.textContent=playing?'⏸️':'▶️'; }
+function setVmProg711(){ var f=document.getElementById('vmFill711'); if(!f||!voice711||!voice711.el) return; var d=voice711.el.duration; if(d&&isFinite(d)&&d>0) f.style.width=Math.min(100,((voice711.el.currentTime||0)/d)*100)+'%'; }
+function toggleVoice711(){ if(!voice711||!voice711.el) return; try{ if(voice711.playing) voice711.el.pause(); else safePlay711(voice711.el); }catch(e){} }
+function stopVoice711(){ try{ if(voice711&&voice711.el) voice711.el.pause(); }catch(e){} voice711=null; showVmBar711(false); try{ if(navigator.mediaSession) navigator.mediaSession.metadata=null; }catch(e){} }
+function setMediaSession711(name){
+  try{
+    if(!('mediaSession' in navigator)||!navigator.mediaSession) return;
+    navigator.mediaSession.metadata=new MediaMetadata({title:'ভয়েস মেসেজ — '+name,artist:'Call All',album:'Call All ভয়েস মেসেজ'});
+    navigator.mediaSession.setActionHandler('play',function(){ if(voice711&&voice711.el) safePlay711(voice711.el); });
+    navigator.mediaSession.setActionHandler('pause',function(){ if(voice711&&voice711.el) voice711.el.pause(); });
+  }catch(e){}
+}
+function bindVoiceEl711(el){
+  if(!el||el.__v711) return; el.__v711=true;
+  el.addEventListener('play',function(){
+    try{ if(voice711&&voice711.el&&voice711.el!==el&&voice711.playing){ try{ voice711.el.pause(); }catch(e){} } }catch(e){}
+    voice711={el:el,ts:el.getAttribute('data-vts'),from:el.getAttribute('data-vfrom'),name:el.getAttribute('data-vname')||'ভয়েস মেসেজ',playing:true};
+    buildVmBar711(); setVmName711(voice711.name); setVmPlay711(true); setVmProg711(); showVmBar711(true); setMediaSession711(voice711.name);
+  });
+  el.addEventListener('pause',function(){ if(voice711&&voice711.el===el){ voice711.playing=false; setVmPlay711(false); } });
+  el.addEventListener('ended',function(){ if(voice711&&voice711.el===el){ voice711=null; showVmBar711(false); setVmProg711(); try{ if(navigator.mediaSession) navigator.mediaSession.metadata=null; }catch(e){} } });
+  el.addEventListener('timeupdate',function(){ if(voice711&&voice711.el===el) setVmProg711(); });
+}
+function scanVoice711(){ try{ document.querySelectorAll('#msgs audio[data-vts]').forEach(bindVoiceEl711); }catch(e){} }
+try{
+  var __rm711=renderMsgs;
+  renderMsgs=function(){
+    var st=null;
+    try{ if(voice711&&voice711.playing&&voice711.el){ st={ts:voice711.ts,from:voice711.from,t:voice711.el.currentTime||0}; } }catch(e){}
+    var r=__rm711.apply(this,arguments);
+    try{
+      scanVoice711();
+      if(st){
+        var el=document.querySelector('#msgs audio[data-vts="'+st.ts+'"]');
+        if(el&&el!==voice711.el){ try{ el.currentTime=st.t; }catch(e){} voice711.el=el; safePlay711(el); }
+      }
+    }catch(e){}
+    return r;
+  };
+  scanVoice711();
+}catch(e){}
+
+/* ================= IB-31: কলে লাইভ ডেটা খরচ মিটার ================= */
+var dataBase711=null, dataTimer711=null, dataMode711='';
+function fmtBytes711(b){
+  if(b==null||isNaN(b)||b<0) b=0;
+  if(b<1024) return Math.round(b)+' B';
+  if(b<1048576) return Math.round(b/1024)+' KB';
+  return (b/1048576).toFixed(1)+' MB';
+}
+function buildDataMeter711(){
+  var info=document.getElementById('callInfo'); if(!info||document.getElementById('dataMeter711')) return;
+  var d=document.createElement('div'); d.id='dataMeter711'; info.appendChild(d);
+}
+function firstPc711(){
+  try{
+    if(typeof callCtx==='undefined'||!callCtx) return null;
+    var peers=callCtx.peers||{};
+    var keys=Object.keys(peers);
+    for(var i=0;i<keys.length;i++){ var c=peers[keys[i]]; if(c&&c.peerConnection) return c.peerConnection; }
+  }catch(e){}
+  return null;
+}
+async function updateData711(){
+  var el=document.getElementById('dataMeter711'); if(!el) return;
+  var on=false; try{ on=!!(typeof callCtx!=='undefined'&&callCtx)&&document.getElementById('callScr').classList.contains('open'); }catch(e){}
+  if(!on){ el.textContent=''; return; }
+  var secs=0; try{ secs=(typeof callSecs!=='undefined'?callSecs:0)||0; }catch(e){}
+  var video=false; try{ video=!!(callCtx&&callCtx.video); }catch(e){}
+  var pc=firstPc711();
+  if(pc&&typeof pc.getStats==='function'){
+    try{
+      var stats=await pc.getStats(); var aIn=0,aOut=0,vIn=0,vOut=0,seen=false;
+      stats.forEach(function(s){
+        var kind=s.kind||s.mediaType||'';
+        if(s.type==='inbound-rtp'){ seen=true; if(kind==='video') vIn+=s.bytesReceived||0; else aIn+=s.bytesReceived||0; }
+        if(s.type==='outbound-rtp'){ seen=true; if(kind==='video') vOut+=s.bytesSent||0; else aOut+=s.bytesSent||0; }
+      });
+      if(seen){
+        if(!dataBase711){ dataBase711={aIn:aIn,aOut:aOut,vIn:vIn,vOut:vOut,t0:Date.now()}; dataMode711='measured'; el.textContent='📊 ডেটা মাপা হচ্ছে…'; return; }
+        var aT=(aIn-dataBase711.aIn)+(aOut-dataBase711.aOut);
+        var vT=(vIn-dataBase711.vIn)+(vOut-dataBase711.vOut);
+        if(aT<0) aT=0; if(vT<0) vT=0;
+        var tot=aT+vT;
+        var perMin=secs>0?tot/(secs/60):0;
+        dataMode711='measured';
+        el.textContent='📊 '+fmtBytes711(tot)+' ('+fmtBytes711(perMin)+'/মিনিট) • অডিও '+fmtBytes711(aT)+(video?' • ভিডিও '+fmtBytes711(vT):'')+' — আনুমানিক, ডিভাইসের মাপা হিসাব';
+        return;
+      }
+      dataMode711='est';
+    }catch(e){ dataMode711='est'; }
+  } else dataMode711='est';
+  /* estimate mode: মাপা তথ্য নেই (ডেমো কল / stats পাওয়া যায়নি) — হারে আনুমানিক হিসাব */
+  var perMinB=video?(0.24+4.5)*1048576:0.24*1048576;
+  var est=perMinB*(secs/60);
+  el.textContent='📊 ~'+fmtBytes711(est)+' ('+fmtBytes711(perMinB)+'/মিনিট) • আনুমানিক হার ধরে হিসাব — নেটের মাপা তথ্য পাওয়া যায়নি';
+}
+function startData711(){ try{ buildDataMeter711(); dataBase711=null; dataMode711=''; if(dataTimer711) clearInterval(dataTimer711); dataTimer711=setInterval(function(){ updateData711(); },2000); updateData711(); }catch(e){} }
+function stopData711(){ try{ if(dataTimer711){ clearInterval(dataTimer711); dataTimer711=null; } var el=document.getElementById('dataMeter711'); if(el) el.textContent=''; dataBase711=null; }catch(e){} }
+try{
+  var __ocs711=openCallScreen;
+  openCallScreen=function(title,video){ var r=__ocs711.apply(this,arguments); try{ startData711(); }catch(e){} return r; };
+  var __ec711=endCallUI;
+  endCallUI=function(){ try{ stopData711(); }catch(e){} return __ec711.apply(this,arguments); };
+}catch(e){}
+
+/* v7.11 নেমস্পেস */
+window.__v711={version:'7.11',
+  favPin:renderFavPin711, favs:function(){ return (S.favs||[]).slice(); },
+  voice:{current:function(){ return voice711?{ts:voice711.ts,from:voice711.from,name:voice711.name,playing:voice711.playing}:null; }, bar:function(){ return document.getElementById('vmBar711'); }, stop:stopVoice711, toggle:toggleVoice711, scan:scanVoice711},
+  data:{start:startData711, stop:stopData711, update:updateData711, fmt:fmtBytes711, mode:function(){ return dataMode711; }, base:function(){ return dataBase711; }, el:function(){ return document.getElementById('dataMeter711'); }}};
 })();
 </script>
 
