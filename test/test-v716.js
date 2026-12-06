@@ -6,7 +6,7 @@
  * then verifies that /api/history returns only the caller's own messages,
  * each enriched with from/to contact info (client key scheme 'u:username'
  * or 'u:ccid'), that it requires authentication, and that health/config
- * report version 7.17.
+ * report version 7.18.
  * Run: node test/test-v716.js
  */
 const fs = require('fs');
@@ -41,9 +41,9 @@ async function api(method, p, body, token) {
   await new Promise(r => server.listen(PORT, r));
   try {
     const cfg = await api('GET', '/api/config');
-    ck('config: version 7.17', cfg.body.version === '7.17', JSON.stringify(cfg.body.version));
+    ck('config: version 7.18', cfg.body.version === '7.18', JSON.stringify(cfg.body.version));
     const health = await api('GET', '/api/health');
-    ck('health: version 7.17', health.body.version === '7.17', JSON.stringify(health.body.version));
+    ck('health: version 7.18', health.body.version === '7.18', JSON.stringify(health.body.version));
 
     const regA = await api('POST', '/api/register', { email: 'a716@example.com', password: 'secret123', name: 'A Test' });
     ck('register A', regA.status === 201 && !!regA.body.token, JSON.stringify(regA.body));
