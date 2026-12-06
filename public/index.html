@@ -17908,6 +17908,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       + '<div id="cin2Continue"></div>'
       + '<div id="cin2Daily"></div>'
       + '<div id="cin2Weekly"></div>'
+      + '<div id="cin2Shorts"></div>'
       + '<div style="margin:8px 0 2px">' + chips + '</div>'
       + '<div id="cin2ShelfTitle" style="margin:8px 0 4px"><b style="font-size:15.5px"></b> <span id="cin2Count" style="font-size:12px;color:var(--mut)"></span></div>'
       + '<div id="cin2List"></div>'
@@ -17938,6 +17939,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     renderContinue();
     renderWeekly();
     loadDaily();
+    loadShorts();
     loadShelf(false);
   }
 
@@ -18055,6 +18057,23 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       bindCards(box);
     }).catch(function () {});
   }
+  function loadShorts() {
+    var opts = { cat: 'shorts', page: 1, rows: 24, filters: Object.assign({}, cin2.filters), sort: cin2.sort };
+    C2.search(opts).then(function (res) {
+      var box = el('cin2Shorts'); if (!box) return;
+      var shorts = (res.records || []).filter(function (r) { return r.rightsVerified && r.durationSec && r.durationSec <= 600; }).slice(0, 12);
+      if (!shorts.length) { box.innerHTML = ''; return; }
+      cin2.records = cin2.records.concat(shorts.filter(function (p) { return !findRec(p.id); }));
+      box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">⚡ ' + L('শর্টস', 'Shorts') + '</b> <span style="font-size:11.5px;color:var(--mut)">' + L('১০ মিনিটের কম • যাচাইকৃত লাইসেন্স', 'Under 10 min • license verified') + '</span></div>'
+        + '<div style="display:flex;gap:9px;overflow-x:auto;padding:2px 1px 6px">' + shorts.map(function (r) {
+          return '<button class="cin2Card" data-cin2="' + esc(r.id) + '" style="flex:0 0 132px;text-align:left;background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:13px;padding:7px;cursor:pointer">'
+            + '<img loading="lazy" src="' + esc(r.poster) + '" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:9px;background:#222">'
+            + '<b style="font-size:12.5px;display:block;line-height:1.35;height:34px;overflow:hidden;margin-top:6px">' + esc(r.title) + '</b>'
+            + '<span style="font-size:11px;color:var(--mut)">' + esc(C2.fmt.dur(r.durationSec) || '') + '</span><br>' + C2.render.badge(r) + '</button>';
+        }).join('') + '</div>';
+      bindCards(box);
+    }).catch(function () {});
+  }
   function renderContinue() {
     var box = el('cin2Continue'); if (!box) return;
     var cw = [];
@@ -18115,6 +18134,14 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     });
     v.addEventListener('pause', function () { if (cin2Cur && v.duration) { try { C2.personal.setProgress(cin2Cur, v.currentTime, v.duration); } catch (e) {} renderContinue(); } });
     v.addEventListener('ended', function () { renderContinue(); });
+    ['play', 'pause', 'seeked'].forEach(function (evName) {
+      v.addEventListener(evName, function () {
+        if (!cin2Party.peer || !cin2Party.host || cin2Party.applying || !cin2Cur) return;
+        var snap = C2.partySync.snapshot(cin2Cur.id, v);
+        snap.type = 'wp2-sync'; snap.act = evName === 'seeked' ? 'seek' : evName; snap.from = cin2MyInfo();
+        cin2Send(cin2Party.peer, snap);
+      });
+    });
   }
   function openCin2Detail(id) {
     buildCin2Modal();
@@ -18124,7 +18151,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var pb = el('cin2PlayerBox'); if (pb) pb.style.display = 'none';
     var act = el('cin2Actions'); if (act) act.innerHTML = '';
     if (body) body.innerHTML = '<p style="font-size:13px;color:var(--mut)">⏳ ' + L('বিস্তারিত আনা হচ্ছে…', 'Loading details…') + '</p>';
-    C2.getMetadata(id).then(function (rec) {
+    return C2.getMetadata(id).then(function (rec) {
       if (!rec) { if (body) body.innerHTML = '<p>❌ ' + L('টাইটেলটি পাওয়া যায়নি', 'Title not found') + '</p>'; return; }
       cin2Cur = rec;
       if (body) body.innerHTML = C2.render.detail(rec);
@@ -18143,6 +18170,8 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     try { inWl = C2.personal.inWatchlist(rec.id); inFav = C2.personal.inFavorites(rec.id); } catch (e) {}
     var h = '';
     if (rec.streamOptions.length) h += '<button class="btn-sm" id="cin2Play">▶️ ' + L('এখনই দেখুন', 'Watch Now') + '</button>';
+    if (rec.streamOptions.length) h += '<button class="btn-sm ghost" id="cin2PartyBtn">👥 ' + L('একসাথে দেখুন', 'Watch Together') + '</button>';
+    h += '<button class="btn-sm ghost" id="cin2ShareBtn">📤 ' + L('চ্যাটে শেয়ার', 'Share to Chat') + '</button>';
     h += '<button class="btn-sm ghost" id="cin2Wl">' + (inWl ? '✅ ' + L('ওয়াচলিস্টে আছে', 'In Watchlist') : '⭐ ' + L('ওয়াচলিস্ট', 'Watchlist')) + '</button>';
     h += '<button class="btn-sm ghost" id="cin2Fav">' + (inFav ? '❤️ ' + L('প্রিয়তে আছে', 'Favorited') : '🤍 ' + L('প্রিয়', 'Favorite')) + '</button>';
     if (rec.downloadOptions.length) {
@@ -18153,6 +18182,8 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       + [1, 2, 3, 4, 5].map(function (n) { var on = false; try { on = C2.personal.rating(rec.id) >= n; } catch (e) {} return '<a href="javascript:void(0)" data-cin2rate="' + n + '" style="text-decoration:none;font-size:16px">' + (on ? '⭐' : '☆') + '</a>'; }).join('') + '</span>';
     act.innerHTML = h;
     var pb = el('cin2Play'); if (pb) pb.onclick = function () { playCin2(rec); };
+    var ptb = el('cin2PartyBtn'); if (ptb) ptb.onclick = function () { startCin2Party(rec); };
+    var shb = el('cin2ShareBtn'); if (shb) shb.onclick = function () { shareCin2ToChat(rec); };
     var wb = el('cin2Wl'); if (wb) wb.onclick = function () { try { C2.personal.toggleWatchlist(rec); } catch (e) {} renderCin2Actions(rec); toast('⭐ ' + L('ওয়াচলিস্ট হালনাগাদ হয়েছে', 'Watchlist updated')); };
     var fb = el('cin2Fav'); if (fb) fb.onclick = function () { try { C2.personal.toggleFavorite(rec); } catch (e) {} renderCin2Actions(rec); };
     var db = el('cin2Dl'); if (db) db.onclick = function () { downloadCin2(rec); };
@@ -18302,6 +18333,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   }
 
   function closeCin2() {
+    stopCin2Party(true);
     clearCin2Sleep(false);
     restoreCin2Video();
     var modal = el('cinema2Modal');
@@ -18424,18 +18456,199 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     if (body) bindCards(body);
   }
 
+  /* ---------------- Phase C: PartySync + চ্যাটে শেয়ার ---------------- */
+  var cin2Party = { peer: null, host: false, applying: false, timer: null, rateTimer: null };
+  function cin2MyInfo() { try { if (typeof myInfo === 'function') return myInfo(); } catch (e) {} return { name: 'Call All' }; }
+  function cin2Send(peer, payload) { try { if (typeof sendTo === 'function') return sendTo(peer, payload); } catch (e) {} return false; }
+  function cin2ActivePeer() {
+    try {
+      if (typeof activeGroup !== 'undefined' && activeGroup) return '__group__';
+      if (typeof activeChat !== 'undefined' && activeChat) return activeChat;
+    } catch (e) {}
+    return null;
+  }
+  function cin2RealContacts() {
+    try { if (typeof allContacts === 'function') return allContacts().filter(function (c) { return c && c.key && c.real !== false && !c.demo; }); } catch (e) {}
+    return [];
+  }
+  function stopCin2Party(sendEnd) {
+    if (cin2Party.timer) { clearInterval(cin2Party.timer); cin2Party.timer = null; }
+    if (cin2Party.rateTimer) { clearTimeout(cin2Party.rateTimer); cin2Party.rateTimer = null; }
+    var v = el('cin2Vid'); if (v) { try { v.playbackRate = 1; } catch (e) {} }
+    if (sendEnd && cin2Party.peer && cin2Cur) cin2Send(cin2Party.peer, { type: 'wp2-end', mid: cin2Cur.id, from: cin2MyInfo() });
+    cin2Party.peer = null; cin2Party.host = false; cin2Party.applying = false;
+  }
+  function sendCin2PartyState(act) {
+    var v = el('cin2Vid'); if (!v || !cin2Cur || !cin2Party.peer || !cin2Party.host) return;
+    var snap = C2.partySync.snapshot(cin2Cur.id, v);
+    snap.type = 'wp2-sync'; snap.act = act || 'time'; snap.from = cin2MyInfo();
+    cin2Send(cin2Party.peer, snap);
+  }
+  function startCin2PartyTimer() {
+    if (cin2Party.timer) clearInterval(cin2Party.timer);
+    cin2Party.timer = setInterval(function () { sendCin2PartyState('time'); }, 4000);
+  }
+  function beginCin2Party(rec, peer) {
+    stopCin2Party(false);
+    cin2Party.peer = peer; cin2Party.host = true;
+    playCin2(rec);
+    cin2Send(peer, { type: 'wp2-invite', mid: rec.id, title: rec.title, poster: rec.poster, from: cin2MyInfo() });
+    startCin2PartyTimer();
+    toast('👥 ' + L('ওয়াচ পার্টি শুরু — বন্ধু যোগ দিলে প্লে/পজ/সিক মিলে যাবে', 'Watch Party started — play/pause/seek will sync when your friend joins'));
+  }
+  function startCin2Party(rec) {
+    var peer = cin2ActivePeer();
+    if (peer === '__group__') { toast('👥 ' + L('Cinema 2.0 ওয়াচ পার্টি আপাতত ১-১ চ্যাটে', 'Cinema 2.0 Watch Party is 1-1 for now')); return; }
+    if (peer) {
+      var c = null; try { c = (typeof contactByKey === 'function') ? contactByKey(peer) : null; } catch (e) {}
+      if (c && c.demo) { toast('👥 ' + L('ডেমো কন্ট্যাক্টের সঙ্গে ওয়াচ পার্টি হয় না', 'No Watch Party with demo contacts')); return; }
+      beginCin2Party(rec, peer); return;
+    }
+    var contacts = cin2RealContacts();
+    if (!contacts.length || typeof sheetChoice62 !== 'function') { toast('👥 ' + L('আগে একটি ১-১ চ্যাট খুলুন, তারপর একসাথে দেখুন', 'Open a 1-1 chat first, then watch together')); return; }
+    Promise.resolve(sheetChoice62({ title: '👥 ' + L('কার সঙ্গে একসাথে দেখবেন?', 'Watch together with whom?'), options: contacts.map(function (c) { return { label: c.name || c.key, value: c.key }; }) })).then(function (pick) {
+      if (pick) beginCin2Party(rec, pick);
+    }).catch(function () {});
+  }
+  function onCin2Invite(key, d) {
+    if (!d || !d.mid) return;
+    var nm = (d.from && d.from.name) || L('বন্ধু', 'A friend');
+    function join() {
+      openCin2Detail(d.mid).then(function () {
+        if (!cin2Cur || !cin2Cur.rightsVerified) { toast('⚖️ ' + L('এই টাইটেলের অধিকার যাচাই হয়নি — চালানো যাবে না', 'Rights not verified — cannot play this title')); return; }
+        stopCin2Party(false);
+        cin2Party.peer = key; cin2Party.host = false;
+        playCin2(cin2Cur);
+        cin2Send(key, { type: 'wp2-sync', act: 'request', mid: d.mid, from: cin2MyInfo() });
+        toast('👥 ' + L('ওয়াচ পার্টিতে যোগ দিয়েছেন', 'You joined the Watch Party'));
+      });
+    }
+    if (typeof sheetChoice62 === 'function') {
+      Promise.resolve(sheetChoice62({ title: '🎬 ' + nm + L(' আপনাকে একসাথে দেখতে ডাকছেন', ' invites you to watch together'), options: [
+        { label: '▶️ ' + (d.title || L('সিনেমা', 'Movie')) + L(' — যোগ দিন', ' — join'), value: 'join' },
+        { label: L('না, থাক', 'No'), value: 'no' }
+      ] })).then(function (pick) { if (pick === 'join') join(); }).catch(function () {});
+    } else join();
+  }
+  function applyCin2PartyDecision(decision, d) {
+    var v = el('cin2Vid'); if (!v || !decision) return;
+    cin2Party.applying = true;
+    try {
+      if (decision.act === 'play') { var p1 = v.play(); if (p1 && p1.catch) p1.catch(function () {}); }
+      else if (decision.act === 'pause') v.pause();
+      else if (decision.act === 'seek') v.currentTime = decision.t;
+      else if (decision.act === 'seekplay') { v.currentTime = decision.t; var p2 = v.play(); if (p2 && p2.catch) p2.catch(function () {}); }
+      else if (decision.act === 'seekpause') { v.currentTime = decision.t; v.pause(); }
+      else if (decision.act === 'rate') {
+        v.playbackRate = decision.rate || 1;
+        if (cin2Party.rateTimer) clearTimeout(cin2Party.rateTimer);
+        cin2Party.rateTimer = setTimeout(function () { var vv = el('cin2Vid'); if (vv) { try { vv.playbackRate = 1; } catch (e) {} } }, 2500);
+      } else if (decision.act === 'load') {
+        var targetMid = decision.mid;
+        openCin2Detail(targetMid).then(function () {
+          if (!cin2Cur || !cin2Cur.rightsVerified) return;
+          playCin2(cin2Cur);
+          var vv = el('cin2Vid');
+          if (vv && typeof decision.t === 'number') { try { vv.currentTime = decision.t; } catch (e) {} if (!decision.playing) { try { vv.pause(); } catch (e) {} } }
+        });
+      }
+    } catch (e) {}
+    setTimeout(function () { cin2Party.applying = false; }, 350);
+  }
+  function onCin2Sync(key, d) {
+    if (!d || cin2Party.peer !== key) return;
+    if (d.act === 'request') { if (cin2Party.host) sendCin2PartyState('time'); return; }
+    if (!cin2Cur) {
+      if (d.mid) { cin2Party.peer = key; openCin2Detail(d.mid).then(function () { if (cin2Cur) { playCin2(cin2Cur); onCin2Sync(key, d); } }); }
+      return;
+    }
+    var v = el('cin2Vid'); if (!v) return;
+    var local = { mid: cin2Cur.id, t: v.currentTime || 0, playing: !v.paused };
+    var decision = C2.partySync.decide({ mid: d.mid, t: d.t, playing: d.playing, ts: d.ts }, local, Date.now());
+    if (d.act === 'seek' && decision.act === 'none') decision = { act: 'seek', t: C2.partySync.snapshot(d.mid, { currentTime: d.t || 0, paused: !d.playing }).t };
+    applyCin2PartyDecision(decision, d);
+  }
+  function onCin2End(key, d) {
+    if (cin2Party.peer !== key) return;
+    stopCin2Party(false);
+    toast('🎬 ' + L('বন্ধু ওয়াচ পার্টি ছেড়েছেন', 'Your friend left the Watch Party'));
+  }
+  function installCin2PartyHook() {
+    try {
+      if (typeof handleData !== 'function' || handleData.__cin2Wrapped) return;
+      var prev = handleData;
+      var wrapped = function (key, d) {
+        if (d && d.type === 'wp2-invite') { onCin2Invite(key, d); return; }
+        if (d && d.type === 'wp2-sync') { onCin2Sync(key, d); return; }
+        if (d && d.type === 'wp2-end') { onCin2End(key, d); return; }
+        return prev(key, d);
+      };
+      wrapped.__cin2Wrapped = true;
+      handleData = wrapped;
+    } catch (e) {}
+  }
+  function cin2ShareText(rec) {
+    return '🎬 ' + rec.title + (rec.year ? ' (' + rec.year + ')' : '') + '\n'
+      + '⚖️ ' + (rec.licenseName || rec.rightsLabel || '') + '\n'
+      + L('Call All Cinema-তে দেখুন: ', 'Watch on Call All Cinema: ') + rec.sourceUrl;
+  }
+  function shareCin2ToChat(rec) {
+    var text = cin2ShareText(rec);
+    try {
+      if (typeof currentChatId === 'function' && currentChatId() && typeof sendMsg === 'function') {
+        sendMsg('text', text);
+        toast('📤 ' + L('এই চ্যাটে শেয়ার করা হয়েছে', 'Shared to this chat'));
+        return;
+      }
+    } catch (e) {}
+    var contacts = cin2RealContacts();
+    var groups = [];
+    try { groups = (window.S && S.groups) || []; } catch (e) {}
+    if ((!contacts.length && !groups.length) || typeof sheetChoice62 !== 'function') {
+      toast('📤 ' + L('আগে একটি চ্যাট খুলুন, তারপর শেয়ার করুন', 'Open a chat first, then share'));
+      return;
+    }
+    var options = contacts.map(function (c) { return { label: '👤 ' + (c.name || c.key), value: 'c:' + c.key }; })
+      .concat(groups.map(function (g) { return { label: '👨‍👩‍👧‍👦 ' + (g.name || g.id), value: 'g:' + g.id }; }));
+    Promise.resolve(sheetChoice62({ title: '📤 ' + L('কোন চ্যাটে শেয়ার করবেন?', 'Share to which chat?'), options: options })).then(function (pick) {
+      if (!pick) return;
+      var ts = Date.now();
+      if (pick.indexOf('c:') === 0) {
+        var key = pick.slice(2);
+        try { if (typeof pushMsg === 'function') pushMsg(key, { from: 'me', kind: 'text', text: text, ts: ts }); } catch (e) {}
+        cin2Send(key, { type: 'msg', kind: 'text', text: text, ts: ts, from: cin2MyInfo() });
+      } else if (pick.indexOf('g:') === 0) {
+        var gidv = pick.slice(2); var g = null;
+        try { g = (typeof groupById === 'function') ? groupById(gidv) : null; } catch (e) {}
+        if (!g) { toast('❌ ' + L('গ্রুপটি পাওয়া যায়নি', 'Group not found')); return; }
+        var who = ''; try { who = S.profile.name || ''; } catch (e) {}
+        try { if (typeof pushMsg === 'function') pushMsg('grp:' + g.id, { from: 'me', kind: 'text', text: text, ts: ts, who: who }); } catch (e) {}
+        (g.members || []).forEach(function (mb) {
+          var mk = ''; try { mk = (typeof myKey === 'function') ? myKey() : ''; } catch (e) {}
+          if (!mb || mb.key === mk) return;
+          cin2Send(mb.key, { type: 'gmsg', group: g, msg: { kind: 'text', text: text, ts: ts, who: who }, from: cin2MyInfo() });
+        });
+      }
+      try { if (typeof renderChatList === 'function') renderChatList(); } catch (e) {}
+      toast('📤 ' + L('চ্যাটে শেয়ার করা হয়েছে', 'Shared to chat'));
+    }).catch(function () {});
+  }
+
   /* ---------------- বুট ---------------- */
   function bootCin2() {
     try { buildCinema2(); } catch (e) {}
     try { buildCin2Modal(); } catch (e) {}
+    installCin2PartyHook();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootCin2);
   else bootCin2();
   /* page-watch পরে তৈরি হলেও সেকশন বসানোর চেষ্টা */
-  setInterval(function () { if (el('page-watch') && !el('cinema2Sec')) buildCinema2(); }, 1500);
+  setInterval(function () { if (el('page-watch') && !el('cinema2Sec')) buildCinema2(); installCin2PartyHook(); }, 1500);
   window.__cin2 = { build: buildCinema2, openDetail: openCin2Detail, state: cin2,
     setSleep: setCin2Sleep, moveMini: moveCin2ToMini, expandMini: expandCin2Mini,
-    toggleSaver: toggleCin2DataSaver, download: downloadCin2, selectCat: selectCin2Cat };
+    toggleSaver: toggleCin2DataSaver, download: downloadCin2, selectCat: selectCin2Cat,
+    party: function () { return cin2Party; }, startParty: startCin2Party, onSync: onCin2Sync,
+    onInvite: onCin2Invite, share: shareCin2ToChat, shareText: cin2ShareText };
 })();
 </script>
 </html>
