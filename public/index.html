@@ -18778,7 +18778,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='আরও স্থিতিশীল সংযোগ, সেশন টেকওভার ও নতুন ফিচার';
+var WHATS_NEW77='সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -18852,6 +18852,170 @@ document.addEventListener('resume',function(){ checkUpdate77(false); },false);
 setInterval(function(){ checkUpdate77(false); },30*60*1000);
 
 window.__v77={enterReplaced:enterReplaced77, exitReplaced:exitReplaced77, gate:function(){ return sessionGate77; }, updState:updState77, checkUpdate:checkUpdate77, cmpVer:cmpVer77, installedVer:installedVer77, hygiene:hygiene77};
+})();
+</script>
+<script>
+/* ================= v7.5 — সিম নম্বর: টাইপ + অটো-মিল (L1) / পিকার (L1) / WhatsApp যাচাই আপাতত লুকানো =================
+   দুই পথই চালু: (১) নম্বর লিখে বসালে অ্যাপ ডিভাইসের সিম তালিকার সঙ্গে মিলিয়ে দেখে —
+   মিললে সিম-যাচাই (L1), না মিললে/পড়া না গেলে যাচাই ছাড়া (L0), কখনো আটকায় না।
+   (২) "সিম থেকে বেছে নিন" পিকার — বাছাই করা নম্বর মানেই নিজের সিম, তাই সরাসরি L1।
+   ওয়েবে (ব্রিজ নেই) টাইপ করা যায়, সবসময় L0। WhatsApp যাচাইয়ের বোতাম/অ্যাডমিন ভিউ
+   আপাতত লুকানো (সার্ভার কোড dormant)। নম্বর ফিচার সার্ভার ফ্ল্যাগ numbersEnabled দিয়ে
+   বন্ধ করা যায় (ডিফল্ট ON)। */
+(function(){
+'use strict';
+function L75(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+try{ LATEST_APK66='1.8'; }catch(e){}
+
+function simList75(){
+  /* {state:'web'|'permission'|'unavailable'} | {state:'ok', list:[...]} */
+  try{
+    if(!(window.CallChatNative&&typeof window.CallChatNative.getSimNumbers==='function')) return {state:'web'};
+    var raw=window.CallChatNative.getSimNumbers();
+    if(raw==null) return {state:'unavailable'};
+    var j=(typeof raw==='string')?JSON.parse(raw):raw;
+    if(j&&Array.isArray(j.numbers)) return {state:'ok', list:j.numbers.map(String)};
+    if(j&&j.error==='permission') return {state:'permission'};
+    return {state:'unavailable'};
+  }catch(e){ return {state:'unavailable'}; }
+}
+function normEq75(a,b){
+  try{
+    if(!(window.__v71&&__v71.normalizePhone)) return false;
+    var na=__v71.normalizePhone(a), nb=__v71.normalizePhone(b);
+    return !!na&&na===nb;
+  }catch(e){ return false; }
+}
+
+/* --- auto-match on typed submit: watch the profile-phone POST --- */
+var __sf75=srvFetch67;
+srvFetch67=async function(path,opts){
+  var isPhonePost=(path==='/api/profile/phone')&&!!opts&&String(opts.method||'POST').toUpperCase()==='POST'&&!!opts.body;
+  var note75=null;
+  if(isPhonePost){
+    try{
+      var b=JSON.parse(opts.body);
+      if(b&&b.phone&&b.simHint!==true){
+        var sims=simList75();
+        if(sims.state==='ok'){
+          var hit=sims.list.some(function(s){ return normEq75(s,b.phone); });
+          if(hit){ b.simHint=true; opts=Object.assign({},opts,{body:JSON.stringify(b)}); note75='match'; }
+          else note75=sims.list.length?'nomatch':'empty';
+        } else note75=sims.state;
+      }
+    }catch(e){}
+  }
+  var r=await __sf75(path,opts);
+  if(isPhonePost&&r&&r.status===200&&note75){
+    /* delayed a beat so the note lands after setPhone71's own success toast */
+    setTimeout(function(){
+      try{
+        if(note75==='match') toast('✅ '+L75('আপনার সিমের নম্বরের সঙ্গে মিলে গেছে — সিম-যাচাই (L1)','Matched your SIM number — SIM-verified (L1)'));
+        else if(note75==='nomatch') toast('ℹ️ '+L75('এই ফোনের সিমের সঙ্গে নম্বরটি মেলেনি — যাচাই ছাড়া (L0) হিসেবে বসানো হয়েছে','The number did not match this phone\u2019s SIM — saved as unverified (L0)'));
+        else if(note75==='empty') toast('ℹ️ '+L75('সিমে কোনো নম্বর পাওয়া যায়নি (অনেক সিমে নম্বর থাকে না) — যাচাই ছাড়া (L0) হিসেবে বসানো হয়েছে','No number is stored on the SIM (common) — saved as unverified (L0)'));
+        else if(note75==='permission') toast('ℹ️ '+L75('সিম পড়ার অনুমতি পাওয়া যায়নি — যাচাই ছাড়া (L0) হিসেবে বসানো হয়েছে','SIM read permission was not granted — saved as unverified (L0)'));
+        else if(note75==='web') toast('ℹ️ '+L75('সিম-মিল যাচাই শুধু Android অ্যাপে হয় — ওয়েবে নম্বরটি যাচাই ছাড়া (L0) বসানো হয়েছে','SIM matching happens only in the Android app — on web the number is saved unverified (L0)'));
+        else toast('ℹ️ '+L75('সিম পড়া যায়নি — যাচাই ছাড়া (L0) হিসেবে বসানো হয়েছে','The SIM could not be read — saved as unverified (L0)'));
+      }catch(e){}
+    },450);
+  }
+  return r;
+};
+
+/* --- picker results from the native side --- */
+var __osn75=window.__onSimNumber71;
+window.__onSimNumber71=function(num){
+  if(num){ if(__osn75) __osn75(num); }
+  else toast('ℹ️ '+L75('সিম থেকে নম্বর পাওয়া যায়নি — নম্বর লিখে বসাতে পারেন (যাচাই ছাড়া), অথবা আবার চেষ্টা করুন','No number could be read from the SIM — you can type the number (unverified), or try again'));
+};
+window.__onSimNumberList71=async function(json){
+  var list=[]; try{ list=JSON.parse(json||'[]'); }catch(e){}
+  if(!list.length){ window.__onSimNumber71(''); return; }
+  var ch=await sheetChoice62({title:'📲 '+L75('সিমের নম্বর বেছে নিন','Pick your SIM number'), options:list.map(function(n){ return {label:'📱 '+n, value:n}; })});
+  if(ch&&__osn75) __osn75(String(ch));
+};
+
+/* --- shelve WhatsApp verification surfaces; numbersEnabled=false hides number entry too --- */
+function stripWa75(){
+  try{
+    var wb=document.getElementById('pvWa71'); if(wb) wb.remove();
+    var adm=document.getElementById('pvAdmin71'); if(adm&&adm.innerHTML) adm.innerHTML='';
+    if(typeof cfg67!=='undefined'&&cfg67&&cfg67.numbersEnabled===false){
+      var pb=document.getElementById('pvPhone71'); if(pb) pb.remove();
+      var sb=document.getElementById('pvSim71'); if(sb) sb.remove();
+      var pc=document.getElementById('profV71'); if(pc) pc.style.display='none';
+    }
+  }catch(e){}
+}
+setInterval(stripWa75,1200);
+try{ if(typeof FS64!=='undefined'&&!fsById64('sim75')) FS64.push({id:'sim75',ic:'📲',bn:'সিম থেকে নম্বর যোগ',en:'Add number from SIM',kw:['sim','সিম','number','নম্বর','verify','যাচাই'],go:function(){ try{ showPage('profile'); }catch(e){} toast('📱 '+L75('প্রোফাইলে "সিম থেকে নিন" চাপুন, অথবা নম্বর লিখে বসান — সিমের সঙ্গে মিললে অটো L1','In Profile tap "Use SIM number", or type the number — an auto SIM match makes it L1')); }}); }catch(e){}
+window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
+})();
+</script>
+<script>
+/* ================= আপডেট নোটিশ (in-app update notice) =================
+   APK ব্যবহারকারী নতুন সংস্করণের খবর অ্যাপের ভেতরেই পাবেন: চেক হয় লোডে,
+   অ্যাপ সামনে এলে (visibilitychange/focus/resume) আর প্রতি ৩০ মিনিটে।
+   ব্যানার: "নতুন সংস্করণ এসেছে (vX.Y)" + এক লাইনে নতুন কী + বড় "আপডেট করুন"
+   বোতাম (একই প্যাকেজ/সাইনিং — ওপরে ইনস্টল, কিছু হারায় না)। ✕ দিয়ে বন্ধ
+   করলে এই সেশনে আর আসে না, পরের লঞ্চে আবার আসবে। ওয়েব (ব্রিজ/UA নেই) —
+   কখনো ব্যানার নয়, ওয়েব সবসময় সর্বশেষ। সেটিংস > সম্পর্কেতে নিজের
+   সংস্করণ + হাতে "আপডেট চেক করুন" বোতাম। */
+(function(){
+'use strict';
+function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+var WEB_VER76='7.5';
+var WHATS_NEW76='সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই (L1), প্রতি-চ্যাট ডাকনাম, ভয়েস মেসেজ লেখায় দেখুন';
+/* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
+   apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
+   only delegates to it and owns the Settings/About surface, so the two
+   can never fight or double-render. */
+function webVer76(){
+  try{ if(typeof cfg67!=='undefined'&&cfg67&&cfg67.version) return String(cfg67.version); }catch(e){}
+  return WEB_VER76;
+}
+function updState76(){
+  if(window.__v77&&__v77.updState){
+    var s=__v77.updState();
+    return {apk:!!s.apk, cur:s.cur||s.installed||'', latest:s.latest||'', outdated:!!s.outdated, web:webVer76()};
+  }
+  var mm=(navigator.userAgent||'').match(/CallChatApp\/(\d+)\.(\d+)/);
+  if(!mm) return {apk:false, web:webVer76()};
+  var cur=mm[1]+'.'+mm[2]; var latest=''; try{ latest=LATEST_APK66; }catch(e){}
+  return {apk:true, cur:cur, latest:latest, outdated:!!latest&&(parseFloat(cur)<parseFloat(latest)), web:webVer76()};
+}
+function renderUpdBanner76(){
+  if(window.__v77&&__v77.checkUpdate) return !!__v77.checkUpdate(true);
+  return false;
+}
+function checkUpdate76(manual){
+  var st=updState76();
+  if(window.__v77&&__v77.checkUpdate){
+    var r=__v77.checkUpdate(!!manual);
+    if(manual&&!st.apk) toast('✅ '+L76('আপনি সর্বশেষ সংস্করণে আছেন','You are on the latest version'));
+    return !!r;
+  }
+  if(manual) toast('✅ '+L76('আপনি সর্বশেষ সংস্করণে আছেন','You are on the latest version'));
+  return false;
+}
+function addUpdAbout76(){
+  var about=document.getElementById('aboutCard64');
+  if(!about||document.getElementById('updAbout76')) return;
+  var st=updState76();
+  var div=document.createElement('div'); div.id='updAbout76';
+  div.style.cssText='margin-top:10px;font-size:13px;line-height:1.7';
+  div.innerHTML='<div>'+L76('আপনার সংস্করণ: ','Your version: ')+L76('ওয়েব v','Web v')+esc(st.web)+' / '+L76('অ্যাপ v','App v')+(st.apk?esc(st.cur):L76('নেই (ব্রাউজার)','none (browser)'))+'</div>';
+  var btn=document.createElement('button'); btn.id='updCheckBtn76';
+  btn.textContent='🔄 '+L76('আপডেট চেক করুন','Check for updates');
+  btn.style.cssText='margin-top:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd,#e5e7eb);background:transparent;color:var(--tx);font-size:14px;font-weight:700;cursor:pointer';
+  btn.onclick=function(){ checkUpdate76(true); };
+  div.appendChild(btn);
+  about.appendChild(div);
+}
+setInterval(addUpdAbout76,2500);
+try{ addUpdAbout76(); }catch(e){}
+try{ if(typeof FS64!=='undefined'&&!fsById64('upd76')) FS64.push({id:'upd76',ic:'🆕',bn:'আপডেট চেক করুন',en:'Check for updates',kw:['update','আপডেট','version','সংস্করণ','apk'],go:function(){ checkUpdate76(true); }}); }catch(e){}
+window.__v76={checkUpdate:checkUpdate76, state:updState76, WEB_VER:WEB_VER76, WHATS_NEW:WHATS_NEW76, renderBanner:renderUpdBanner76};
 })();
 </script>
 </html>
