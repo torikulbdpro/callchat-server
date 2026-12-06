@@ -17842,7 +17842,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
    Call All — CINEMA 2.0 integration glue (Phase A)
    ----------------------------------------------------------------------------
    এই ফাইলটি integration-এর সময় cinema2-module.js-এর ঠিক পরে index.html-এ
-   বসবে। এটি অ্যাপের বিদ্যমান হেল্পারের উপর নির্ভর করে: L(), L3(), esc(),
+   বসবে। এটি অ্যাপের বিদ্যমান হেল্পারের উপর নির্ভর করে: esc(),
    toast(), showPage(), mediaPut/mediaGet/mediaDel, S, save(), loadHlsJs65()।
    Cinema v1 (CINEMA65) অপরিবর্তিত থাকে — এটি তার উপরে আলাদা সেকশন যোগ করে।
    ============================================================================ */
@@ -17850,7 +17850,12 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   'use strict';
   if (!window.Cinema2) return;
   var C2 = window.Cinema2;
-  C2.init({ L: function (bn, en) { try { return L(bn, en); } catch (e) { return bn; } } });
+
+  /* ফিক্স 2026-12-06 (L-not-defined): অ্যাপের সব L সংজ্ঞা scoped IIFE-র ভেতরে — global L নেই।
+     আগে bare L ডাকায় ReferenceError হতো, buildCinema2 থেমে যেত আর 1500ms interval-এ স্প্যাম হতো।
+     তাই integration-এর নিজস্ব নিরাপদ হেল্পার cin2L (global lexical 'lang' পড়ে, না পেলে বাংলা)। */
+  function cin2L(bn, en) { try { return (typeof lang !== 'undefined' && lang === 'en') ? en : bn; } catch (e) { return bn; } }
+  C2.init({ L: cin2L });
 
   var cin2 = { cat: 'classic', page: 1, numFound: 0, loading: false, records: [], mode: 'shelf', query: '', seq: 0,
     filters: { genre: '', language: '', licenseType: '', yearFrom: '', yearTo: '' }, sort: '' };
@@ -17869,7 +17874,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var box = el('cin2Recent'); if (!box) return;
     var a = recentSearches();
     if (!a.length) { box.innerHTML = ''; return; }
-    box.innerHTML = '<span style="font-size:12px;color:var(--mut)">' + L('সাম্প্রতিক খোঁজ:', 'Recent:') + '</span> '
+    box.innerHTML = '<span style="font-size:12px;color:var(--mut)">' + cin2L('সাম্প্রতিক খোঁজ:', 'Recent:') + '</span> '
       + a.map(function (q) { return '<button class="btn-sm ghost" data-cin2recent="' + esc(q) + '" style="margin:2px">' + esc(q) + '</button>'; }).join('')
       + ' <button class="btn-sm ghost" id="cin2RecentClear" style="margin:2px">🗑️</button>';
     box.querySelectorAll('[data-cin2recent]').forEach(function (b) { b.onclick = function () { var i = el('cin2Search'); if (i) i.value = b.dataset.cin2recent; runSearch(b.dataset.cin2recent); }; });
@@ -17882,29 +17887,29 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     sec.id = 'cinema2Sec';
     sec.style.cssText = 'padding:4px 14px 2px';
     var chips = C2.categories.filter(function (c) { return !c.local; }).map(function (c) {
-      return '<button class="btn-sm' + (c.id === 'classic' ? '' : ' ghost') + '" data-cin2cat="' + c.id + '" style="margin:0 5px 6px 0">' + esc(L(c.bn, c.en)) + '</button>';
+      return '<button class="btn-sm' + (c.id === 'classic' ? '' : ' ghost') + '" data-cin2cat="' + c.id + '" style="margin:0 5px 6px 0">' + esc(cin2L(c.bn, c.en)) + '</button>';
     }).join('');
     sec.innerHTML =
-      '<div style="display:flex;align-items:center;gap:8px;margin:10px 0 4px"><span style="font-size:21px">🎬</span><b style="font-size:17px">' + L('কল অল সিনেমা', 'Call All Cinema') + '</b>'
+      '<div style="display:flex;align-items:center;gap:8px;margin:10px 0 4px"><span style="font-size:21px">🎬</span><b style="font-size:17px">' + cin2L('কল অল সিনেমা', 'Call All Cinema') + '</b>'
       + '<span style="font-size:10.5px;background:#e6f4ea;color:#137333;border-radius:20px;padding:2px 8px;font-weight:700">2.0</span>'
-      + '<button class="btn-sm ghost" id="cin2WlBtn" style="margin-left:auto">⭐ ' + L('ওয়াচলিস্ট', 'Watchlist') + '</button>'
-      + '<button class="btn-sm ghost" id="cin2DlBtn">⬇️ ' + L('ডাউনলোড', 'Downloads') + '</button></div>'
-      + '<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:0 0 8px">' + L('Internet Archive থেকে যাচাইকৃত লাইসেন্সের হাজারো সিনেমা, অ্যানিমেশন ও তথ্যচিত্র — কোনো পাইরেটেড কনটেন্ট নেই। প্রতিটি টাইটেলে সূত্র ও লাইসেন্স দেখানো হয়।', 'Thousands of license-verified films, animation and documentaries from the Internet Archive — no pirated content. Every title shows its source and license.') + '</p>'
-      + '<div style="display:flex;gap:7px;margin-bottom:6px"><input id="cin2Search" type="search" placeholder="' + esc(L('সিনেমা, নির্মাতা, বিষয় খুঁজুন…', 'Search films, creators, subjects…')) + '" style="flex:1;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(0,0,0,.16);font-size:14px">'
+      + '<button class="btn-sm ghost" id="cin2WlBtn" style="margin-left:auto">⭐ ' + cin2L('ওয়াচলিস্ট', 'Watchlist') + '</button>'
+      + '<button class="btn-sm ghost" id="cin2DlBtn">⬇️ ' + cin2L('ডাউনলোড', 'Downloads') + '</button></div>'
+      + '<p style="font-size:12.5px;color:var(--mut);line-height:1.55;margin:0 0 8px">' + cin2L('Internet Archive থেকে যাচাইকৃত লাইসেন্সের হাজারো সিনেমা, অ্যানিমেশন ও তথ্যচিত্র — কোনো পাইরেটেড কনটেন্ট নেই। প্রতিটি টাইটেলে সূত্র ও লাইসেন্স দেখানো হয়।', 'Thousands of license-verified films, animation and documentaries from the Internet Archive — no pirated content. Every title shows its source and license.') + '</p>'
+      + '<div style="display:flex;gap:7px;margin-bottom:6px"><input id="cin2Search" type="search" placeholder="' + esc(cin2L('সিনেমা, নির্মাতা, বিষয় খুঁজুন…', 'Search films, creators, subjects…')) + '" style="flex:1;padding:10px 12px;border-radius:11px;border:1.5px solid rgba(0,0,0,.16);font-size:14px">'
       + '<button class="btn-sm" id="cin2SearchBtn">🔍</button></div>'
       + '<div id="cin2Recent" style="margin-bottom:4px"></div>'
-      + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 4px"><button class="btn-sm ghost" id="cin2FilterBtn" aria-expanded="false">🎛️ ' + L('ফিল্টার', 'Filters') + '</button>'
-      + '<button class="btn-sm ghost" id="cin2SaverBtn" aria-pressed="false">🐢 ' + L('ডেটা সেভার: বন্ধ', 'Data Saver: Off') + '</button>'
+      + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 4px"><button class="btn-sm ghost" id="cin2FilterBtn" aria-expanded="false">🎛️ ' + cin2L('ফিল্টার', 'Filters') + '</button>'
+      + '<button class="btn-sm ghost" id="cin2SaverBtn" aria-pressed="false">🐢 ' + cin2L('ডেটা সেভার: বন্ধ', 'Data Saver: Off') + '</button>'
       + '<span id="cin2FilterState" style="font-size:12px;color:var(--mut);align-self:center"></span></div>'
       + '<div id="cin2FilterPanel" style="display:none;border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:10px;margin:0 0 8px;background:var(--card,#fff)">'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-      + '<label style="font-size:12px">' + L('সাজানো', 'Sort') + '<select id="cin2Sort" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"><option value="">' + L('জনপ্রিয়', 'Most downloaded') + '</option><option value="new">' + L('নতুন যোগ', 'Newest') + '</option></select></label>'
-      + '<label style="font-size:12px">' + L('লাইসেন্স', 'License') + '<select id="cin2Lic" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"><option value="">' + L('সব যাচাইকৃত', 'All verified') + '</option><option value="pd">Public Domain</option><option value="cc0">CC0</option><option value="by">CC BY</option><option value="by-sa">CC BY-SA</option></select></label>'
-      + '<label style="font-size:12px">' + L('ভাষা কোড (যেমন ben, eng)', 'Language code (e.g. ben, eng)') + '<input id="cin2Lang" type="text" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
-      + '<label style="font-size:12px">' + L('বিষয়/ধরন (যেমন history)', 'Subject/genre (e.g. history)') + '<input id="cin2Genre" type="text" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
-      + '<label style="font-size:12px">' + L('সাল থেকে', 'Year from') + '<input id="cin2YearFrom" type="number" min="1800" max="2100" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
-      + '<label style="font-size:12px">' + L('সাল পর্যন্ত', 'Year to') + '<input id="cin2YearTo" type="number" min="1800" max="2100" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
-      + '</div><div style="display:flex;gap:7px;margin-top:9px"><button class="btn-sm" id="cin2FilterApply">' + L('প্রয়োগ করুন', 'Apply') + '</button><button class="btn-sm ghost" id="cin2FilterReset">' + L('রিসেট', 'Reset') + '</button></div></div>'
+      + '<label style="font-size:12px">' + cin2L('সাজানো', 'Sort') + '<select id="cin2Sort" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"><option value="">' + cin2L('জনপ্রিয়', 'Most downloaded') + '</option><option value="new">' + cin2L('নতুন যোগ', 'Newest') + '</option></select></label>'
+      + '<label style="font-size:12px">' + cin2L('লাইসেন্স', 'License') + '<select id="cin2Lic" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"><option value="">' + cin2L('সব যাচাইকৃত', 'All verified') + '</option><option value="pd">Public Domain</option><option value="cc0">CC0</option><option value="by">CC BY</option><option value="by-sa">CC BY-SA</option></select></label>'
+      + '<label style="font-size:12px">' + cin2L('ভাষা কোড (যেমন ben, eng)', 'Language code (e.g. ben, eng)') + '<input id="cin2Lang" type="text" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
+      + '<label style="font-size:12px">' + cin2L('বিষয়/ধরন (যেমন history)', 'Subject/genre (e.g. history)') + '<input id="cin2Genre" type="text" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
+      + '<label style="font-size:12px">' + cin2L('সাল থেকে', 'Year from') + '<input id="cin2YearFrom" type="number" min="1800" max="2100" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
+      + '<label style="font-size:12px">' + cin2L('সাল পর্যন্ত', 'Year to') + '<input id="cin2YearTo" type="number" min="1800" max="2100" style="width:100%;padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.16);margin-top:3px"></label>'
+      + '</div><div style="display:flex;gap:7px;margin-top:9px"><button class="btn-sm" id="cin2FilterApply">' + cin2L('প্রয়োগ করুন', 'Apply') + '</button><button class="btn-sm ghost" id="cin2FilterReset">' + cin2L('রিসেট', 'Reset') + '</button></div></div>'
       + '<div id="cin2Continue"></div>'
       + '<div id="cin2Daily"></div>'
       + '<div id="cin2Weekly"></div>'
@@ -17913,7 +17918,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       + '<div id="cin2ShelfTitle" style="margin:8px 0 4px"><b style="font-size:15.5px"></b> <span id="cin2Count" style="font-size:12px;color:var(--mut)"></span></div>'
       + '<div id="cin2List"></div>'
       + '<div id="cin2State" style="text-align:center;padding:8px"></div>'
-      + '<button class="btn-sm ghost" id="cin2More" style="width:100%;display:none">' + L('আরও দেখুন', 'Load more') + '</button>'
+      + '<button class="btn-sm ghost" id="cin2More" style="width:100%;display:none">' + cin2L('আরও দেখুন', 'Load more') + '</button>'
       + '<div style="height:6px"></div>';
     page.insertBefore(sec, page.firstChild);
     el('cin2WlBtn').onclick = function () { openCin2List('watchlist'); };
@@ -17960,7 +17965,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var on = cin2DataSaverOn();
     [['cin2SaverBtn', '🐢 '], ['cin2SaverPlayerBtn', '🐢 ']].forEach(function (pair) {
       var b = el(pair[0]); if (!b) return;
-      b.textContent = pair[1] + L('ডেটা সেভার: ', 'Data Saver: ') + (on ? L('চালু', 'On') : L('বন্ধ', 'Off'));
+      b.textContent = pair[1] + cin2L('ডেটা সেভার: ', 'Data Saver: ') + (on ? cin2L('চালু', 'On') : cin2L('বন্ধ', 'Off'));
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.classList.toggle('ghost', !on);
     });
@@ -17973,7 +17978,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       if (typeof save === 'function') save();
     } catch (e) { return; }
     renderCin2Saver();
-    toast('🐢 ' + L('ডেটা সেভার ', 'Data Saver ') + (cin2DataSaverOn() ? L('চালু — কম কোয়ালিটি ডিফল্ট হবে', 'on — lower quality by default') : L('বন্ধ', 'off')));
+    toast('🐢 ' + cin2L('ডেটা সেভার ', 'Data Saver ') + (cin2DataSaverOn() ? cin2L('চালু — কম কোয়ালিটি ডিফল্ট হবে', 'on — lower quality by default') : cin2L('বন্ধ', 'off')));
     if (cin2DataSaverOn() && cin2Cur && el('cin2Vid') && el('cin2Vid').src) {
       var idx = fillCin2Quality(cin2Cur, true); setCin2Stream(idx, true);
     }
@@ -17993,7 +17998,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     };
     cin2.sort = val('cin2Sort');
     var active = Object.keys(cin2.filters).filter(function (k) { return cin2.filters[k]; }).length + (cin2.sort ? 1 : 0);
-    var st = el('cin2FilterState'); if (st) st.textContent = active ? (active + ' ' + L('টি ফিল্টার চালু', 'filters active')) : '';
+    var st = el('cin2FilterState'); if (st) st.textContent = active ? (active + ' ' + cin2L('টি ফিল্টার চালু', 'filters active')) : '';
   }
   function resetCin2Filters() {
     ['cin2Genre', 'cin2Lang', 'cin2Lic', 'cin2YearFrom', 'cin2YearTo', 'cin2Sort'].forEach(function (id) { var n = el(id); if (n) n.value = ''; });
@@ -18004,9 +18009,9 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var cols = [];
     try { cols = C2.weeklyCollections(); } catch (e) {}
     if (!cols.length) { box.innerHTML = ''; return; }
-    box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">🗂️ ' + L('এই সপ্তাহের সংগ্রহ', "This Week's Collections") + '</b></div>'
+    box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">🗂️ ' + cin2L('এই সপ্তাহের সংগ্রহ', "This Week's Collections") + '</b></div>'
       + '<div style="display:flex;gap:7px;overflow-x:auto;padding-bottom:4px">' + cols.map(function (c) {
-        return '<button class="btn-sm ghost" data-cin2week="' + esc(c.id) + '" style="white-space:nowrap">' + esc(L(c.bn, c.en)) + '</button>';
+        return '<button class="btn-sm ghost" data-cin2week="' + esc(c.id) + '" style="white-space:nowrap">' + esc(cin2L(c.bn, c.en)) + '</button>';
       }).join('') + '</div>';
     box.querySelectorAll('[data-cin2week]').forEach(function (b) { b.onclick = function () { selectCin2Cat(b.dataset.cin2week); }; });
   }
@@ -18015,7 +18020,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     if (cin2.loading) return;
     if (more) cin2.page++;
     cin2.loading = true;
-    if (!more) stateMsg('<span style="font-size:13px;color:var(--mut)">⏳ ' + L('লোড হচ্ছে…', 'Loading…') + '</span>');
+    if (!more) stateMsg('<span style="font-size:13px;color:var(--mut)">⏳ ' + cin2L('লোড হচ্ছে…', 'Loading…') + '</span>');
     var opts = cin2.mode === 'search' ? { text: cin2.query, page: cin2.page, rows: 16 } : { cat: cin2.cat, page: cin2.page, rows: 16 };
     opts.filters = Object.assign({}, cin2.filters); opts.sort = cin2.sort;
     C2.search(opts).then(function (res) {
@@ -18024,11 +18029,11 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       cin2.records = more ? cin2.records.concat(res.records) : res.records;
       var cat = C2.categoryById(cin2.cat);
       var tt = el('cin2ShelfTitle');
-      if (tt) tt.querySelector('b').textContent = cin2.mode === 'search' ? ('🔍 ' + cin2.query) : L(cat.bn, cat.en);
-      var cnt = el('cin2Count'); if (cnt) cnt.textContent = res.numFound ? ('• ' + res.numFound.toLocaleString('en') + ' ' + L('টি টাইটেল', 'titles')) : '';
+      if (tt) tt.querySelector('b').textContent = cin2.mode === 'search' ? ('🔍 ' + cin2.query) : cin2L(cat.bn, cat.en);
+      var cnt = el('cin2Count'); if (cnt) cnt.textContent = res.numFound ? ('• ' + res.numFound.toLocaleString('en') + ' ' + cin2L('টি টাইটেল', 'titles')) : '';
       var list = el('cin2List');
       if (list) {
-        if (!cin2.records.length) list.innerHTML = '<p style="font-size:13px;color:var(--mut)">' + L('কিছু পাওয়া যায়নি — অন্য ক্যাটাগরি বা খোঁজ চেষ্টা করুন', 'Nothing found — try another category or search') + '</p>';
+        if (!cin2.records.length) list.innerHTML = '<p style="font-size:13px;color:var(--mut)">' + cin2L('কিছু পাওয়া যায়নি — অন্য ক্যাটাগরি বা খোঁজ চেষ্টা করুন', 'Nothing found — try another category or search') + '</p>';
         else list.innerHTML = cin2.records.map(function (r) { return C2.render.card(r); }).join('');
         bindCards(list);
       }
@@ -18038,7 +18043,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     }).catch(function () {
       cin2.loading = false;
       if (more && cin2.page > 1) cin2.page--;
-      stateMsg('<span style="font-size:13px;color:#b3261e">' + L('নেটওয়ার্ক সমস্যা — ইন্টারনেট দেখে আবার চেষ্টা করুন', 'Network problem — check connection and retry') + '</span> <button class="btn-sm ghost" onclick="location.reload()">' + L('আবার', 'Retry') + '</button>');
+      stateMsg('<span style="font-size:13px;color:#b3261e">' + cin2L('নেটওয়ার্ক সমস্যা — ইন্টারনেট দেখে আবার চেষ্টা করুন', 'Network problem — check connection and retry') + '</span> <button class="btn-sm ghost" onclick="location.reload()">' + cin2L('আবার', 'Retry') + '</button>');
     });
   }
   function runSearch(q) {
@@ -18053,7 +18058,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       var picks = C2.dailyPicks(res.records, ds, 6);
       var box = el('cin2Daily'); if (!box || !picks.length) return;
       cin2.records = cin2.records.concat(picks.filter(function (p) { return !findRec(p.id); }));
-      box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">🌟 ' + L('আজকের বাছাই', "Today's Picks") + '</b></div>' + picks.map(function (r) { return C2.render.card(r); }).join('');
+      box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">🌟 ' + cin2L('আজকের বাছাই', "Today's Picks") + '</b></div>' + picks.map(function (r) { return C2.render.card(r); }).join('');
       bindCards(box);
     }).catch(function () {});
   }
@@ -18064,7 +18069,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       var shorts = (res.records || []).filter(function (r) { return r.rightsVerified && r.durationSec && r.durationSec <= 600; }).slice(0, 12);
       if (!shorts.length) { box.innerHTML = ''; return; }
       cin2.records = cin2.records.concat(shorts.filter(function (p) { return !findRec(p.id); }));
-      box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">⚡ ' + L('শর্টস', 'Shorts') + '</b> <span style="font-size:11.5px;color:var(--mut)">' + L('১০ মিনিটের কম • যাচাইকৃত লাইসেন্স', 'Under 10 min • license verified') + '</span></div>'
+      box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">⚡ ' + cin2L('শর্টস', 'Shorts') + '</b> <span style="font-size:11.5px;color:var(--mut)">' + cin2L('১০ মিনিটের কম • যাচাইকৃত লাইসেন্স', 'Under 10 min • license verified') + '</span></div>'
         + '<div style="display:flex;gap:9px;overflow-x:auto;padding:2px 1px 6px">' + shorts.map(function (r) {
           return '<button class="cin2Card" data-cin2="' + esc(r.id) + '" style="flex:0 0 132px;text-align:left;background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:13px;padding:7px;cursor:pointer">'
             + '<img loading="lazy" src="' + esc(r.poster) + '" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:9px;background:#222">'
@@ -18079,13 +18084,13 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var cw = [];
     try { cw = C2.personal.continueWatching(); } catch (e) {}
     if (!cw.length) { box.innerHTML = ''; return; }
-    box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">▶️ ' + L('দেখা বাকি আছে', 'Continue Watching') + '</b></div>'
+    box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">▶️ ' + cin2L('দেখা বাকি আছে', 'Continue Watching') + '</b></div>'
       + cw.map(function (x) {
         return '<button class="cin2Card" data-cin2="' + esc(x.snap.id) + '" style="display:flex;gap:10px;width:100%;text-align:left;background:var(--card,#fff);border:1px solid rgba(0,0,0,.07);border-radius:13px;padding:9px;margin:0 0 9px;cursor:pointer;align-items:center">'
           + '<img loading="lazy" src="' + esc(x.snap.poster) + '" alt="" style="width:52px;height:70px;object-fit:cover;border-radius:8px;background:#222">'
           + '<span style="flex:1;min-width:0"><b style="font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.snap.title) + '</b>'
           + '<span style="display:block;height:5px;background:rgba(0,0,0,.12);border-radius:3px;margin-top:6px"><span style="display:block;height:5px;width:' + x.pct + '%;background:#137333;border-radius:3px"></span></span>'
-          + '<span style="font-size:11.5px;color:var(--mut)">' + x.pct + '% ' + L('দেখা হয়েছে', 'watched') + '</span></span><span style="font-size:18px">▶️</span></button>';
+          + '<span style="font-size:11.5px;color:var(--mut)">' + x.pct + '% ' + cin2L('দেখা হয়েছে', 'watched') + '</span></span><span style="font-size:18px">▶️</span></button>';
       }).join('');
     bindCards(box);
   }
@@ -18098,22 +18103,22 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var m = document.createElement('div');
     m.className = 'modal'; m.id = 'cinema2Modal';
     m.innerHTML = '<div class="sheet" style="max-width:640px">'
-      + '<div id="cin2DetailBody"><p style="font-size:13px;color:var(--mut)">⏳ ' + L('লোড হচ্ছে…', 'Loading…') + '</p></div>'
+      + '<div id="cin2DetailBody"><p style="font-size:13px;color:var(--mut)">⏳ ' + cin2L('লোড হচ্ছে…', 'Loading…') + '</p></div>'
       + '<div id="cin2PlayerBox" style="display:none;margin-top:10px">'
       + '<video id="cin2Vid" controls playsinline style="width:100%;border-radius:12px;background:#000;max-height:52vh"></video>'
       + '<div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center">'
-      + '<label style="font-size:13px;font-weight:700">' + L('কোয়ালিটি:', 'Quality:') + '</label>'
+      + '<label style="font-size:13px;font-weight:700">' + cin2L('কোয়ালিটি:', 'Quality:') + '</label>'
       + '<select id="cin2Q" style="padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.18);font-size:14px"></select>'
-      + '<button class="btn-sm ghost" id="cin2AudioBtn">🔊 ' + L('শুধু অডিও', 'Audio only') + '</button>'
-      + '<button class="btn-sm ghost" id="cin2SubBtn">💬 ' + L('সাবটাইটেল', 'Subtitles') + '</button>'
-      + '<button class="btn-sm ghost" id="cin2SaverPlayerBtn" aria-pressed="false">🐢 ' + L('ডেটা সেভার: বন্ধ', 'Data Saver: Off') + '</button>'
-      + '<button class="btn-sm ghost" id="cin2MiniBtn">▣ ' + L('মিনি প্লেয়ার', 'Mini player') + '</button>'
-      + '<label style="font-size:13px;font-weight:700">😴 ' + L('ঘুম টাইমার:', 'Sleep timer:') + '<select id="cin2Sleep" style="padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.18);font-size:14px;margin-left:5px"><option value="0">' + L('বন্ধ', 'Off') + '</option><option value="10">10 ' + L('মিনিট', 'min') + '</option><option value="20">20 ' + L('মিনিট', 'min') + '</option><option value="30">30 ' + L('মিনিট', 'min') + '</option><option value="45">45 ' + L('মিনিট', 'min') + '</option><option value="60">60 ' + L('মিনিট', 'min') + '</option></select></label>'
+      + '<button class="btn-sm ghost" id="cin2AudioBtn">🔊 ' + cin2L('শুধু অডিও', 'Audio only') + '</button>'
+      + '<button class="btn-sm ghost" id="cin2SubBtn">💬 ' + cin2L('সাবটাইটেল', 'Subtitles') + '</button>'
+      + '<button class="btn-sm ghost" id="cin2SaverPlayerBtn" aria-pressed="false">🐢 ' + cin2L('ডেটা সেভার: বন্ধ', 'Data Saver: Off') + '</button>'
+      + '<button class="btn-sm ghost" id="cin2MiniBtn">▣ ' + cin2L('মিনি প্লেয়ার', 'Mini player') + '</button>'
+      + '<label style="font-size:13px;font-weight:700">😴 ' + cin2L('ঘুম টাইমার:', 'Sleep timer:') + '<select id="cin2Sleep" style="padding:8px;border-radius:9px;border:1.5px solid rgba(0,0,0,.18);font-size:14px;margin-left:5px"><option value="0">' + cin2L('বন্ধ', 'Off') + '</option><option value="10">10 ' + cin2L('মিনিট', 'min') + '</option><option value="20">20 ' + cin2L('মিনিট', 'min') + '</option><option value="30">30 ' + cin2L('মিনিট', 'min') + '</option><option value="45">45 ' + cin2L('মিনিট', 'min') + '</option><option value="60">60 ' + cin2L('মিনিট', 'min') + '</option></select></label>'
       + '<span id="cin2SleepState" style="font-size:12px;color:var(--mut)"></span>'
       + '</div></div>'
       + '<div id="cin2Actions" style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap"></div>'
       + '<div id="cin2DlProg" style="display:none;margin-top:10px"></div>'
-      + '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-sm ghost" id="cin2Close" style="margin-left:auto">' + L('বন্ধ করুন', 'Close') + '</button></div>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-sm ghost" id="cin2Close" style="margin-left:auto">' + cin2L('বন্ধ করুন', 'Close') + '</button></div>'
       + '</div>';
     document.body.appendChild(m);
     m.addEventListener('click', function (e) { if (e.target === m) closeCin2(); });
@@ -18150,41 +18155,41 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var body = el('cin2DetailBody');
     var pb = el('cin2PlayerBox'); if (pb) pb.style.display = 'none';
     var act = el('cin2Actions'); if (act) act.innerHTML = '';
-    if (body) body.innerHTML = '<p style="font-size:13px;color:var(--mut)">⏳ ' + L('বিস্তারিত আনা হচ্ছে…', 'Loading details…') + '</p>';
+    if (body) body.innerHTML = '<p style="font-size:13px;color:var(--mut)">⏳ ' + cin2L('বিস্তারিত আনা হচ্ছে…', 'Loading details…') + '</p>';
     return C2.getMetadata(id).then(function (rec) {
-      if (!rec) { if (body) body.innerHTML = '<p>❌ ' + L('টাইটেলটি পাওয়া যায়নি', 'Title not found') + '</p>'; return; }
+      if (!rec) { if (body) body.innerHTML = '<p>❌ ' + cin2L('টাইটেলটি পাওয়া যায়নি', 'Title not found') + '</p>'; return; }
       cin2Cur = rec;
       if (body) body.innerHTML = C2.render.detail(rec);
       renderCin2Actions(rec);
     }).catch(function () {
-      if (body) body.innerHTML = '<p style="color:#b3261e">❌ ' + L('নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন', 'Network problem — please retry') + '</p>';
+      if (body) body.innerHTML = '<p style="color:#b3261e">❌ ' + cin2L('নেটওয়ার্ক সমস্যা — আবার চেষ্টা করুন', 'Network problem — please retry') + '</p>';
     });
   }
   function renderCin2Actions(rec) {
     var act = el('cin2Actions'); if (!act) return;
     if (!rec.rightsVerified) {
-      act.innerHTML = '<span style="font-size:12.5px;color:#999">⚖️ ' + esc(rec.rightsLabel) + ' — ' + L('এই টাইটেলটি চালানো বা ডাউনলোড করা যাবে না।', 'This title cannot be played or downloaded.') + '</span>';
+      act.innerHTML = '<span style="font-size:12.5px;color:#999">⚖️ ' + esc(rec.rightsLabel) + ' — ' + cin2L('এই টাইটেলটি চালানো বা ডাউনলোড করা যাবে না।', 'This title cannot be played or downloaded.') + '</span>';
       return;
     }
     var inWl = false, inFav = false;
     try { inWl = C2.personal.inWatchlist(rec.id); inFav = C2.personal.inFavorites(rec.id); } catch (e) {}
     var h = '';
-    if (rec.streamOptions.length) h += '<button class="btn-sm" id="cin2Play">▶️ ' + L('এখনই দেখুন', 'Watch Now') + '</button>';
-    if (rec.streamOptions.length) h += '<button class="btn-sm ghost" id="cin2PartyBtn">👥 ' + L('একসাথে দেখুন', 'Watch Together') + '</button>';
-    h += '<button class="btn-sm ghost" id="cin2ShareBtn">📤 ' + L('চ্যাটে শেয়ার', 'Share to Chat') + '</button>';
-    h += '<button class="btn-sm ghost" id="cin2Wl">' + (inWl ? '✅ ' + L('ওয়াচলিস্টে আছে', 'In Watchlist') : '⭐ ' + L('ওয়াচলিস্ট', 'Watchlist')) + '</button>';
-    h += '<button class="btn-sm ghost" id="cin2Fav">' + (inFav ? '❤️ ' + L('প্রিয়তে আছে', 'Favorited') : '🤍 ' + L('প্রিয়', 'Favorite')) + '</button>';
+    if (rec.streamOptions.length) h += '<button class="btn-sm" id="cin2Play">▶️ ' + cin2L('এখনই দেখুন', 'Watch Now') + '</button>';
+    if (rec.streamOptions.length) h += '<button class="btn-sm ghost" id="cin2PartyBtn">👥 ' + cin2L('একসাথে দেখুন', 'Watch Together') + '</button>';
+    h += '<button class="btn-sm ghost" id="cin2ShareBtn">📤 ' + cin2L('চ্যাটে শেয়ার', 'Share to Chat') + '</button>';
+    h += '<button class="btn-sm ghost" id="cin2Wl">' + (inWl ? '✅ ' + cin2L('ওয়াচলিস্টে আছে', 'In Watchlist') : '⭐ ' + cin2L('ওয়াচলিস্ট', 'Watchlist')) + '</button>';
+    h += '<button class="btn-sm ghost" id="cin2Fav">' + (inFav ? '❤️ ' + cin2L('প্রিয়তে আছে', 'Favorited') : '🤍 ' + cin2L('প্রিয়', 'Favorite')) + '</button>';
     if (rec.downloadOptions.length) {
       var best = rec.downloadOptions[0];
-      h += '<button class="btn-sm ghost" id="cin2Dl">⬇️ ' + L('ডাউনলোড', 'Download') + (best.size ? ' (' + esc(C2.fmt.size(best.size)) + ')' : ' (' + L('সাইজ জানা নেই', 'size unavailable') + ')') + '</button>';
+      h += '<button class="btn-sm ghost" id="cin2Dl">⬇️ ' + cin2L('ডাউনলোড', 'Download') + (best.size ? ' (' + esc(C2.fmt.size(best.size)) + ')' : ' (' + cin2L('সাইজ জানা নেই', 'size unavailable') + ')') + '</button>';
     }
-    h += '<span style="font-size:12.5px;align-self:center">' + L('আপনার রেটিং:', 'Your rating:') + ' '
+    h += '<span style="font-size:12.5px;align-self:center">' + cin2L('আপনার রেটিং:', 'Your rating:') + ' '
       + [1, 2, 3, 4, 5].map(function (n) { var on = false; try { on = C2.personal.rating(rec.id) >= n; } catch (e) {} return '<a href="javascript:void(0)" data-cin2rate="' + n + '" style="text-decoration:none;font-size:16px">' + (on ? '⭐' : '☆') + '</a>'; }).join('') + '</span>';
     act.innerHTML = h;
     var pb = el('cin2Play'); if (pb) pb.onclick = function () { playCin2(rec); };
     var ptb = el('cin2PartyBtn'); if (ptb) ptb.onclick = function () { startCin2Party(rec); };
     var shb = el('cin2ShareBtn'); if (shb) shb.onclick = function () { shareCin2ToChat(rec); };
-    var wb = el('cin2Wl'); if (wb) wb.onclick = function () { try { C2.personal.toggleWatchlist(rec); } catch (e) {} renderCin2Actions(rec); toast('⭐ ' + L('ওয়াচলিস্ট হালনাগাদ হয়েছে', 'Watchlist updated')); };
+    var wb = el('cin2Wl'); if (wb) wb.onclick = function () { try { C2.personal.toggleWatchlist(rec); } catch (e) {} renderCin2Actions(rec); toast('⭐ ' + cin2L('ওয়াচলিস্ট হালনাগাদ হয়েছে', 'Watchlist updated')); };
     var fb = el('cin2Fav'); if (fb) fb.onclick = function () { try { C2.personal.toggleFavorite(rec); } catch (e) {} renderCin2Actions(rec); };
     var db = el('cin2Dl'); if (db) db.onclick = function () { downloadCin2(rec); };
     act.querySelectorAll('[data-cin2rate]').forEach(function (a) { a.onclick = function () { try { C2.personal.rate(rec.id, parseInt(a.dataset.cin2rate, 10)); } catch (e) {} renderCin2Actions(rec); }; });
@@ -18234,26 +18239,26 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   var cin2AudioOn = false;
   function toggleCin2Audio() {
     var v = el('cin2Vid'); if (!v || !cin2Cur) return;
-    if (!cin2Cur.audioUrl) { toast('🔊 ' + L('এই টাইটেলের আলাদা অডিও ফাইল নেই', 'No separate audio file for this title')); return; }
+    if (!cin2Cur.audioUrl) { toast('🔊 ' + cin2L('এই টাইটেলের আলাদা অডিও ফাইল নেই', 'No separate audio file for this title')); return; }
     cin2AudioOn = !cin2AudioOn;
     if (cin2AudioOn) {
       cin2Cur._vidSrc = v.src; var t = v.currentTime || 0;
       v.src = cin2Cur.audioUrl; v.currentTime = t;
       var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-      toast('🔊 ' + L('শুধু অডিও চলছে — ডেটা খরচ অনেক কম', 'Audio only — much less data'));
+      toast('🔊 ' + cin2L('শুধু অডিও চলছে — ডেটা খরচ অনেক কম', 'Audio only — much less data'));
     } else {
       var idx = fillCin2Quality(cin2Cur, true);
       setCin2Stream(idx, true);
-      toast('🎬 ' + L('ভিডিও মোড', 'Video mode'));
+      toast('🎬 ' + cin2L('ভিডিও মোড', 'Video mode'));
     }
   }
   var cin2SubOn = false;
   function toggleCin2Subs() {
     var v = el('cin2Vid'); if (!v || !cin2Cur) return;
     var existing = v.querySelector('track');
-    if (existing) { existing.remove(); cin2SubOn = false; toast('💬 ' + L('সাবটাইটেল বন্ধ', 'Subtitles off')); return; }
+    if (existing) { existing.remove(); cin2SubOn = false; toast('💬 ' + cin2L('সাবটাইটেল বন্ধ', 'Subtitles off')); return; }
     var track = (cin2Cur.subtitleTracks || [])[0];
-    if (!track) { toast('💬 ' + L('এই টাইটেলের সাবটাইটেল নেই', 'No subtitles available')); return; }
+    if (!track) { toast('💬 ' + cin2L('এই টাইটেলের সাবটাইটেল নেই', 'No subtitles available')); return; }
     fetch(track.url).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(function (txt) {
       var vtt = txt;
       if (!/^WEBVTT/.test(txt)) vtt = 'WEBVTT\n\n' + txt.replace(/\r\n/g, '\n').replace(/(\d{2}:\d{2}:\d{2}),(\d{2,3})/g, '$1.$2');
@@ -18263,8 +18268,8 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       v.appendChild(tr);
       setTimeout(function () { try { if (v.textTracks && v.textTracks[0]) v.textTracks[0].mode = 'showing'; } catch (e) {} }, 300);
       cin2SubOn = true;
-      toast('💬 ' + L('সাবটাইটেল চালু:', 'Subtitles on:') + ' ' + track.label);
-    }).catch(function () { toast('❌ ' + L('সাবটাইটেল আনা যায়নি', 'Could not load subtitles')); });
+      toast('💬 ' + cin2L('সাবটাইটেল চালু:', 'Subtitles on:') + ' ' + track.label);
+    }).catch(function () { toast('❌ ' + cin2L('সাবটাইটেল আনা যায়নি', 'Could not load subtitles')); });
   }
   /* ---------------- Phase B: sleep timer + mini-player ---------------- */
   var cin2SleepTimer = null, cin2SleepTick = null, cin2SleepEnds = 0;
@@ -18282,15 +18287,15 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     cin2SleepEnds = Date.now() + minutes * 60000;
     function tick() {
       var left = Math.max(0, cin2SleepEnds - Date.now());
-      var st = el('cin2SleepState'); if (st) st.textContent = '😴 ' + Math.ceil(left / 60000) + ' ' + L('মিনিট বাকি', 'min left');
+      var st = el('cin2SleepState'); if (st) st.textContent = '😴 ' + Math.ceil(left / 60000) + ' ' + cin2L('মিনিট বাকি', 'min left');
     }
     tick(); cin2SleepTick = setInterval(tick, 1000);
     cin2SleepTimer = setTimeout(function () {
       var v = el('cin2Vid'); if (v) { try { v.pause(); } catch (e) {} }
       clearCin2Sleep(false);
-      toast('😴 ' + L('ঘুম টাইমার শেষ — ভিডিও থামানো হয়েছে', 'Sleep timer ended — playback paused'));
+      toast('😴 ' + cin2L('ঘুম টাইমার শেষ — ভিডিও থামানো হয়েছে', 'Sleep timer ended — playback paused'));
     }, minutes * 60000);
-    toast('😴 ' + L('ঘুম টাইমার চালু:', 'Sleep timer on:') + ' ' + minutes + ' ' + L('মিনিট', 'minutes'));
+    toast('😴 ' + cin2L('ঘুম টাইমার চালু:', 'Sleep timer on:') + ' ' + minutes + ' ' + cin2L('মিনিট', 'minutes'));
   }
   var cin2VideoHome = null;
   function buildCin2Mini() {
@@ -18307,7 +18312,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   }
   function moveCin2ToMini() {
     var v = el('cin2Vid');
-    if (!v || !cin2Cur) { toast('🎬 ' + L('আগে একটি টাইটেল চালান', 'Start a title first')); return; }
+    if (!v || !cin2Cur) { toast('🎬 ' + cin2L('আগে একটি টাইটেল চালান', 'Start a title first')); return; }
     buildCin2Mini();
     if (!cin2VideoHome) cin2VideoHome = { parent: v.parentNode, next: v.nextSibling };
     el('cin2MiniSlot').appendChild(v);
@@ -18358,14 +18363,14 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   }
   async function downloadCin2(rec) {
     var opt = (rec.downloadOptions || [])[0];
-    if (!opt) { toast(L('এই টাইটেলের ডাউনলোডযোগ্য ফাইল নেই', 'No downloadable file for this title')); return; }
+    if (!opt) { toast(cin2L('এই টাইটেলের ডাউনলোডযোগ্য ফাইল নেই', 'No downloadable file for this title')); return; }
     if (cin2DlFlight && cin2DlFlight.id === rec.id) {
       try { cin2DlFlight.controller.abort(); } catch (e) {}
       return;
     }
     var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     cin2DlFlight = { id: rec.id, controller: controller };
-    var db = el('cin2Dl'); if (db) db.textContent = '⏳ ' + L('ডাউনলোড হচ্ছে… (আবার চাপলে বাতিল)', 'Downloading… (tap again to cancel)');
+    var db = el('cin2Dl'); if (db) db.textContent = '⏳ ' + cin2L('ডাউনলোড হচ্ছে… (আবার চাপলে বাতিল)', 'Downloading… (tap again to cancel)');
     setCin2DlProgress(opt.size ? 0 : null, '⬇️ ' + rec.title + (opt.size ? ' • ' + C2.fmt.size(opt.size) : ''));
     try {
       var r = await fetch(opt.url, controller ? { signal: controller.signal } : undefined);
@@ -18387,15 +18392,15 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       await mediaPut('cin2:' + rec.id, blob);
       cin2DlStore()[rec.id] = { size: blob.size, ts: Date.now(), title: rec.title, poster: rec.poster, url: opt.url };
       save();
-      setCin2DlProgress(100, '✅ ' + L('ডাউনলোড সম্পূর্ণ', 'Download complete') + ' • ' + C2.fmt.size(blob.size));
-      toast('✅ ' + L('ডাউনলোড হয়েছে — এখন অফলাইনেও চলবে', 'Downloaded — now plays offline'));
+      setCin2DlProgress(100, '✅ ' + cin2L('ডাউনলোড সম্পূর্ণ', 'Download complete') + ' • ' + C2.fmt.size(blob.size));
+      toast('✅ ' + cin2L('ডাউনলোড হয়েছে — এখন অফলাইনেও চলবে', 'Downloaded — now plays offline'));
     } catch (e) {
       if (e && (e.name === 'AbortError' || e.code === 20)) {
-        setCin2DlProgress(null, '⏹️ ' + L('ডাউনলোড বাতিল হয়েছে', 'Download cancelled'));
-        toast('⏹️ ' + L('ডাউনলোড বাতিল', 'Download cancelled'));
+        setCin2DlProgress(null, '⏹️ ' + cin2L('ডাউনলোড বাতিল হয়েছে', 'Download cancelled'));
+        toast('⏹️ ' + cin2L('ডাউনলোড বাতিল', 'Download cancelled'));
       } else {
-        setCin2DlProgress(null, '❌ ' + L('ডাউনলোড হয়নি — নেটওয়ার্ক দেখে আবার চেষ্টা করুন', 'Download failed — check network and retry'));
-        toast('❌ ' + L('ডাউনলোড হয়নি — নেটওয়ার্ক দেখে আবার চেষ্টা করুন', 'Download failed — check network and retry'));
+        setCin2DlProgress(null, '❌ ' + cin2L('ডাউনলোড হয়নি — নেটওয়ার্ক দেখে আবার চেষ্টা করুন', 'Download failed — check network and retry'));
+        toast('❌ ' + cin2L('ডাউনলোড হয়নি — নেটওয়ার্ক দেখে আবার চেষ্টা করুন', 'Download failed — check network and retry'));
       }
     } finally {
       if (cin2DlFlight && cin2DlFlight.id === rec.id) cin2DlFlight = null;
@@ -18405,7 +18410,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   async function playCin2Offline(id) {
     try {
       var blob = await mediaGet('cin2:' + id);
-      if (!blob) { toast('❌ ' + L('অফলাইন ফাইল পাওয়া যায়নি', 'Offline file not found')); return; }
+      if (!blob) { toast('❌ ' + cin2L('অফলাইন ফাইল পাওয়া যায়নি', 'Offline file not found')); return; }
       var info = cin2DlStore()[id] || {};
       openCin2Detail(id);
       setTimeout(function () {
@@ -18415,7 +18420,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
         var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
         if (info.title) toast('📴 ' + info.title);
       }, 350);
-    } catch (e) { toast('❌ ' + L('অফলাইন প্লে হয়নি', 'Offline playback failed')); }
+    } catch (e) { toast('❌ ' + cin2L('অফলাইন প্লে হয়নি', 'Offline playback failed')); }
   }
   function openCin2Downloads() {
     buildCin2Modal();
@@ -18424,9 +18429,9 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var store = cin2DlStore(); var ids = Object.keys(store);
     var pb = el('cin2PlayerBox'); if (pb) pb.style.display = 'none';
     var act = el('cin2Actions'); if (act) act.innerHTML = '';
-    if (!ids.length) { if (body) body.innerHTML = '<h3>⬇️ ' + L('ডাউনলোড', 'Downloads') + '</h3><p style="font-size:13px;color:var(--mut)">' + L('এখনো কিছু ডাউনলোড করা হয়নি', 'Nothing downloaded yet') + '</p>'; return; }
+    if (!ids.length) { if (body) body.innerHTML = '<h3>⬇️ ' + cin2L('ডাউনলোড', 'Downloads') + '</h3><p style="font-size:13px;color:var(--mut)">' + cin2L('এখনো কিছু ডাউনলোড করা হয়নি', 'Nothing downloaded yet') + '</p>'; return; }
     var total = ids.reduce(function (a, id) { return a + (store[id].size || 0); }, 0);
-    if (body) body.innerHTML = '<h3>⬇️ ' + L('ডাউনলোড', 'Downloads') + ' (' + esc(C2.fmt.size(total)) + ')</h3>' + ids.map(function (id) {
+    if (body) body.innerHTML = '<h3>⬇️ ' + cin2L('ডাউনলোড', 'Downloads') + ' (' + esc(C2.fmt.size(total)) + ')</h3>' + ids.map(function (id) {
       var s = store[id];
       return '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><img src="' + esc(s.poster || '') + '" style="width:38px;height:50px;object-fit:cover;border-radius:6px;background:#222"><span style="flex:1;min-width:0"><b style="font-size:13.5px">' + esc(s.title || id) + '</b><br><span style="font-size:11.5px;color:var(--mut)">' + esc(C2.fmt.size(s.size)) + '</span></span>'
         + '<button class="btn-sm" data-cin2off="' + esc(id) + '">▶️</button><button class="btn-sm ghost" data-cin2del="' + esc(id) + '">🗑️</button></div>';
@@ -18437,7 +18442,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
         var id = b.dataset.cin2del;
         try { await mediaDel('cin2:' + id); } catch (e) {}
         delete cin2DlStore()[id]; save(); openCin2Downloads();
-        toast('🗑️ ' + L('ডাউনলোড মোছা হয়েছে', 'Download deleted'));
+        toast('🗑️ ' + cin2L('ডাউনলোড মোছা হয়েছে', 'Download deleted'));
       };
     });
   }
@@ -18449,10 +18454,10 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var act = el('cin2Actions'); if (act) act.innerHTML = '';
     var items = [];
     try { items = kind === 'watchlist' ? C2.personal._load().watchlist : C2.personal._load().favorites; } catch (e) {}
-    if (body) body.innerHTML = '<h3>' + (kind === 'watchlist' ? '⭐ ' + L('ওয়াচলিস্ট', 'Watchlist') : '❤️ ' + L('প্রিয়', 'Favorites')) + '</h3>'
+    if (body) body.innerHTML = '<h3>' + (kind === 'watchlist' ? '⭐ ' + cin2L('ওয়াচলিস্ট', 'Watchlist') : '❤️ ' + cin2L('প্রিয়', 'Favorites')) + '</h3>'
       + (items.length ? items.map(function (s) {
         return C2.render.card({ id: s.id, title: s.title, poster: s.poster, year: s.year, durationSec: s.durationSec, licenseName: s.licenseName, rightsVerified: true, rightsLabel: s.licenseName, creator: '' });
-      }).join('') : '<p style="font-size:13px;color:var(--mut)">' + L('এখনো খালি', 'Empty for now') + '</p>');
+      }).join('') : '<p style="font-size:13px;color:var(--mut)">' + cin2L('এখনো খালি', 'Empty for now') + '</p>');
     if (body) bindCards(body);
   }
 
@@ -18494,39 +18499,39 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     playCin2(rec);
     cin2Send(peer, { type: 'wp2-invite', mid: rec.id, title: rec.title, poster: rec.poster, from: cin2MyInfo() });
     startCin2PartyTimer();
-    toast('👥 ' + L('ওয়াচ পার্টি শুরু — বন্ধু যোগ দিলে প্লে/পজ/সিক মিলে যাবে', 'Watch Party started — play/pause/seek will sync when your friend joins'));
+    toast('👥 ' + cin2L('ওয়াচ পার্টি শুরু — বন্ধু যোগ দিলে প্লে/পজ/সিক মিলে যাবে', 'Watch Party started — play/pause/seek will sync when your friend joins'));
   }
   function startCin2Party(rec) {
     var peer = cin2ActivePeer();
-    if (peer === '__group__') { toast('👥 ' + L('Cinema 2.0 ওয়াচ পার্টি আপাতত ১-১ চ্যাটে', 'Cinema 2.0 Watch Party is 1-1 for now')); return; }
+    if (peer === '__group__') { toast('👥 ' + cin2L('Cinema 2.0 ওয়াচ পার্টি আপাতত ১-১ চ্যাটে', 'Cinema 2.0 Watch Party is 1-1 for now')); return; }
     if (peer) {
       var c = null; try { c = (typeof contactByKey === 'function') ? contactByKey(peer) : null; } catch (e) {}
-      if (c && c.demo) { toast('👥 ' + L('ডেমো কন্ট্যাক্টের সঙ্গে ওয়াচ পার্টি হয় না', 'No Watch Party with demo contacts')); return; }
+      if (c && c.demo) { toast('👥 ' + cin2L('ডেমো কন্ট্যাক্টের সঙ্গে ওয়াচ পার্টি হয় না', 'No Watch Party with demo contacts')); return; }
       beginCin2Party(rec, peer); return;
     }
     var contacts = cin2RealContacts();
-    if (!contacts.length || typeof sheetChoice62 !== 'function') { toast('👥 ' + L('আগে একটি ১-১ চ্যাট খুলুন, তারপর একসাথে দেখুন', 'Open a 1-1 chat first, then watch together')); return; }
-    Promise.resolve(sheetChoice62({ title: '👥 ' + L('কার সঙ্গে একসাথে দেখবেন?', 'Watch together with whom?'), options: contacts.map(function (c) { return { label: c.name || c.key, value: c.key }; }) })).then(function (pick) {
+    if (!contacts.length || typeof sheetChoice62 !== 'function') { toast('👥 ' + cin2L('আগে একটি ১-১ চ্যাট খুলুন, তারপর একসাথে দেখুন', 'Open a 1-1 chat first, then watch together')); return; }
+    Promise.resolve(sheetChoice62({ title: '👥 ' + cin2L('কার সঙ্গে একসাথে দেখবেন?', 'Watch together with whom?'), options: contacts.map(function (c) { return { label: c.name || c.key, value: c.key }; }) })).then(function (pick) {
       if (pick) beginCin2Party(rec, pick);
     }).catch(function () {});
   }
   function onCin2Invite(key, d) {
     if (!d || !d.mid) return;
-    var nm = (d.from && d.from.name) || L('বন্ধু', 'A friend');
+    var nm = (d.from && d.from.name) || cin2L('বন্ধু', 'A friend');
     function join() {
       openCin2Detail(d.mid).then(function () {
-        if (!cin2Cur || !cin2Cur.rightsVerified) { toast('⚖️ ' + L('এই টাইটেলের অধিকার যাচাই হয়নি — চালানো যাবে না', 'Rights not verified — cannot play this title')); return; }
+        if (!cin2Cur || !cin2Cur.rightsVerified) { toast('⚖️ ' + cin2L('এই টাইটেলের অধিকার যাচাই হয়নি — চালানো যাবে না', 'Rights not verified — cannot play this title')); return; }
         stopCin2Party(false);
         cin2Party.peer = key; cin2Party.host = false;
         playCin2(cin2Cur);
         cin2Send(key, { type: 'wp2-sync', act: 'request', mid: d.mid, from: cin2MyInfo() });
-        toast('👥 ' + L('ওয়াচ পার্টিতে যোগ দিয়েছেন', 'You joined the Watch Party'));
+        toast('👥 ' + cin2L('ওয়াচ পার্টিতে যোগ দিয়েছেন', 'You joined the Watch Party'));
       });
     }
     if (typeof sheetChoice62 === 'function') {
-      Promise.resolve(sheetChoice62({ title: '🎬 ' + nm + L(' আপনাকে একসাথে দেখতে ডাকছেন', ' invites you to watch together'), options: [
-        { label: '▶️ ' + (d.title || L('সিনেমা', 'Movie')) + L(' — যোগ দিন', ' — join'), value: 'join' },
-        { label: L('না, থাক', 'No'), value: 'no' }
+      Promise.resolve(sheetChoice62({ title: '🎬 ' + nm + cin2L(' আপনাকে একসাথে দেখতে ডাকছেন', ' invites you to watch together'), options: [
+        { label: '▶️ ' + (d.title || cin2L('সিনেমা', 'Movie')) + cin2L(' — যোগ দিন', ' — join'), value: 'join' },
+        { label: cin2L('না, থাক', 'No'), value: 'no' }
       ] })).then(function (pick) { if (pick === 'join') join(); }).catch(function () {});
     } else join();
   }
@@ -18571,7 +18576,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   function onCin2End(key, d) {
     if (cin2Party.peer !== key) return;
     stopCin2Party(false);
-    toast('🎬 ' + L('বন্ধু ওয়াচ পার্টি ছেড়েছেন', 'Your friend left the Watch Party'));
+    toast('🎬 ' + cin2L('বন্ধু ওয়াচ পার্টি ছেড়েছেন', 'Your friend left the Watch Party'));
   }
   function installCin2PartyHook() {
     try {
@@ -18590,14 +18595,14 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   function cin2ShareText(rec) {
     return '🎬 ' + rec.title + (rec.year ? ' (' + rec.year + ')' : '') + '\n'
       + '⚖️ ' + (rec.licenseName || rec.rightsLabel || '') + '\n'
-      + L('Call All Cinema-তে দেখুন: ', 'Watch on Call All Cinema: ') + rec.sourceUrl;
+      + cin2L('Call All Cinema-তে দেখুন: ', 'Watch on Call All Cinema: ') + rec.sourceUrl;
   }
   function shareCin2ToChat(rec) {
     var text = cin2ShareText(rec);
     try {
       if (typeof currentChatId === 'function' && currentChatId() && typeof sendMsg === 'function') {
         sendMsg('text', text);
-        toast('📤 ' + L('এই চ্যাটে শেয়ার করা হয়েছে', 'Shared to this chat'));
+        toast('📤 ' + cin2L('এই চ্যাটে শেয়ার করা হয়েছে', 'Shared to this chat'));
         return;
       }
     } catch (e) {}
@@ -18605,12 +18610,12 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var groups = [];
     try { groups = (window.S && S.groups) || []; } catch (e) {}
     if ((!contacts.length && !groups.length) || typeof sheetChoice62 !== 'function') {
-      toast('📤 ' + L('আগে একটি চ্যাট খুলুন, তারপর শেয়ার করুন', 'Open a chat first, then share'));
+      toast('📤 ' + cin2L('আগে একটি চ্যাট খুলুন, তারপর শেয়ার করুন', 'Open a chat first, then share'));
       return;
     }
     var options = contacts.map(function (c) { return { label: '👤 ' + (c.name || c.key), value: 'c:' + c.key }; })
       .concat(groups.map(function (g) { return { label: '👨‍👩‍👧‍👦 ' + (g.name || g.id), value: 'g:' + g.id }; }));
-    Promise.resolve(sheetChoice62({ title: '📤 ' + L('কোন চ্যাটে শেয়ার করবেন?', 'Share to which chat?'), options: options })).then(function (pick) {
+    Promise.resolve(sheetChoice62({ title: '📤 ' + cin2L('কোন চ্যাটে শেয়ার করবেন?', 'Share to which chat?'), options: options })).then(function (pick) {
       if (!pick) return;
       var ts = Date.now();
       if (pick.indexOf('c:') === 0) {
@@ -18620,7 +18625,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       } else if (pick.indexOf('g:') === 0) {
         var gidv = pick.slice(2); var g = null;
         try { g = (typeof groupById === 'function') ? groupById(gidv) : null; } catch (e) {}
-        if (!g) { toast('❌ ' + L('গ্রুপটি পাওয়া যায়নি', 'Group not found')); return; }
+        if (!g) { toast('❌ ' + cin2L('গ্রুপটি পাওয়া যায়নি', 'Group not found')); return; }
         var who = ''; try { who = S.profile.name || ''; } catch (e) {}
         try { if (typeof pushMsg === 'function') pushMsg('grp:' + g.id, { from: 'me', kind: 'text', text: text, ts: ts, who: who }); } catch (e) {}
         (g.members || []).forEach(function (mb) {
@@ -18630,7 +18635,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
         });
       }
       try { if (typeof renderChatList === 'function') renderChatList(); } catch (e) {}
-      toast('📤 ' + L('চ্যাটে শেয়ার করা হয়েছে', 'Shared to chat'));
+      toast('📤 ' + cin2L('চ্যাটে শেয়ার করা হয়েছে', 'Shared to chat'));
     }).catch(function () {});
   }
 
@@ -18650,6 +18655,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     party: function () { return cin2Party; }, startParty: startCin2Party, onSync: onCin2Sync,
     onInvite: onCin2Invite, share: shareCin2ToChat, shareText: cin2ShareText };
 })();
+
 </script>
 <script>
 /* ================= v7.4 — সেশন টেকওভার + আপডেট ব্যানার সংশোধন + ব্যানার স্ট্যাক =================
