@@ -17860,6 +17860,12 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   function cin2L(bn, en) { try { return (typeof lang !== 'undefined' && lang === 'en') ? en : bn; } catch (e) { return bn; } }
   C2.init({ L: cin2L });
 
+  /* ⏸️ CINEMA 2.0 সাময়িক পজ (মালিকের নির্দেশ, 2026-12-06): কাস্টমার যেন এই অংশটা দেখতে না পায়।
+     শুধু পজ — কোনো কোড মোছা হয়নি। আবার চালু করতে নিচের মানটা false করে ডিপ্লয় করলেই
+     পুরো Cinema 2.0 আগের মতো ফিরে আসবে। */
+  var CINEMA2_PAUSED = true;
+  function cin2PausedCleanup() { var s = document.getElementById('cinema2Sec'); if (s && s.parentNode) s.parentNode.removeChild(s); }
+
   var cin2 = { cat: 'classic', page: 1, numFound: 0, loading: false, records: [], mode: 'shelf', query: '', seq: 0,
     filters: { genre: '', language: '', licenseType: '', yearFrom: '', yearTo: '' }, sort: '' };
   var RECENT_KEY = 'cin2recent1';
@@ -17885,6 +17891,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   }
 
   function buildCinema2() {
+    if (CINEMA2_PAUSED) { cin2PausedCleanup(); return; }
     var page = el('page-watch'); if (!page || el('cinema2Sec')) return;
     var sec = document.createElement('div');
     sec.id = 'cinema2Sec';
@@ -18582,6 +18589,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     toast('🎬 ' + cin2L('বন্ধু ওয়াচ পার্টি ছেড়েছেন', 'Your friend left the Watch Party'));
   }
   function installCin2PartyHook() {
+    if (CINEMA2_PAUSED) return; /* পজ অবস্থায় ওয়াচ-পার্টি হুক বসবে না, Cinema 2.0 খুলবে না */
     try {
       if (typeof handleData !== 'function' || handleData.__cin2Wrapped) return;
       var prev = handleData;
