@@ -993,14 +993,16 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.3' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.4' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
       otpActive: signupOtpActive(),                            // signup verification OTP (built, OFF by default)
       googleClientId: process.env.GOOGLE_CLIENT_ID || '',      // '' -> client hides the Google button
       transcribe: transcribeConfigured(),                      // v7.2: '' key -> client shows "not live yet" state
-      version: '7.3'
+      numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
+      apkLatest: process.env.APK_LATEST || '1.6',              // v7.4: newest published APK — single source for the update banner
+      version: '7.4'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
@@ -1100,7 +1102,22 @@ wss.on('connection', async (ws, req) => {
   if (!user) { try { ws.send(JSON.stringify({ type: 'error', code: 'unauthorized' })); } catch (e) {} ws.close(4001, 'unauthorized'); return; }
 
   ws.userId = user.id;
+  // v7.4 session takeover: the newest session wins, instantly and silently.
+  // The client sends a per-page-load session id (sid): sockets sharing the
+  // new socket's sid are the same page's own purpose sockets (calls +
+  // messages) and coexist; every OTHER live socket for this account — a
+  // zombie left by the pre-update app process, another device, another
+  // tab — is closed with 4001 'replaced'. Legacy clients without a sid
+  // replace everything, as specified. No warning, no countdown, no fight:
+  // the new socket is accepted immediately below.
+  ws.sid74 = url.searchParams.get('sid') || '';
   if (!clients.has(user.id)) clients.set(user.id, new Set());
+  for (const old of [...clients.get(user.id)]) {
+    if (!ws.sid74 || old.sid74 !== ws.sid74) {
+      try { old.close(4001, 'replaced'); } catch (e) {}
+      clients.get(user.id).delete(old);
+    }
+  }
   clients.get(user.id).add(ws);
   user.lastSeen = Date.now(); await store.touchUser(user);
   broadcastPresence(user);
