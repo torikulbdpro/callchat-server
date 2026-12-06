@@ -10150,7 +10150,7 @@ function miniShell66(title){
   var shell=$3('shell'); if(!shell) return null;
   var ov=document.createElement('div'); ov.id='miniScr66';
   ov.style.cssText='position:absolute;inset:0;background:var(--bg,#eef3f7);z-index:80;display:flex;flex-direction:column';
-  ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b style="flex:1">'+esc(title)+'</b><button class="btn-sm ghost" id="miniBack66">✕ '+L3('বন্ধ','Close')+'</button></div><div id="miniBody66" style="flex:1;overflow:auto;padding:12px"></div>';
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b style="flex:1">'+esc(title)+'</b><button class="btn-sm ghost" id="miniBack66">← '+L3('ফিরুন','Back')+'</button></div><div id="miniBody66" style="flex:1;overflow:auto;padding:12px"></div>';
   shell.appendChild(ov);
   ov.querySelector('#miniBack66').onclick=function(){ ov.remove(); };
   return ov.querySelector('#miniBody66');
@@ -10678,7 +10678,7 @@ function openGameScr66(){
     var shell=$4('shell'); if(!shell) return;
     scr=document.createElement('div'); scr.id='gameScr66';
     scr.style.cssText='position:absolute;inset:0;background:var(--bg,#eef3f7);z-index:85;display:flex;flex-direction:column';
-    scr.innerHTML='<div style="display:flex;align-items:center;gap:7px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b id="gameTitle66" style="flex:1"></b><button class="btn-sm ghost" id="gameAgain66">🔁 '+L4('আবার','Again')+'</button><button class="btn-sm ghost" id="gameResign66">🏳️ '+L4('ছাড়ুন','Resign')+'</button><button class="btn-sm ghost" id="gameHide66">✕</button></div><div id="gameBody66" style="flex:1;overflow:auto;padding:12px"></div>';
+    scr.innerHTML='<div style="display:flex;align-items:center;gap:7px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b id="gameTitle66" style="flex:1"></b><button class="btn-sm ghost" id="gameAgain66">🔁 '+L4('আবার','Again')+'</button><button class="btn-sm ghost" id="gameResign66">🏳️ '+L4('ছাড়ুন','Resign')+'</button><button class="btn-sm ghost" id="gameHide66">← ফিরুন</button></div><div id="gameBody66" style="flex:1;overflow:auto;padding:12px"></div>';
     shell.appendChild(scr);
     scr.querySelector('#gameHide66').onclick=function(){ scr.remove(); updateGameChip66(); };
     scr.querySelector('#gameResign66').onclick=function(){
@@ -10902,7 +10902,7 @@ function openSoloScr66(title){
   var shell=$4('shell'); if(!shell) return null;
   var ov=document.createElement('div'); ov.id='soloScr66';
   ov.style.cssText='position:absolute;inset:0;background:var(--bg,#eef3f7);z-index:84;display:flex;flex-direction:column';
-  ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b style="flex:1">'+title+'</b><button class="btn-sm ghost" id="soloX66">✕ '+L4('বন্ধ','Close')+'</button></div><div id="soloBody66" style="flex:1;overflow:auto;padding:14px"></div>';
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:var(--card,#fff);padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)"><b style="flex:1">'+title+'</b><button class="btn-sm ghost" id="soloX66">← '+L4('ফিরুন','Back')+'</button></div><div id="soloBody66" style="flex:1;overflow:auto;padding:14px"></div>';
   shell.appendChild(ov);
   ov.querySelector('#soloX66').onclick=function(){ if(snake66.timer) clearInterval(snake66.timer); ov.remove(); };
   return ov.querySelector('#soloBody66');
@@ -11400,9 +11400,10 @@ NEWTHEMES64.forEach(function(t){ var a=themesArr64(); if(!a.some(function(x){ re
 function ovSheet64(id,title,bodyHtml){
   var old=el(id); if(old) old.remove();
   var ov=document.createElement('div'); ov.id=id; ov.className='fsOv64';
-  ov.innerHTML='<div class="fsSheet64"><div class="fsHead64"><b>'+title+'</b><button class="fsX64" aria-label="close">✕</button></div><div class="fsBody64">'+bodyHtml+'</div></div>';
+  ov.innerHTML='<div class="fsSheet64"><div class="fsHead64"><button class="bkBtn67 fsBack67" type="button">← '+L('ফিরুন','Back')+'</button><b style="flex:1">'+title+'</b><button class="fsX64" aria-label="close">✕</button></div><div class="fsBody64">'+bodyHtml+'</div></div>';
   document.body.appendChild(ov);
   ov.querySelector('.fsX64').onclick=function(){ ov.remove(); };
+  ov.querySelector('.fsBack67').onclick=function(){ if(window.__bkBack67) window.__bkBack67(ov); else ov.remove(); };
   ov.addEventListener('pointerdown',function(e){ if(e.target===ov) ov.remove(); });
   return ov;
 }
@@ -13128,6 +13129,262 @@ else setTimeout(buildKwRow65k,300);
 window.__kw65k={match:match65k,play:play65k,maybe:maybeFire65k,stats:stats65k,enabled:kwEnabled65k,
   setEnabled:function(v){ try{ S.settings=S.settings||{}; S.settings.kwFx=!!v; save(); var sw=document.getElementById('swKw65k'); if(sw&&sw._sync) sw._sync(); }catch(e){} },
   overlay:function(){ return ov65k; },hide:hide65k,buildRow:buildKwRow65k};
+})();
+</script>
+<script>
+/* ================= v6.6 HOTFIX (BK67) — সব ভিউতে BACK বাটন + hardware back =================
+   মালিকের রিপোর্ট (2026-12-06): থিম গ্যালারিতে back বাটন নেই।
+   সমাধান: (ক) প্রতিটি পূর্ণ-স্ক্রিন ভিউ/শিটে sticky "← ফিরুন" হেডার,
+   (খ) একটাই view-stack + history/popstate — Android hardware back
+   (APK-র onBackPressed ইতিমধ্যে webView.goBack() ডাকে — নেটিভ বদল লাগে না)
+   সবসময় সবচেয়ে উপরের ভিউটি বন্ধ করে। কলে থাকলে back কল কাটে না —
+   কল ছোট (mini) হয়ে যায়। */
+(function(){
+'use strict';
+var BK={stack:[],suppress:false,armed:false,pagePrev:'chats',fromBk:false,timer:0};
+var REG={};
+function $i(id){ return document.getElementById(id); }
+function backLabel(){ try{ return (typeof lang!=='undefined'&&lang==='en')?'← Back':'← ফিরুন'; }catch(e){ return '← ফিরুন'; } }
+function titleText(root){
+  if(!root) return '';
+  var h=root.querySelector('h3');
+  var t=h?String(h.textContent||'').replace(/\s+/g,' ').trim():'';
+  return t.length>44?t.slice(0,44)+'…':t;
+}
+
+/* ---------- styles (v6.4 টোকেন: radius 12, হালকা shadow, ≥44px টাচ) ---------- */
+var st=document.createElement('style'); st.id='bkStyle67';
+st.textContent=[
+'.bkHead67{position:sticky;top:calc(-1 * var(--bkPt67,20px));z-index:6;display:flex;align-items:center;gap:10px;margin:calc(-1 * var(--bkPt67,20px)) calc(-1 * var(--bkPx67,18px)) 12px;padding:8px 10px;background:var(--card,#fff);border-bottom:1px solid var(--line,rgba(0,0,0,.08))}',
+'.sheetBox62{--bkPt67:16px;--bkPx67:14px}',
+'.langSheet61{--bkPt67:14px;--bkPx67:14px}',
+'.attachSheet60{--bkPt67:18px;--bkPx67:14px}',
+'.bkBtn67{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--bg,#eef3f6);color:var(--txt,#16222e);font-size:14.5px;font-weight:700;cursor:pointer;border:1px solid var(--line,rgba(0,0,0,.1));box-shadow:0 1px 3px rgba(20,50,80,.10);flex:none}',
+'.bkBtn67:active{transform:scale(.97)}',
+'.bkTitle67{flex:1;font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+'.fsHead64 .bkBtn67{margin-right:2px}',
+'#miniBack66,#soloX66{min-height:44px}',
+'#gameHide66{min-height:44px}'
+].join('');
+document.head.appendChild(st);
+
+/* ---------- stack core (1 view = 1 history state) ---------- */
+function bkArm(){
+  if(BK.armed) return;
+  try{ history.pushState({bk67:'root'},''); BK.armed=true; }catch(e){}
+}
+function bkAlive(e){
+  if(!e) return false;
+  if(e.el&&!e.el.isConnected) return false;
+  if(e.el&&e.isOpen) return !!e.isOpen(e.el);
+  return true;
+}
+function bkPush(entry){
+  for(var i=0;i<BK.stack.length;i++) if(BK.stack[i].key===entry.key) return BK.stack[i];
+  BK.stack.push(entry);
+  try{ history.pushState({bk67:entry.key},''); }catch(e){}
+  return entry;
+}
+function bkConsumeHistory(){
+  /* ভিউ নিজে বন্ধ হলে তার history state-টা খেয়ে ফেলি। popstate এলে
+     landed state দেখে echo চেনা যায় (নিচে) — কোনো timing-suppress নয়। */
+  try{ history.back(); }catch(e){}
+}
+function bkPop(fromPop){
+  var e=BK.stack[BK.stack.length-1];
+  if(!e) return false;
+  BK.stack.pop();
+  delete REG[e.key];
+  if(bkAlive(e)){ try{ e.close(); }catch(err){} }
+  if(!fromPop) bkConsumeHistory();
+  return true;
+}
+function bkForget(key){
+  for(var i=BK.stack.length-1;i>=0;i--){
+    if(BK.stack[i].key===key){
+      var wasTop=(i===BK.stack.length-1);
+      BK.stack.splice(i,1);
+      delete REG[key];
+      if(wasTop) bkConsumeHistory();
+      return true;
+    }
+  }
+  delete REG[key];
+  return false;
+}
+function bkLandedKey(ev){
+  var s=ev&&ev.state;
+  if(s&&typeof s==='object'&&s.bk67) return s.bk67;
+  return 'init';
+}
+window.addEventListener('popstate',function(ev){
+  var lk=bkLandedKey(ev);
+  var n=BK.stack.length;
+  if(n){
+    /* আসল back: pointer নেমেছে top-এর ঠিক নিচের state-এ।
+       echo/drift: অন্য কোথাও নেমেছে → গিলে ফেলি, ভুল ভিউ বন্ধ নয়। */
+    var belowKey=n>=2?BK.stack[n-2].key:'root';
+    if(lk===belowKey) bkPop(true);
+    return;
+  }
+  if(lk!=='init') return; /* stack খালি + root-এ landing = consume echo */
+  var cur='chats';
+  try{ if(typeof curPage!=='undefined'&&curPage) cur=curPage; }catch(e){}
+  if(cur!=='chats'&&typeof showPage==='function'){
+    var prev=BK.pagePrev||'chats';
+    if(prev===cur) prev='chats';
+    BK.fromBk=true;
+    try{ showPage(prev); }catch(e){}
+    BK.fromBk=false;
+    BK.armed=false; bkArm();
+    return;
+  }
+  BK.armed=false; /* root-এ back খাওয়া হয়েছে — পরের back-এ অ্যাপ বন্ধ (APK default) */
+});
+
+/* ---------- page-level back (showPage wrap) ---------- */
+try{
+  if(typeof showPage==='function'&&!showPage.__bk67){
+    var __sp67=showPage;
+    var __wrap67=function(p){
+      var prev=null;
+      try{ if(typeof curPage!=='undefined') prev=curPage; }catch(e){}
+      var r=__sp67.apply(null,arguments);
+      if(!BK.fromBk&&prev&&p&&prev!==p) BK.pagePrev=prev;
+      return r;
+    };
+    __wrap67.__bk67=true;
+    showPage=__wrap67;
+  }
+}catch(e){}
+
+/* ---------- generic closers ---------- */
+var CLOSE_TXT=['বন্ধ করুন','বাতিল','বন্ধ','Close','Cancel','✕'];
+function findCloseBtn(root){
+  if(!root||!root.querySelectorAll) return null;
+  var b=root.querySelector('[data-close]');
+  if(b) return b;
+  var btns=root.querySelectorAll('button'),i,el,t;
+  for(i=0;i<btns.length;i++){ el=btns[i]; if(el.classList.contains('bkBtn67')) continue; if(el.id&&/(close|cancel)/i.test(el.id)) return el; }
+  for(i=0;i<btns.length;i++){ el=btns[i]; if(el.classList.contains('bkBtn67')) continue; if(el.classList.contains('fsX64')) return el; t=String(el.textContent||'').trim(); if(CLOSE_TXT.indexOf(t)>=0) return el; }
+  return null;
+}
+function hideEl(el){ el.classList.remove('open'); if(el.style&&el.style.display==='flex') el.style.display='none'; }
+function closeModalEl(m){
+  var b=findCloseBtn(m);
+  if(b){ b.click(); return; }
+  hideEl(m);
+}
+function clickId(id){ var b=$i(id); if(b){ b.click(); return true; } return false; }
+
+/* ---------- on-screen back (injected buttons / fsOv button) ---------- */
+function bkBackFor(el){
+  var top=BK.stack[BK.stack.length-1];
+  if(el&&top&&top.el===el){ bkPop(false); return; }
+  if(el){
+    if(el.__bkKey67) bkForget(el.__bkKey67);
+    if(typeof el.__bkClose67==='function'){ try{ el.__bkClose67(); }catch(e){} }
+    else if(el.classList.contains('fsOv64')){ el.remove(); }
+    else if(el.classList.contains('modal')||el.id){ closeModalEl(el); }
+    else { el.remove(); }
+    return;
+  }
+  bkPop(false);
+}
+window.__bkBack67=bkBackFor;
+
+/* ---------- sticky header injection ---------- */
+var NO_INJECT={emojiModal:1};
+function injectHead(sheet,ownerEl){
+  if(!sheet) return;
+  var head=sheet.querySelector('.bkHead67');
+  if(head){
+    var tt=head.querySelector('.bkTitle67');
+    if(tt&&!tt.textContent) tt.textContent=titleText(sheet);
+    return;
+  }
+  if(ownerEl&&NO_INJECT[ownerEl.id]) return;
+  head=document.createElement('div'); head.className='bkHead67';
+  var btn=document.createElement('button'); btn.type='button'; btn.className='bkBtn67'; btn.textContent=backLabel();
+  var ttl=document.createElement('span'); ttl.className='bkTitle67'; ttl.textContent=titleText(sheet);
+  head.appendChild(btn); head.appendChild(ttl);
+  btn.onclick=function(ev){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } bkBackFor(ownerEl); };
+  sheet.insertBefore(head,sheet.firstChild);
+}
+
+/* ---------- view descriptors ---------- */
+function isOpenClass(el){ return el.classList.contains('open')||el.style.display==='flex'; }
+function isThere(el){ return !!el.isConnected; }
+function keyById(prefix){ return function(el){ return prefix+':'+(el.id||'anon'); }; }
+var DESCS=[
+ {sel:'#chatWin',key:keyById('v'),isOpen:isOpenClass,close:function(){ clickId('backBtn')||hideEl($i('chatWin')); }},
+ {sel:'#playerScr',key:keyById('v'),isOpen:isOpenClass,close:function(){ clickId('playerBack')||hideEl($i('playerScr')); }},
+ {sel:'#searchOverlay',key:keyById('v'),isOpen:isOpenClass,close:function(){ clickId('searchBack')||hideEl($i('searchOverlay')); }},
+ {sel:'#aiPage41',key:keyById('v'),isOpen:function(el){ return el.style.display==='flex'; },close:function(){ clickId('aiBack41')||($i('aiPage41').style.display='none'); }},
+ {sel:'#callScr',key:keyById('v'),isOpen:function(el){ return el.classList.contains('open')&&!el.classList.contains('mini65z'); },
+  close:function(){ try{ if(window.__v65z&&__v65z.setMini) __v65z.setMini(true); else if(typeof setMini65z==='function') setMini65z(true); }catch(e){} }}, /* back = ছোট করা, কল কাটা নয় */
+ {sel:'.modal',key:keyById('m'),isOpen:isOpenClass,close:function(el){ closeModalEl(el); },
+  sheet:function(el){ return el.querySelector('.sheet'); }},
+ {sel:'#sheetModal62',key:keyById('v'),isOpen:isOpenClass,close:function(el){ findCloseBtn(el)?findCloseBtn(el).click():hideEl(el); },
+  sheet:function(el){ return el.querySelector('.sheetBox62'); }},
+ {sel:'#contactsModal61',key:keyById('v'),isOpen:isOpenClass,close:function(el){ findCloseBtn(el)?findCloseBtn(el).click():hideEl(el); },
+  sheet:function(el){ return el.querySelector('.sheetBox62'); }},
+ {sel:'#summaryModal64',key:keyById('v'),isOpen:isOpenClass,close:function(el){ findCloseBtn(el)?findCloseBtn(el).click():hideEl(el); },
+  sheet:function(el){ return el.querySelector('.sheetBox62'); }},
+ {sel:'#langMenu61',key:keyById('v'),isOpen:isOpenClass,close:function(el){ findCloseBtn(el)?findCloseBtn(el).click():hideEl(el); },
+  sheet:function(el){ return el.querySelector('.langSheet61'); }},
+ {sel:'.attachModal60',key:keyById('v'),isOpen:isOpenClass,close:function(el){ hideEl(el); },
+  sheet:function(el){ return el.querySelector('.attachSheet60'); }},
+ {sel:'#miniScr66',key:keyById('v'),isOpen:isThere,close:function(el){ clickId('miniBack66')||el.remove(); }},
+ {sel:'#gameScr66',key:keyById('v'),isOpen:isThere,close:function(el){ clickId('gameHide66')||el.remove(); }},
+ {sel:'#soloScr66',key:keyById('v'),isOpen:isThere,close:function(el){ clickId('soloX66')||el.remove(); }},
+ {sel:'#zapView',key:keyById('v'),isOpen:isOpenClass,close:function(el){ clickId('zapClose')||el.remove(); }},
+ {sel:'.fsOv64',key:keyById('f'),isOpen:isThere,close:function(el){ var x=el.querySelector('.fsX64'); if(x) x.click(); else el.remove(); }},
+ {sel:'#incoming',key:keyById('v'),isOpen:isOpenClass,close:function(){}}, /* ringing — back কিছু করে না */
+ {sel:'#appLockScr66',key:keyById('v'),isOpen:isThere,close:function(){}} /* লক স্ক্রিন — back কিছু করে না */
+];
+
+/* ---------- scanner (closes আগে, opens পরে) ---------- */
+function bkScan(){
+  var opens=[],i,j,desc,els,el,key,entry,open;
+  for(i=0;i<DESCS.length;i++){
+    desc=DESCS[i];
+    els=document.querySelectorAll(desc.sel);
+    for(j=0;j<els.length;j++){
+      el=els[j]; key=desc.key(el); entry=REG[key]; open=false;
+      try{ open=!!desc.isOpen(el); }catch(e){}
+      if(open&&!entry){
+        entry={key:key,el:el,isOpen:desc.isOpen,close:(function(d,element){ return function(){ d.close(element); };})(desc,el)};
+        REG[key]=entry; opens.push(entry);
+        el.__bkKey67=key; el.__bkClose67=entry.close;
+        if(desc.sheet) injectHead(desc.sheet(el),el);
+      }else if(!open&&entry){
+        bkForget(key);
+      }else if(open&&entry&&desc.sheet){
+        injectHead(desc.sheet(el),el);
+      }
+    }
+  }
+  var keys=Object.keys(REG);
+  for(i=0;i<keys.length;i++){
+    entry=REG[keys[i]];
+    if(entry&&entry.el&&!entry.el.isConnected) bkForget(keys[i]);
+  }
+  for(i=0;i<opens.length;i++) bkPush(opens[i]);
+}
+var mo=new MutationObserver(function(){
+  if(BK.timer) return;
+  BK.timer=setTimeout(function(){ BK.timer=0; try{ bkScan(); }catch(e){} },60);
+});
+try{ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']}); }catch(e){}
+bkArm();
+try{ bkScan(); }catch(e){}
+window.__bk67={
+  stack:function(){ return BK.stack.map(function(e){ return e.key; }); },
+  back:function(){ return bkPop(false); },
+  scan:bkScan,
+  label:backLabel
+};
 })();
 </script>
 </body>
