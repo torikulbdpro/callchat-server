@@ -17381,11 +17381,44 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     return null;
   }
 
-  /* মালিকের নির্দেশে (2026-12-06) লাইসেন্স-যাচাই গেট তোলা হয়েছে:
-     CIN2_GATE_OFF = true থাকলে সব টাইটেলই verified — কার্ডে "এই টাইটেলটি
-     চালানো যাবে না" লেখা আর আসবে না, প্লেয়ার/ডাউনলোডও খোলা থাকবে।
-     গেট আগের মতো ফেরাতে চাইলে শুধু এই ধ্রুবক false করে ডিপ্লয় করলেই হবে। */
-  var CIN2_GATE_OFF = true;
+  /* লাইসেন্স-যাচাই গেট (2026-12-06 ~15:54 মালিকের চূড়ান্ত নির্দেশে আবার চালু):
+     CIN2_GATE_OFF = false — গেট আগের মতোই চালু আছে (মাঝখানে একবার মালিকের
+     নির্দেশে তোলা হয়েছিল, ক্যাটালগে অ্যাডাল্ট ভিডিও ঢুকে পড়ায় তিনি নিজেই
+     গেট ফেরত + অ্যাডাল্ট ফিল্টার বসানোর নির্দেশ দিয়েছেন)।
+     গেট তুলতে চাইলে শুধু এই ধ্রুবক true করে ডিপ্লয় করলেই হবে। */
+  var CIN2_GATE_OFF = false;
+
+  /* ---------------- অ্যাডাল্ট ফিল্টার (মালিকের চূড়ান্ত শর্ত, 2026-12-06) ----------------
+     "শর্ত একটাই — যেকোনো অ্যাডাল্ট কোনো কিছু আসা যাবে না।"
+     একটাই কেন্দ্রীয় ফাংশন isAdultBlocked(rec) — শেলফ, সার্চ, সাজেশন, ডিটেইল,
+     সব রেন্ডার পথ এই ফিল্টার দিয়ে যায় (searchCatalog ও getMetadata-তে প্রয়োগ)।
+     শব্দ ম্যাচিং word-boundary দিয়ে — যাতে Essex/Sussex/sextet জাতীয় নির্দোষ
+     শব্দ ভুল করে ব্লক না হয়। */
+  var CIN2_ADULT_RE = /\b(?:adult|sexy|sex|nudes?|nudity|naked|xxx|seduction|seductive|bikini|lingerie|striptease|hentai|softcore|hardcore|porn\w*|erotic\w*)\b/i;
+  var CIN2_ADULT_18_RE = /\b18\s*\+/;
+  var CIN2_ADULT_PHRASES = ['hot girl', 'hot girls', 'item song', 'item songs', 'sex tape', 'sex video', 'sex videos', 'adult film', 'adult films', 'adult movie', 'adult movies', 'adult video', 'adult videos'];
+  var CIN2_ADULT_BN = ['যৌন', 'অশ্লীল', 'পর্ন', 'নগ্ন', 'খোলামেলা'];
+  var CIN2_ADULT_COLLECTIONS = { adult: 1, adults: 1, erotica: 1, erotic: 1, adult_movies: 1, adultmovies: 1, pornography: 1 };
+  function cin2AdultTextHit(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return false;
+    if (CIN2_ADULT_RE.test(s) || CIN2_ADULT_18_RE.test(s)) return true;
+    var low = s.toLowerCase();
+    for (var i = 0; i < CIN2_ADULT_PHRASES.length; i++) if (low.indexOf(CIN2_ADULT_PHRASES[i]) >= 0) return true;
+    for (var j = 0; j < CIN2_ADULT_BN.length; j++) if (s.indexOf(CIN2_ADULT_BN[j]) >= 0) return true;
+    return false;
+  }
+  function isAdultBlocked(rec) {
+    if (!rec) return false;
+    var cols = rec.collections || [];
+    for (var i = 0; i < cols.length; i++) {
+      var c = String(cols[i]).toLowerCase();
+      if (CIN2_ADULT_COLLECTIONS[c] || /(^|[_-])adult([_-]|$)/.test(c) || c.indexOf('erotic') >= 0) return true;
+    }
+    var hay = [rec.title || '', rec.creator || '', (rec.subjects || []).join(' '), (rec.genres || []).join(' '), rec.description || ''].join('\n');
+    return cin2AdultTextHit(hay);
+  }
+  function isAdultQuery(q) { return cin2AdultTextHit(q); }
 
   /* রেকর্ডে অধিকার-গেট প্রয়োগ: {verified, via, reason, label, labelEn} */
   function gate(rec) {
@@ -17626,6 +17659,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     if (f.language) parts.push('language:' + String(f.language).replace(/[()"]/g, ''));
     if (f.yearFrom || f.yearTo) parts.push('year:[' + (f.yearFrom || 1800) + ' TO ' + (f.yearTo || 2100) + ']');
     if (opts.rightsClause !== false && !opts.text) parts.push(RIGHTS_CLAUSE);
+    parts.push('NOT collection:(adult OR adults OR erotica OR erotic OR adult_movies OR pornography)'); /* অ্যাডাল্ট কালেকশন কোয়েরি থেকেই বাদ */
     return parts.join(' AND ');
   }
 
@@ -17649,6 +17683,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
       var docs = resp.docs || [];
       var records = [];
       docs.forEach(function (d) { var r = fromSearchDoc(d); if (r) records.push(r); });
+      records = records.filter(function (r) { return !isAdultBlocked(r); }); /* অ্যাডাল্ট ফিল্টার — শেলফ/সার্চ/সাজেশন সব পথ এখান দিয়ে যায় */
       var f = opts.filters || {};
       if (f.licenseType) records = records.filter(function (r) { return r.licenseType === f.licenseType; });
       var out = { records: records, numFound: resp.numFound || 0, page: page, rows: rows, pages: Math.ceil((resp.numFound || 0) / rows), stale: seq !== _searchSeq };
@@ -17661,9 +17696,10 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var bare = String(id).replace(/^ia:/, '');
     var ck = 'meta:' + bare;
     var hit = cacheGet(ck);
-    if (hit) return Promise.resolve(hit);
+    if (hit) return Promise.resolve(isAdultBlocked(hit) ? null : hit); /* আগের ক্যাশে থাকা অ্যাডাল্ট টাইটেলও আটকাবে */
     return doFetch(IA + '/metadata/' + encodeURIComponent(bare)).then(function (json) {
       var rec = fromMetadata(json);
+      if (rec && isAdultBlocked(rec)) return null; /* অ্যাডাল্ট ফিল্টার — ডিটেইল/প্লেয়ার পথও বন্ধ */
       if (rec) cacheSet(ck, rec, META_TTL);
       return rec;
     });
@@ -17838,6 +17874,9 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     categoryById: categoryById,
     search: searchCatalog,
     getMetadata: getMetadata,
+    isAdultBlocked: isAdultBlocked,
+    isAdultQuery: isAdultQuery,
+    adultTextHit: cin2AdultTextHit,
     fromSearchDoc: fromSearchDoc,
     fromMetadata: fromMetadata,
     classifyFiles: classifyFiles,
@@ -18072,6 +18111,17 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
   }
   function runSearch(q) {
     if (!q) { cin2.mode = 'shelf'; cin2.page = 1; cin2.records = []; loadShelf(false); return; }
+    if (C2.isAdultQuery && C2.isAdultQuery(q)) {
+      /* অ্যাডাল্ট সার্চ — রেজাল্টের বদলে পরিষ্কার বার্তা (মালিকের শর্ত, 2026-12-06) */
+      cin2.mode = 'search'; cin2.query = q; cin2.page = 1; cin2.records = []; cin2.numFound = 0;
+      var tt2 = el('cin2ShelfTitle'); if (tt2) tt2.querySelector('b').textContent = '🔍 ' + q;
+      var cnt2 = el('cin2Count'); if (cnt2) cnt2.textContent = '';
+      var list2 = el('cin2List');
+      if (list2) list2.innerHTML = '<p style="font-size:14px;color:var(--mut);padding:10px 2px">' + cin2L('এই ধরনের কনটেন্ট এখানে পাওয়া যাবে না।', 'This kind of content is not available here.') + '</p>';
+      var moreBtn2 = el('cin2More'); if (moreBtn2) moreBtn2.style.display = 'none';
+      stateMsg('');
+      return;
+    }
     cin2.mode = 'search'; cin2.query = q; cin2.page = 1; cin2.records = [];
     pushRecent(q);
     loadShelf(false);
@@ -18107,6 +18157,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var box = el('cin2Continue'); if (!box) return;
     var cw = [];
     try { cw = C2.personal.continueWatching(); } catch (e) {}
+    if (C2.adultTextHit) cw = cw.filter(function (x) { return !C2.adultTextHit(x.snap && x.snap.title); }); /* অ্যাডাল্ট ফিল্টার — আগের স্ন্যাপশটও আটকাবে */
     if (!cw.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<div style="margin:12px 0 4px"><b style="font-size:15.5px">▶️ ' + cin2L('দেখা বাকি আছে', 'Continue Watching') + '</b></div>'
       + cw.map(function (x) {
@@ -18180,6 +18231,12 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var pb = el('cin2PlayerBox'); if (pb) pb.style.display = 'none';
     var act = el('cin2Actions'); if (act) act.innerHTML = '';
     if (body) body.innerHTML = '<p style="font-size:13px;color:var(--mut)">⏳ ' + cin2L('বিস্তারিত আনা হচ্ছে…', 'Loading details…') + '</p>';
+    var localRec = null;
+    try { localRec = findRec(id); } catch (e) {}
+    if (localRec && C2.isAdultBlocked && C2.isAdultBlocked(localRec)) {
+      if (body) body.innerHTML = '<p style="font-size:14px;color:var(--mut)">' + cin2L('এই ধরনের কনটেন্ট এখানে পাওয়া যাবে না।', 'This kind of content is not available here.') + '</p>';
+      return Promise.resolve();
+    }
     return C2.getMetadata(id).then(function (rec) {
       if (!rec) { if (body) body.innerHTML = '<p>❌ ' + cin2L('টাইটেলটি পাওয়া যায়নি', 'Title not found') + '</p>'; return; }
       cin2Cur = rec;
@@ -18478,6 +18535,7 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     var act = el('cin2Actions'); if (act) act.innerHTML = '';
     var items = [];
     try { items = kind === 'watchlist' ? C2.personal._load().watchlist : C2.personal._load().favorites; } catch (e) {}
+    if (C2.adultTextHit) items = items.filter(function (s) { return !C2.adultTextHit(s && s.title); }); /* অ্যাডাল্ট ফিল্টার — ওয়াচলিস্ট/প্রিয় তালিকায়ও */
     if (body) body.innerHTML = '<h3>' + (kind === 'watchlist' ? '⭐ ' + cin2L('ওয়াচলিস্ট', 'Watchlist') : '❤️ ' + cin2L('প্রিয়', 'Favorites')) + '</h3>'
       + (items.length ? items.map(function (s) {
         return C2.render.card({ id: s.id, title: s.title, poster: s.poster, year: s.year, durationSec: s.durationSec, licenseName: s.licenseName, rightsVerified: true, rightsLabel: s.licenseName, creator: '' });
