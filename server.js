@@ -897,6 +897,29 @@ async function handleGoogle(req, res) {
  * user from draining the shared free Gemini quota; the counter is in-memory
  * (like the login rate limiters above) and resets on restart. */
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+/* v7.6.3: every Gemini call is built from GEMINI_BASE_URL. Google
+ * geo-blocks this service's region outright (HTTP 400 "User location is
+ * not supported for the API use" on every call from here, while the same
+ * key works from other locations), so production points GEMINI_BASE_URL
+ * at the Oregon relay (callchat-gemini-relay), which forwards the call
+ * verbatim and adds the key from its own env. When the base differs from
+ * the Google default, requests also carry X-Relay-Secret (RELAY_SECRET
+ * env) so the relay can reject strangers. Default stays Google direct. */
+const GEMINI_BASE_URL = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(/\/+$/, '');
+const GEMINI_VIA_RELAY = GEMINI_BASE_URL !== 'https://generativelanguage.googleapis.com';
+function geminiHeaders() {
+  const h = { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY };
+  if (GEMINI_VIA_RELAY && process.env.RELAY_SECRET) h['X-Relay-Secret'] = process.env.RELAY_SECRET;
+  return h;
+}
+/* ~90s ceiling per Gemini fetch: a sleeping relay's cold start must not
+ * fail the call, but a hung upstream must not hang the request forever. */
+async function geminiFetch(url, opts) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 90000);
+  try { return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal })); }
+  finally { clearTimeout(timer); }
+}
 /* v7.6 (Addition A): the current key's project is a "new user" project for
  * Google — gemini-2.5-flash / gemini-2.0-flash return 404 "no longer
  * available to new users" there, and open-ended discovery can surface
@@ -929,7 +952,7 @@ async function discoverTranscribeModels(key) {
   for (const version of GEMINI_API_VERSIONS) {
     let r;
     try {
-      r = await fetch('https://generativelanguage.googleapis.com/' + version + '/models?key=' + encodeURIComponent(key));
+      r = await geminiFetch(GEMINI_BASE_URL + '/' + version + '/models?key=' + encodeURIComponent(key), { headers: geminiHeaders() });
     } catch (e) { lastErr = e; logGeminiFail('models-list', '-', version, 0, e && e.message); continue; }
     if (r.status === 400 || r.status === 401 || r.status === 403) {
       let hint = '';
@@ -976,9 +999,9 @@ async function geminiTranscribe(b64, mime) {
     for (const version of GEMINI_API_VERSIONS) {
       let r;
       try {
-        r = await fetch('https://generativelanguage.googleapis.com/' + version + '/models/' + model + ':generateContent', {
+        r = await geminiFetch(GEMINI_BASE_URL + '/' + version + '/models/' + model + ':generateContent', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+          headers: geminiHeaders(),
           body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 2048 } })
         });
       } catch (e) { throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় পৌঁছানো যায়নি'); }
@@ -1054,9 +1077,9 @@ async function geminiAiChat(messages, system) {
     for (const version of GEMINI_API_VERSIONS) {
       let r;
       try {
-        r = await fetch('https://generativelanguage.googleapis.com/' + version + '/models/' + model + ':generateContent', {
+        r = await geminiFetch(GEMINI_BASE_URL + '/' + version + '/models/' + model + ':generateContent', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+          headers: geminiHeaders(),
           body: JSON.stringify(body)
         });
       } catch (e) { throw new ApiError(502, 'upstream', 'AI সেবায় পৌঁছানো যায়নি'); }
@@ -1125,7 +1148,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6.2' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6.3' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
@@ -1135,7 +1158,7 @@ const server = http.createServer(async (req, res) => {
       aiChat: aiChatConfigured(),                              // v7.6: server-proxied AI Assistant (same env key) — false -> client keeps honest off state
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
-      version: '7.6.2'
+      version: '7.6.3'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
