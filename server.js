@@ -899,7 +899,13 @@ async function discoverTranscribeModels(key) {
   if (transcribeModelCache && Date.now() - transcribeModelCache.at < 3600e3) return transcribeModelCache.models;
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
   if (r.status === 400 || r.status === 401 || r.status === 403) {
-    throw new ApiError(502, 'upstream_config', 'সার্ভারের Gemini কনফিগারেশনে সমস্যা হয়েছে (HTTP ' + r.status + ') — অ্যাডমিনকে জানান');
+    let hint = '';
+    try {
+      const ej = await r.json();
+      const reason = (ej.error && ej.error.details && ej.error.details[0] && ej.error.details[0].reason) || (ej.error && ej.error.status) || '';
+      if (reason) hint = ' [' + String(reason).slice(0, 60) + ']';
+    } catch (e) { /* body unreadable — status alone is enough */ }
+    throw new ApiError(502, 'upstream_config', 'সার্ভারের Gemini কনফিগারেশনে সমস্যা হয়েছে (HTTP ' + r.status + hint + ') — অ্যাডমিনকে জানান');
   }
   if (!r.ok) throw new Error('models list HTTP ' + r.status);
   const j = await r.json();
