@@ -75,10 +75,11 @@ function contactInfo(u) {
 function directoryUser(u) {
   return { name: u.name, numId: typeof u.numId === 'number' ? u.numId : null, numTrust: typeof u.numTrust === 'number' ? u.numTrust : 0, username: u.username || '', ccid: u.ccid, contact: contactInfo(u) };
 }
-function readBody(req) {
+function readBody(req, maxBytes) {
+  const limit = maxBytes || MAX_BODY;
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > MAX_BODY) { reject(new ApiError(413, 'too_large', 'Request body too large')); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > limit) { reject(new ApiError(413, 'too_large', 'Request body too large')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => {
       if (!chunks.length) return resolve({});
       try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); }
@@ -881,6 +882,73 @@ async function handleGoogle(req, res) {
   sendJson(res, 200, { token, user: publicUser(user, clients) });
 }
 
+/* v7.2: voice-message transcription, proxied through THIS server.
+ * The Gemini API key lives ONLY in the server env (GEMINI_API_KEY) - no
+ * client ever sees a key or is asked for one. If the env var is absent the
+ * feature honestly reports itself off via /api/config (transcribe:false)
+ * and this endpoint answers 503 not_configured.
+ * A modest per-user daily cap (TRANSCRIBE_DAILY_CAP, default 30) keeps one
+ * user from draining the shared free Gemini quota; the counter is in-memory
+ * (like the login rate limiters above) and resets on restart. */
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const TRANSCRIBE_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
+const TRANSCRIBE_DAILY_CAP = parseInt(process.env.TRANSCRIBE_DAILY_CAP || '30', 10);
+const TRANSCRIBE_MAX_AUDIO = 5 * 1024 * 1024; // decoded audio bytes
+const transcribeHits = new Map(); // userId -> { day: 'YYYY-MM-DD', count }
+function transcribeConfigured() { return !!GEMINI_API_KEY; }
+async function geminiTranscribe(b64, mime) {
+  const prompt = 'Transcribe the attached audio verbatim, exactly as spoken, in its original language and script. Detect the spoken language. Reply with ONLY a JSON object in this exact shape: {"text": "<the verbatim transcript>", "lang": "<language code, e.g. bn or en>"}. If the audio contains no speech, use an empty text string.';
+  let lastStatus = 0;
+  for (const model of TRANSCRIBE_MODELS) {
+    let r;
+    try {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 2048 } })
+      });
+    } catch (e) { throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় পৌঁছানো যায়নি'); }
+    let data = {}; try { data = await r.json(); } catch (e) {}
+    if (r.ok) {
+      const cand = (data.candidates || [])[0];
+      const parts = (cand && cand.content && cand.content.parts) || [];
+      const raw = parts.map(p => p.text || '').join('').trim();
+      let text = raw, lang = '';
+      try {
+        const j = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+        if (j && typeof j.text === 'string') { text = j.text.trim(); lang = String(j.lang || '').slice(0, 12); }
+      } catch (e) { /* not JSON - treat the raw reply as the transcript */ }
+      return { text, lang };
+    }
+    lastStatus = r.status;
+    const msg = (data.error && data.error.message) || '';
+    // Quota is a hard stop: do NOT burn the remaining models on a 429.
+    if (r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) throw new ApiError(429, 'quota', 'আজকের ফ্রি ট্রান্সক্রিপশন সীমা শেষ');
+    if (r.status === 404 || /not found|not supported/i.test(msg)) continue; // model unavailable - try the next one
+    if (r.status === 400) throw new ApiError(400, 'bad_audio', 'এই অডিওটি ট্রান্সক্রিপশন সেবা নিতে পারেনি');
+    throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় সমস্যা হয়েছে (HTTP ' + r.status + ')');
+  }
+  throw new ApiError(502, 'upstream', 'কোনো ট্রান্সক্রিপশন মডেল পাওয়া যায়নি (HTTP ' + lastStatus + ')');
+}
+async function handleTranscribe(req, res) {
+  const { user } = await requireAuth(req);
+  if (!transcribeConfigured()) throw new ApiError(503, 'not_configured', 'এই সেবাটি এখনো চালু হয়নি');
+  const b = await readBody(req, 8 * 1024 * 1024); // base64 of a 5MB clip is ~6.7MB of JSON
+  const audio = typeof b.audio === 'string' ? b.audio : '';
+  const mime = typeof b.mime === 'string' ? b.mime : '';
+  if (!audio || !/^audio\/[a-z0-9.+-]+$/i.test(mime)) throw new ApiError(400, 'bad_audio', 'audio (base64) ও mime (audio/...) পাঠাতে হবে');
+  const buf = Buffer.from(audio, 'base64');
+  if (!buf.length) throw new ApiError(400, 'bad_audio', 'অডিও খালি');
+  if (buf.length > TRANSCRIBE_MAX_AUDIO) throw new ApiError(413, 'audio_too_large', 'ভয়েস মেসেজটি বড় — ৫MB-এর নিচের ভয়েস ট্রান্সক্রাইব করা যাবে');
+  const day = new Date().toISOString().slice(0, 10);
+  const rec = transcribeHits.get(user.id);
+  const used = rec && rec.day === day ? rec.count : 0;
+  if (used >= TRANSCRIBE_DAILY_CAP) throw new ApiError(429, 'daily_cap', 'আজকের ফ্রি ট্রান্সক্রিপশন সীমা শেষ');
+  const out = await geminiTranscribe(audio, mime);
+  transcribeHits.set(user.id, { day, count: used + 1 });
+  sendJson(res, 200, { text: out.text, lang: out.lang });
+}
+
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.apk': 'application/vnd.android.package-archive' };
 function serveStatic(req, res, urlPath) {
   let p = decodeURIComponent(urlPath.split('?')[0]);
@@ -896,13 +964,14 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.1' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.2' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
       otpActive: signupOtpActive(),                            // signup verification OTP (built, OFF by default)
       googleClientId: process.env.GOOGLE_CLIENT_ID || '',      // '' -> client hides the Google button
-      version: '7.1'
+      transcribe: transcribeConfigured(),                      // v7.2: '' key -> client shows "not live yet" state
+      version: '7.2'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
@@ -935,6 +1004,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/admin/wa-confirm') return await handleWaAdminConfirm(req, res);
     if (req.method === 'DELETE' && url.pathname === '/api/account') return await handleDeleteAccount(req, res);
     if (req.method === 'POST' && url.pathname === '/api/auth/google') return await handleGoogle(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/transcribe') return await handleTranscribe(req, res);
     if (req.method === 'POST' && url.pathname === '/api/logout') {
       const t = bearer(req); if (t) await store.removeSession(auth.tokenHash(t));
       return sendJson(res, 200, { ok: true });
