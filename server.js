@@ -1370,7 +1370,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.15' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.16' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
@@ -1381,7 +1381,7 @@ const server = http.createServer(async (req, res) => {
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
       serviceOff: store.serviceOff(),                          // v7.8.2: admin master switch — clients show the "service off" screen
-      version: '7.15'
+      version: '7.16'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'GET' && url.pathname === '/api/websearch') return await handleWebSearch(req, res, url);
@@ -1460,7 +1460,18 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/api/history') {
       const { user } = await requireAuth(req);
-      return sendJson(res, 200, { messages: store.historyFor(user.id, 500) });
+      // v7.16 (IB-54, CC-MSG-002): enrich each message with from/to contact
+      // info (client key scheme 'u:username') so another device can merge
+      // this history into its local chats. Messages carry only user ids.
+      const msgs = store.historyFor(user.id, 500).map(m => {
+        const from = store.findUserById(m.fromId);
+        const to = store.findUserById(m.toId);
+        return Object.assign({}, m, {
+          from: from ? contactInfo(from) : null,
+          to: to ? contactInfo(to) : null
+        });
+      });
+      return sendJson(res, 200, { messages: msgs });
     }
     if (await reels.handle(req, res, url)) return;
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, req.url);
