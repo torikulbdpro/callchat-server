@@ -20083,4 +20083,92 @@ window.__v78reels={ integrated:true, version:'7.8' };
   window.__lp80={ panel:true, version:'7.8.1' };
 })();
 </script>
+<script>
+/* ============ v7.8.2 — ⏸️ অ্যাডমিন মাস্টার সুইচ (সার্ভিস বন্ধ/চালু) ============
+   সার্ভারের /api/config-এ serviceOff:true এলে (অ্যাডমিন ছাড়া) সবার জন্য
+   পূর্ণ-স্ক্রিন "সার্ভিস সাময়িক বন্ধ আছে" স্ক্রিন + লোকাল সার্ভার টোকেন
+   মুছে লগইন শেষ। প্রতি ৬০ সেকেন্ডে config আবার দেখা হয়, তাই চালু অ্যাপও
+   বন্ধ হওয়ার সঙ্গে সঙ্গে থেমে যায়। অ্যাডমিন লগইন করে আবার চালু করতে পারে। */
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function sL(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+  var svcOffState=false, svcBusy=false;
+
+  function svcShowOff(){
+    if(el('svcOffScr82')) return;
+    var d=document.createElement('div'); d.id='svcOffScr82';
+    d.style.cssText='position:fixed;inset:0;z-index:9999;background:var(--bg,#eef3f7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center';
+    d.innerHTML='<div style="font-size:52px">⏸️</div>'
+      +'<div style="font-size:21px;font-weight:800;color:var(--txt)">'+sL('সার্ভিস সাময়িক বন্ধ আছে','Service is temporarily off')+'</div>'
+      +'<p style="font-size:14.5px;color:var(--mut);line-height:1.6;max-width:340px;margin:0">'+sL('দুঃখিত, এই মুহূর্তে Call All সার্ভিস বন্ধ রাখা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।','Sorry, the Call All service is switched off right now. Please try again later.')+'</p>'
+      +'<button class="btn-sm" id="svcRetry82" style="min-width:170px">🔄 '+sL('আবার চেষ্টা করুন','Try again')+'</button>'
+      +'<button class="btn-sm ghost" id="svcAdminLogin82">'+sL('অ্যাডমিন লগইন','Admin login')+'</button>';
+    document.body.appendChild(d);
+    el('svcRetry82').onclick=function(){ svcCheck82(true); };
+    el('svcAdminLogin82').onclick=function(){ svcHideOff(); if(typeof openSrvLogin80==='function') openSrvLogin80(null); };
+  }
+  function svcHideOff(){ var d=el('svcOffScr82'); if(d&&d.parentNode) d.parentNode.removeChild(d); }
+
+  function svcRenderAdminCard82(){
+    var pg=el('page-profile'); if(!pg) return;
+    if(typeof srvToken67!=='function'||!srvToken67()||typeof meFetch67!=='function'){ var old=el('svcAdminCard82'); if(old) old.style.display='none'; return; }
+    meFetch67().then(function(u){
+      var card=el('svcAdminCard82');
+      if(!u||!u.isAdmin){ if(card) card.style.display='none'; return; }
+      if(!card){
+        card=document.createElement('div'); card.className='card'; card.id='svcAdminCard82';
+        var anchor=el('profAcct67');
+        if(anchor&&anchor.parentNode===pg&&anchor.nextSibling) pg.insertBefore(card,anchor.nextSibling); else pg.appendChild(card);
+      }
+      card.style.display='';
+      card.innerHTML='<h4>🛠️ '+sL('অ্যাডমিন — সার্ভিস সুইচ','Admin — Service switch')+'</h4>'
+        +'<p style="font-size:13.5px;line-height:1.7;color:var(--mut);margin:6px 0 10px">'+(svcOffState
+          ? sL('সার্ভিস এখন <b style="color:#f04438">বন্ধ</b> আছে — সব ব্যবহারকারী বাইরে। চালু করলে সবাই আবার ঢুকতে পারবে।','The service is <b>OFF</b> — all users are locked out. Turn it on to let everyone back in.')
+          : sL('সার্ভিস এখন <b style="color:#22c064">চালু</b> আছে। বন্ধ করলে সঙ্গে সঙ্গে সবার সেশন বাতিল হয়ে যাবে এবং নতুন লগইন বন্ধ থাকবে (কারো অ্যাকাউন্ট মুছবে না)।','The service is <b>ON</b>. Turning it off instantly cancels every session and blocks new logins (no account is deleted).'))+'</p>'
+        +'<button class="btn-sm" id="svcToggle82" style="'+(svcOffState?'':'background:#f04438')+'">'+(svcOffState?('▶️ '+sL('সার্ভিস চালু করুন','Turn service ON')):('⏸️ '+sL('সার্ভিস বন্ধ করুন','Turn service OFF')))+'</button>';
+      var b=el('svcToggle82'); if(b) b.onclick=svcToggle82;
+    }).catch(function(){});
+  }
+
+  function svcToggle82(){
+    if(svcBusy||typeof srvFetch67!=='function') return; svcBusy=true;
+    var target=!svcOffState;
+    srvFetch67('/api/admin/service',{method:'POST',body:JSON.stringify({off:target})}).then(function(r){
+      svcBusy=false;
+      if(r.status===200&&r.j){
+        svcOffState=!!r.j.serviceOff;
+        if(typeof toast==='function') toast(svcOffState?sL('⏸️ সার্ভিস বন্ধ করা হয়েছে','Service turned OFF'):sL('▶️ সার্ভিস চালু করা হয়েছে','Service turned ON'));
+        try{ meCache67={at:0,user:null}; }catch(e){} /* নিজের সেশনও বাতিল হলে যেন তাজা যাচাই হয় */
+        svcApply82();
+      }
+      else if(r.status===401){ try{ if(typeof srvClear67==='function') srvClear67(); }catch(e){} svcShowOff(); }
+      else if(typeof toast==='function') toast(sL('কাজটি করা যায়নি — আবার চেষ্টা করুন','Could not do it — try again'));
+    });
+  }
+
+  function svcApply82(){
+    if(!svcOffState){ svcHideOff(); svcRenderAdminCard82(); return; }
+    var proceed=function(isAdmin){
+      if(isAdmin){ svcHideOff(); svcRenderAdminCard82(); return; }
+      try{ if(typeof srvClear67==='function') srvClear67(); }catch(e){}
+      svcShowOff();
+    };
+    if(typeof srvToken67==='function'&&srvToken67()&&typeof meFetch67==='function'){
+      meFetch67().then(function(u){ proceed(!!(u&&u.isAdmin)); }).catch(function(){ proceed(false); });
+    } else proceed(false);
+  }
+
+  function svcCheck82(manual){
+    fetch('/api/config').then(function(r){ return r.json(); }).then(function(j){
+      svcOffState=!!(j&&j.serviceOff);
+      if(svcOffState) svcApply82(); else { svcHideOff(); svcRenderAdminCard82(); }
+      if(manual&&svcOffState&&typeof toast==='function') toast(sL('সার্ভিস এখনো বন্ধ আছে','The service is still off'));
+    }).catch(function(){});
+  }
+
+  try{ svcCheck82(false); }catch(e){}
+  setInterval(function(){ try{ svcCheck82(false); }catch(e){} },60000);
+  window.__svc82={ masterSwitch:true, version:'7.8.2' };
+})();
+</script>
 </html>

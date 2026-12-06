@@ -286,6 +286,7 @@ async function issueSession(user) {
 /* ---------------- REST ---------------- */
 async function handleRegister(req, res) {
   const b = await readBody(req);
+  if (store.serviceOff()) throw new ApiError(503, 'service_off', 'সার্ভিস সাময়িক বন্ধ আছে'); // v7.8.2 master switch
   // v6.7: the v2 flow posts {email, password, name?} with no identifier.
   if (!b.identifier && b.email) b.identifier = b.email;
   registerThrottle(req, b.identifier);
@@ -348,6 +349,9 @@ async function handleLogin(req, res) {
   const ok = await auth.verifyPassword(String(b.password || ''), user.passHash);
   if (!ok) { loginFailed(b.identifier); throw new ApiError(401, 'bad_credentials', 'Wrong identifier or password'); }
   loginSucceeded(b.identifier);
+  // v7.8.2 master switch: while the service is OFF, only the admin may
+  // log in (so the switch can be turned back on); everyone else is held.
+  if (store.serviceOff() && !isAdminUser(user)) throw new ApiError(503, 'service_off', 'সার্ভিস সাময়িক বন্ধ আছে');
   user.lastSeen = Date.now(); await store.touchUser(user);
   const token = auth.newToken();
   await store.addSession({ tokenHash: auth.tokenHash(token), userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
@@ -827,6 +831,20 @@ async function handleWaAdminList(req, res) {
   });
   sendJson(res, 200, { pending: list });
 }
+/* ---- v7.8.2: admin master service switch ----
+ * POST /api/admin/service {off:true|false} — admin only (requireAdmin
+ * throws 403 for everyone else). Turning OFF sets the persisted flag and
+ * kills every session at once; accounts/data are never deleted. While
+ * OFF, /api/config reports serviceOff:true and login/register refuse
+ * with 'service_off' (admin login stays open so it can be re-enabled). */
+async function handleAdminService(req, res) {
+  await requireAdmin(req);
+  const b = await readBody(req);
+  const off = !!(b && b.off);
+  await store.setServiceOff(off);
+  sendJson(res, 200, { ok: true, serviceOff: store.serviceOff(), sessionsActive: store.data.sessions.length });
+}
+
 async function handleWaAdminConfirm(req, res) {
   await requireAdmin(req);
   const b = await readBody(req);
@@ -878,6 +896,7 @@ async function handleGoogle(req, res) {
   if (info.aud !== clientId) throw new ApiError(401, 'bad_token', 'Google টোকেন এই অ্যাপের জন্য নয়');
   const email = String(info.email || '').toLowerCase();
   if (!email || !(info.email_verified === true || info.email_verified === 'true')) throw new ApiError(401, 'bad_token', 'Google ইমেইল যাচাইকৃত নয়');
+  if (store.serviceOff() && !isAdminUser({ email })) throw new ApiError(503, 'service_off', 'সার্ভিস সাময়িক বন্ধ আছে'); // v7.8.2 master switch (admin exempt)
   let user = store.findUserByEmail(email);
   if (!user) {
     user = {
@@ -1164,6 +1183,7 @@ const server = http.createServer(async (req, res) => {
       aiChat: aiChatConfigured(),                              // v7.6: server-proxied AI Assistant (same env key) — false -> client keeps honest off state
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
+      serviceOff: store.serviceOff(),                          // v7.8.2: admin master switch — clients show the "service off" screen
       version: '7.8'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
@@ -1195,6 +1215,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/verify/wa/status') return await handleWaStatus(req, res);
     if (req.method === 'GET' && url.pathname === '/api/admin/wa-pending') return await handleWaAdminList(req, res);
     if (req.method === 'POST' && url.pathname === '/api/admin/wa-confirm') return await handleWaAdminConfirm(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/admin/service') return await handleAdminService(req, res);
     if (req.method === 'DELETE' && url.pathname === '/api/account') return await handleDeleteAccount(req, res);
     if (req.method === 'POST' && url.pathname === '/api/auth/google') return await handleGoogle(req, res);
     if (req.method === 'POST' && url.pathname === '/api/transcribe') return await handleTranscribe(req, res);

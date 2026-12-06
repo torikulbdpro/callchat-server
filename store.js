@@ -194,6 +194,20 @@ class Store {
     return Promise.resolve();
   }
 
+  // ---- service master switch (v7.8.2, admin only) ----
+  // The flag lives in data.meta so it is persisted with the rest of the
+  // store. Honest limit: on the free plan the store file itself does not
+  // survive a full redeploy/restart wipe, so the flag resets with it.
+  // Turning the service OFF also kills EVERY session at once; user
+  // accounts and their data are never touched.
+  serviceOff() { return !!(this.data.meta && this.data.meta.serviceOff); }
+  setServiceOff(off) {
+    if (!this.data.meta || typeof this.data.meta !== 'object') this.data.meta = { nextNumId: 100000 };
+    this.data.meta.serviceOff = !!off;
+    if (off) this.data.sessions = [];
+    return this.save();
+  }
+
   // ---- one-time codes (v6.7: password reset + optional signup verify) ----
   // Records: { email, purpose: 'reset'|'signup', codeHash, expiresAt,
   //            attempts, createdAt }. Only the SHA-256 hash of a code is
