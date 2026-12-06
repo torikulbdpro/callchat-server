@@ -754,8 +754,8 @@ nav button,.hbtn,.row,.btn-main,.btn-sm{transition:background .16s ease,color .1
 'use strict';
 /* ================= i18n ================= */
 const I={
-bn:{welcome:'কল অলে স্বাগতম',welcomeSub:'ফ্রি মেসেজ, ভয়েস ও ভিডিও কল, গ্রুপ কল,\nশর্টস আর ভিডিও — সব এক অ্যাপে।',yourNameL:'আপনার নাম',yourName:'আপনার নাম লিখুন',usernameL:'ইউজারনেম (ইউনিক)',usernameHint:'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর _ — ৪ থেকে ২০ অক্ষর। এই ইউজারনেম দিয়েই বন্ধুরা আপনাকে খুঁজে পাবে। অন্য কেউ অনলাইনে একই ইউজারনেমে থাকলে সার্ভার নেবে না — তখন আরেকটা বেছে নিতে হবে।',phoneL:'মোবাইল নম্বর (ঐচ্ছিক)',phoneHint:'নম্বর দিলে বন্ধুরা নম্বর দিয়েও আপনাকে অ্যাড করতে পারবে।',start:'শুরু করুন',onboardNote:'শুরু করলেই আপনার CC-আইডিও তৈরি হবে — তিনভাবেই (ইউজারনেম / নম্বর / আইডি) অ্যাড করা যাবে।',appName:'কল অল',appTag:'ফ্রি কল, মেসেজ, শর্টস ও ভিডিও',connecting:'কানেক্ট হচ্ছে…',online:'অনলাইন',offline:'লোকাল মোড',search:'খুঁজুন…',navChats:'চ্যাট',navShorts:'শর্টস',navWatch:'ওয়াচ',navCalls:'কল',navProfile:'প্রোফাইল',watchHint:'নিজের ভিডিও আপলোড করুন — এই ডিভাইসে সেভ থাকবে, ওয়াচ ও শর্টসে দেখা যাবে।',upVideo:'🎬 ভিডিও আপলোড',upShort:'⚡ শর্ট আপলোড',usernameL2:'ইউজারনেম',phoneL2:'মোবাইল নম্বর',myIdIs:'আমার CC-আইডি',editName:'নাম বদলান',newGroup:'নতুন গ্রুপ বানান',how:'কীভাবে বন্ধু অ্যাড করব?',langMenu:'ভাষা / Language',reset:'সব ডেটা মুছে নতুন শুরু',footNote:'v2 MVP — কল/চ্যাট ডিভাইস-টু-ডিভাইস (P2P) চলে; আপলোড করা শর্টস/ভিডিও এই ডিভাইসেই থাকে। সবার ফোনে ভিডিও পৌঁছানো, অফলাইন মেসেজ আর বড় গ্রুপ কলের জন্য পরের ধাপে নিজস্ব সার্ভার যোগ হবে।',share:'শেয়ার',cmtPh:'মন্তব্য লিখুন…',send:'পাঠান',typeMsg:'মেসেজ লিখুন…',recording:'রেকর্ড হচ্ছে…',addTitle:'বন্ধু অ্যাড করুন',byUser:'ইউজারনেম',byPhone:'নম্বর',byId:'CC-আইডি',friendName:'বন্ধুর নাম (ঐচ্ছিক)',addSave:'অ্যাড করুন',cancel:'বাতিল',groupTitle:'নতুন গ্রুপ',groupHelp:'গ্রুপের নাম দিন আর সদস্য বেছে নিন (কমপক্ষে ১ জন)। গ্রুপে মেসেজ সবার কাছে যাবে, আর গ্রুপ ভয়েস/ভিডিও কলও হবে (ছোট গ্রুপে সবচেয়ে ভালো চলে)।',groupNamePh:'গ্রুপের নাম',groupCreate:'গ্রুপ বানান',statusTitle:'স্ট্যাটাস দিন',statusHelp:'ছোট এক লাইন লিখুন — ২৪ ঘণ্টা আপনার স্ট্যাটাসে দেখা যাবে (এই ডিভাইসে)।',statusPh:'আজকের মনের কথা…',post:'পোস্ট করুন',howBody:'তিনভাবে অ্যাড করা যায় — ➕ চাপ দিয়ে বেছে নিন: ১) ইউজারনেম (@name) ২) মোবাইল নম্বর ৩) CC-আইডি। বন্ধুর তথ্য তার প্রোফাইল ট্যাবে পাবেন। দুজনেই অনলাইনে থাকলে মেসেজ/কল সরাসরি যাবে। গ্রুপ বানাতে প্রোফাইল বা চ্যাট পেজের 👨‍👩‍👧‍👦 বাটন ব্যবহার করুন।',ok:'বুঝেছি',needUserTitle:'ইউজারনেম সেট করুন',needUserBody:'নতুন সুবিধা (নম্বর/ইউজারনেম দিয়ে অ্যাড, গ্রুপ) পেতে একটা ইউনিক ইউজারনেম লাগবে। আপনার আগের চ্যাট-কন্ট্যাক্ট সব ঠিক থাকবে।',save:'সেভ করুন',later:'পরে',noChats:'এখনো কোনো চ্যাট নেই',noChatsSub:'➕ চাপ দিয়ে বন্ধু অ্যাড করুন, অথবা ডেমো বন্ধুদের সাথে কথা বলে টেস্ট করুন।',noCalls:'কোনো কল হিস্ট্রি নেই',noContacts:'কোনো কন্ট্যাক্ট নেই — ➕ দিয়ে অ্যাড করুন',typing:'টাইপ করছে…',today:'আজ',demo:'ডেমো',real:'রিয়েল',grp:'গ্রুপ',myStatus:'আমার স্ট্যাটাস',copied:'কপি হয়েছে ✓',calling:'কল যাচ্ছে…',ringing:'রিং হচ্ছে…',inCall:'কল চলছে',callEnded:'কল শেষ',incomingCall:'ইনকামিং কল',videoCall:'ভিডিও কল',voiceCall:'ভয়েস কল',groupCall:'গ্রুপ কল',peerOffline:'বন্ধু এখন অফলাইনে — অনলাইনে এলে কল/মেসেজ যাবে',nameNeeded:'আগে আপনার নাম লিখুন',badUser:'সঠিক ইউজারনেম দিন (৪–২০ অক্ষর, a-z 0-9 _)',badPhone:'সঠিক মোবাইল নম্বর দিন (কমপক্ষে ১০ ডিজিট)',badId:'সঠিক আইডি দিন (CC-xxxxxx)',added:'কন্ট্যাক্ট অ্যাড হয়েছে ✓',selfAdd:'এটা আপনার নিজের তথ্য!',confirmReset:'সব চ্যাট, কন্ট্যাক্ট, গ্রুপ আর আইডি মুছে যাবে। নিশ্চিত?',missed:'মিসড কল',outgoing:'আউটগোয়িং',incoming:'ইনকামিং',micDenied:'মাইক/ক্যামেরার অনুমতি লাগবে — ব্রাউজারে Allow দিন',peerFail:'কানেকশন হয়নি — দুজনেই অনলাইনে আছেন তো? আবার চেষ্টা করুন',newName:'নতুন নাম লিখুন',newPhone:'মোবাইল নম্বর লিখুন (খালি রাখলে মুছে যাবে)',statusPosted:'স্ট্যাটাস পোস্ট হয়েছে ✓',voiceMsg:'🎤 ভয়েস মেসেজ',photo:'📷 ছবি',userTaken:'এই ইউজারনেমে এখন অন্য কেউ অনলাইনে আছে — আরেকটা বেছে নিন',userSet:'ইউজারনেম সেট হয়েছে ✓',groupNeed:'গ্রুপের নাম আর কমপক্ষে ১ জন সদস্য লাগবে',groupMade:'গ্রুপ তৈরি হয়েছে ✓',members:'জন সদস্য',uploaded:'আপলোড হয়েছে ✓ (এই ডিভাইসে)',views:'ভিউ',noVideo:'এখনো কোনো ভিডিও নেই — আপলোড করুন অথবা ডেমো ভিডিও দেখুন',titlePrompt:'ভিডিওর টাইটেল লিখুন',myVideo:'আমার ভিডিও',joined:'কলে যোগ দিয়েছে',left:'কল ছেড়েছে'},
-en:{welcome:'Welcome to Call All',welcomeSub:'Free messages, voice & video calls, group calls,\nshorts & videos — all in one app.',yourNameL:'Your name',yourName:'Enter your name',usernameL:'Username (unique)',usernameHint:'Lowercase letters, numbers and _ — 4 to 20 characters. Friends find you by this username. If someone else is online with the same username, the server will refuse it — pick another.',phoneL:'Mobile number (optional)',phoneHint:'With a number, friends can also add you by number.',start:'Get Started',onboardNote:'You also get a CC-ID — friends can add you by username, number or ID.',appName:'Call All',appTag:'Free calls, messages, shorts & videos',connecting:'Connecting…',online:'Online',offline:'Local mode',search:'Search…',navChats:'Chats',navShorts:'Shorts',navWatch:'Watch',navCalls:'Calls',navProfile:'Profile',watchHint:'Upload your own videos — saved on this device, watchable in Watch & Shorts.',upVideo:'🎬 Upload video',upShort:'⚡ Upload short',usernameL2:'Username',phoneL2:'Mobile number',myIdIs:'My CC-ID',editName:'Change name',newGroup:'Create new group',how:'How do I add a friend?',langMenu:'Language / ভাষা',reset:'Erase all data & start over',footNote:'v2 MVP — calls/chats run device-to-device (P2P); uploaded shorts/videos stay on this device. A server comes later for public video feeds, offline messages & large group calls.',share:'Share',cmtPh:'Write a comment…',send:'Send',typeMsg:'Type a message…',recording:'Recording…',addTitle:'Add a friend',byUser:'Username',byPhone:'Number',byId:'CC-ID',friendName:"Friend's name (optional)",addSave:'Add',cancel:'Cancel',groupTitle:'New group',groupHelp:'Give a group name and pick members (at least 1). Group messages go to everyone, and group voice/video calls work too (best in small groups).',groupNamePh:'Group name',groupCreate:'Create group',statusTitle:'Post a status',statusHelp:'Write one short line — visible as your status for 24h (on this device).',statusPh:'How is your day…',post:'Post',howBody:'Three ways to add: tap ➕ and choose 1) Username (@name) 2) Mobile number 3) CC-ID. Find a friend\u2019s details in their Profile tab. When both are online, messages/calls go directly. Use the 👨‍👩‍👧‍👦 button to create a group.',ok:'Got it',needUserTitle:'Set a username',needUserBody:'New features (add by number/username, groups) need a unique username. Your old chats & contacts stay as they are.',save:'Save',later:'Later',noChats:'No chats yet',noChatsSub:'Tap ➕ to add a friend, or test with the demo friends.',noCalls:'No call history',noContacts:'No contacts — tap ➕ to add',typing:'typing…',today:'Today',demo:'DEMO',real:'REAL',grp:'GROUP',myStatus:'My status',copied:'Copied ✓',calling:'Calling…',ringing:'Ringing…',inCall:'On call',callEnded:'Call ended',incomingCall:'Incoming call',videoCall:'Video call',voiceCall:'Voice call',groupCall:'Group call',peerOffline:'Friend is offline — will connect when they are online',nameNeeded:'Please enter your name first',badUser:'Enter a valid username (4–20 chars, a-z 0-9 _)',badPhone:'Enter a valid mobile number (at least 10 digits)',badId:'Enter a valid ID (CC-xxxxxx)',added:'Contact added ✓',selfAdd:'That is your own info!',confirmReset:'All chats, contacts, groups and your ID will be erased. Sure?',missed:'Missed call',outgoing:'Outgoing',incoming:'Incoming',micDenied:'Microphone/camera permission needed — tap Allow',peerFail:'Could not connect — are you both online? Try again',newName:'Enter new name',newPhone:'Enter mobile number (leave empty to remove)',statusPosted:'Status posted ✓',voiceMsg:'🎤 Voice message',photo:'📷 Photo',userTaken:'Someone online is using this username now — pick another',userSet:'Username set ✓',groupNeed:'Group needs a name and at least 1 member',groupMade:'Group created ✓',members:'members',uploaded:'Uploaded ✓ (on this device)',views:'views',noVideo:'No videos yet — upload one or watch the demo videos',titlePrompt:'Enter a title for the video',myVideo:'My video',joined:'joined the call',left:'left the call'}
+bn:{welcome:'কল অলে স্বাগতম',welcomeSub:'ফ্রি মেসেজ, ভয়েস ও ভিডিও কল, গ্রুপ কল,\nশর্টস আর ভিডিও — সব এক অ্যাপে।',yourNameL:'আপনার নাম',yourName:'আপনার নাম লিখুন',usernameL:'ইউজারনেম (ইউনিক)',usernameHint:'ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর _ — ৪ থেকে ২০ অক্ষর। এই ইউজারনেম দিয়েই বন্ধুরা আপনাকে খুঁজে পাবে। অন্য কেউ অনলাইনে একই ইউজারনেমে থাকলে সার্ভার নেবে না — তখন আরেকটা বেছে নিতে হবে।',phoneL:'মোবাইল নম্বর (ঐচ্ছিক)',phoneHint:'নম্বর দিলে বন্ধুরা নম্বর দিয়েও আপনাকে অ্যাড করতে পারবে।',start:'শুরু করুন',onboardNote:'শুরু করলেই আপনার CC-আইডিও তৈরি হবে — তিনভাবেই (ইউজারনেম / নম্বর / আইডি) অ্যাড করা যাবে।',appName:'কল অল',appTag:'ফ্রি কল, মেসেজ, শর্টস ও ভিডিও',connecting:'কানেক্ট হচ্ছে…',online:'অনলাইন',offline:'লোকাল মোড',search:'খুঁজুন…',navChats:'চ্যাট',navShorts:'শর্টস',navWatch:'ওয়াচ',navCalls:'কল',navProfile:'প্রোফাইল',watchHint:'ভিডিও আপলোড করুন — ওয়াচের ভিডিও এই ডিভাইসে থাকবে; শর্ট আপলোড করলে সার্ভারের Reels ফিডে সবার কাছে যাবে।',upVideo:'🎬 ভিডিও আপলোড',upShort:'⚡ শর্ট আপলোড',usernameL2:'ইউজারনেম',phoneL2:'মোবাইল নম্বর',myIdIs:'আমার CC-আইডি',editName:'নাম বদলান',newGroup:'নতুন গ্রুপ বানান',how:'কীভাবে বন্ধু অ্যাড করব?',langMenu:'ভাষা / Language',reset:'সব ডেটা মুছে নতুন শুরু',footNote:'কল/চ্যাট ডিভাইস-টু-ডিভাইস (P2P) চলে; ওয়াচের ভিডিও এই ডিভাইসেই থাকে। Reels এখন সার্ভার-ফিড — আপনার শর্ট আপলোড সবার কাছে যাবে।',share:'শেয়ার',cmtPh:'মন্তব্য লিখুন…',send:'পাঠান',typeMsg:'মেসেজ লিখুন…',recording:'রেকর্ড হচ্ছে…',addTitle:'বন্ধু অ্যাড করুন',byUser:'ইউজারনেম',byPhone:'নম্বর',byId:'CC-আইডি',friendName:'বন্ধুর নাম (ঐচ্ছিক)',addSave:'অ্যাড করুন',cancel:'বাতিল',groupTitle:'নতুন গ্রুপ',groupHelp:'গ্রুপের নাম দিন আর সদস্য বেছে নিন (কমপক্ষে ১ জন)। গ্রুপে মেসেজ সবার কাছে যাবে, আর গ্রুপ ভয়েস/ভিডিও কলও হবে (ছোট গ্রুপে সবচেয়ে ভালো চলে)।',groupNamePh:'গ্রুপের নাম',groupCreate:'গ্রুপ বানান',statusTitle:'স্ট্যাটাস দিন',statusHelp:'ছোট এক লাইন লিখুন — ২৪ ঘণ্টা আপনার স্ট্যাটাসে দেখা যাবে (এই ডিভাইসে)।',statusPh:'আজকের মনের কথা…',post:'পোস্ট করুন',howBody:'তিনভাবে অ্যাড করা যায় — ➕ চাপ দিয়ে বেছে নিন: ১) ইউজারনেম (@name) ২) মোবাইল নম্বর ৩) CC-আইডি। বন্ধুর তথ্য তার প্রোফাইল ট্যাবে পাবেন। দুজনেই অনলাইনে থাকলে মেসেজ/কল সরাসরি যাবে। গ্রুপ বানাতে প্রোফাইল বা চ্যাট পেজের 👨‍👩‍👧‍👦 বাটন ব্যবহার করুন।',ok:'বুঝেছি',needUserTitle:'ইউজারনেম সেট করুন',needUserBody:'নতুন সুবিধা (নম্বর/ইউজারনেম দিয়ে অ্যাড, গ্রুপ) পেতে একটা ইউনিক ইউজারনেম লাগবে। আপনার আগের চ্যাট-কন্ট্যাক্ট সব ঠিক থাকবে।',save:'সেভ করুন',later:'পরে',noChats:'এখনো কোনো চ্যাট নেই',noChatsSub:'➕ চাপ দিয়ে বন্ধু অ্যাড করুন, অথবা ডেমো বন্ধুদের সাথে কথা বলে টেস্ট করুন।',noCalls:'কোনো কল হিস্ট্রি নেই',noContacts:'কোনো কন্ট্যাক্ট নেই — ➕ দিয়ে অ্যাড করুন',typing:'টাইপ করছে…',today:'আজ',demo:'ডেমো',real:'রিয়েল',grp:'গ্রুপ',myStatus:'আমার স্ট্যাটাস',copied:'কপি হয়েছে ✓',calling:'কল যাচ্ছে…',ringing:'রিং হচ্ছে…',inCall:'কল চলছে',callEnded:'কল শেষ',incomingCall:'ইনকামিং কল',videoCall:'ভিডিও কল',voiceCall:'ভয়েস কল',groupCall:'গ্রুপ কল',peerOffline:'বন্ধু এখন অফলাইনে — অনলাইনে এলে কল/মেসেজ যাবে',nameNeeded:'আগে আপনার নাম লিখুন',badUser:'সঠিক ইউজারনেম দিন (৪–২০ অক্ষর, a-z 0-9 _)',badPhone:'সঠিক মোবাইল নম্বর দিন (কমপক্ষে ১০ ডিজিট)',badId:'সঠিক আইডি দিন (CC-xxxxxx)',added:'কন্ট্যাক্ট অ্যাড হয়েছে ✓',selfAdd:'এটা আপনার নিজের তথ্য!',confirmReset:'সব চ্যাট, কন্ট্যাক্ট, গ্রুপ আর আইডি মুছে যাবে। নিশ্চিত?',missed:'মিসড কল',outgoing:'আউটগোয়িং',incoming:'ইনকামিং',micDenied:'মাইক/ক্যামেরার অনুমতি লাগবে — ব্রাউজারে Allow দিন',peerFail:'কানেকশন হয়নি — দুজনেই অনলাইনে আছেন তো? আবার চেষ্টা করুন',newName:'নতুন নাম লিখুন',newPhone:'মোবাইল নম্বর লিখুন (খালি রাখলে মুছে যাবে)',statusPosted:'স্ট্যাটাস পোস্ট হয়েছে ✓',voiceMsg:'🎤 ভয়েস মেসেজ',photo:'📷 ছবি',userTaken:'এই ইউজারনেমে এখন অন্য কেউ অনলাইনে আছে — আরেকটা বেছে নিন',userSet:'ইউজারনেম সেট হয়েছে ✓',groupNeed:'গ্রুপের নাম আর কমপক্ষে ১ জন সদস্য লাগবে',groupMade:'গ্রুপ তৈরি হয়েছে ✓',members:'জন সদস্য',uploaded:'আপলোড হয়েছে ✓ (এই ডিভাইসে)',views:'ভিউ',noVideo:'এখনো কোনো ভিডিও নেই — আপলোড করুন অথবা ডেমো ভিডিও দেখুন',titlePrompt:'ভিডিওর টাইটেল লিখুন',myVideo:'আমার ভিডিও',joined:'কলে যোগ দিয়েছে',left:'কল ছেড়েছে'},
+en:{welcome:'Welcome to Call All',welcomeSub:'Free messages, voice & video calls, group calls,\nshorts & videos — all in one app.',yourNameL:'Your name',yourName:'Enter your name',usernameL:'Username (unique)',usernameHint:'Lowercase letters, numbers and _ — 4 to 20 characters. Friends find you by this username. If someone else is online with the same username, the server will refuse it — pick another.',phoneL:'Mobile number (optional)',phoneHint:'With a number, friends can also add you by number.',start:'Get Started',onboardNote:'You also get a CC-ID — friends can add you by username, number or ID.',appName:'Call All',appTag:'Free calls, messages, shorts & videos',connecting:'Connecting…',online:'Online',offline:'Local mode',search:'Search…',navChats:'Chats',navShorts:'Shorts',navWatch:'Watch',navCalls:'Calls',navProfile:'Profile',watchHint:'Upload videos — Watch videos stay on this device; a short you upload goes to everyone in the server Reels feed.',upVideo:'🎬 Upload video',upShort:'⚡ Upload short',usernameL2:'Username',phoneL2:'Mobile number',myIdIs:'My CC-ID',editName:'Change name',newGroup:'Create new group',how:'How do I add a friend?',langMenu:'Language / ভাষা',reset:'Erase all data & start over',footNote:'Calls/chats run device-to-device (P2P); Watch videos stay on this device. Reels is now a server feed — a short you upload reaches everyone.',share:'Share',cmtPh:'Write a comment…',send:'Send',typeMsg:'Type a message…',recording:'Recording…',addTitle:'Add a friend',byUser:'Username',byPhone:'Number',byId:'CC-ID',friendName:"Friend's name (optional)",addSave:'Add',cancel:'Cancel',groupTitle:'New group',groupHelp:'Give a group name and pick members (at least 1). Group messages go to everyone, and group voice/video calls work too (best in small groups).',groupNamePh:'Group name',groupCreate:'Create group',statusTitle:'Post a status',statusHelp:'Write one short line — visible as your status for 24h (on this device).',statusPh:'How is your day…',post:'Post',howBody:'Three ways to add: tap ➕ and choose 1) Username (@name) 2) Mobile number 3) CC-ID. Find a friend\u2019s details in their Profile tab. When both are online, messages/calls go directly. Use the 👨‍👩‍👧‍👦 button to create a group.',ok:'Got it',needUserTitle:'Set a username',needUserBody:'New features (add by number/username, groups) need a unique username. Your old chats & contacts stay as they are.',save:'Save',later:'Later',noChats:'No chats yet',noChatsSub:'Tap ➕ to add a friend, or test with the demo friends.',noCalls:'No call history',noContacts:'No contacts — tap ➕ to add',typing:'typing…',today:'Today',demo:'DEMO',real:'REAL',grp:'GROUP',myStatus:'My status',copied:'Copied ✓',calling:'Calling…',ringing:'Ringing…',inCall:'On call',callEnded:'Call ended',incomingCall:'Incoming call',videoCall:'Video call',voiceCall:'Voice call',groupCall:'Group call',peerOffline:'Friend is offline — will connect when they are online',nameNeeded:'Please enter your name first',badUser:'Enter a valid username (4–20 chars, a-z 0-9 _)',badPhone:'Enter a valid mobile number (at least 10 digits)',badId:'Enter a valid ID (CC-xxxxxx)',added:'Contact added ✓',selfAdd:'That is your own info!',confirmReset:'All chats, contacts, groups and your ID will be erased. Sure?',missed:'Missed call',outgoing:'Outgoing',incoming:'Incoming',micDenied:'Microphone/camera permission needed — tap Allow',peerFail:'Could not connect — are you both online? Try again',newName:'Enter new name',newPhone:'Enter mobile number (leave empty to remove)',statusPosted:'Status posted ✓',voiceMsg:'🎤 Voice message',photo:'📷 Photo',userTaken:'Someone online is using this username now — pick another',userSet:'Username set ✓',groupNeed:'Group needs a name and at least 1 member',groupMade:'Group created ✓',members:'members',uploaded:'Uploaded ✓ (on this device)',views:'views',noVideo:'No videos yet — upload one or watch the demo videos',titlePrompt:'Enter a title for the video',myVideo:'My video',joined:'joined the call',left:'left the call'}
 };
 let lang=localStorage.getItem('callchat_lang')||'bn';
 const t=k=>(I[lang]&&I[lang][k])||I.bn[k]||k;
@@ -801,6 +801,7 @@ function idbOpen(){ return new Promise(res=>{ if(!window.indexedDB) return res(n
 async function mediaPut(id,blob){ const db=idb||(idb=await idbOpen()); if(!db){ memStore[id]=blob; return; } return new Promise(res=>{ try{ const tx=db.transaction('media','readwrite'); tx.objectStore('media').put(blob,id); tx.oncomplete=()=>res(); tx.onerror=()=>{ memStore[id]=blob; res(); }; }catch(e){ memStore[id]=blob; res(); } }); }
 async function mediaGet(id){ if(memStore[id]) return memStore[id]; const db=idb||(idb=await idbOpen()); if(!db) return null; return new Promise(res=>{ try{ const rq=db.transaction('media').objectStore('media').get(id); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); }catch(e){ res(null); } }); }
 async function mediaDel(id){ delete memStore[id]; const db=idb||(idb=await idbOpen()); if(db){ try{ db.transaction('media','readwrite').objectStore('media').delete(id); }catch(e){} } }
+/* v7.8: DEMO_SHORTS আর ফিডের ডেটা-সোর্স নয় (Reels এখন সার্ভার-ফিড) — শুধু পুরনো findMedia লুকআপের জন্য রাখা। */
 const DEMO_SHORTS=[
  {id:'DS1',title:'মজার মুহূর্ত #১',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',demo:true,likes:128},
  {id:'DS2',title:'মজার মুহূর্ত #২',by:'Call All Demo',src:'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',demo:true,likes:86},
@@ -18786,7 +18787,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -18972,7 +18973,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.7';
+var WEB_VER76='7.8';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19564,11 +19565,367 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.7', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.8', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
   srvBadge:refreshSrvBadge80, askLogin:askLogin80, openSrvLogin:openSrvLogin80 };
+})();
+</script>
+<script>
+/* ================= v7.8 Reels — ক্লায়েন্ট মডিউল (reels-module.js থেকে ইনলাইন) ================= */
+/* =============================================================================
+ * Call All — Reels ক্লায়েন্ট মডিউল (v7.8) — আলাদা ফাইল, ইন্টিগ্রেশন-রেডি
+ * =============================================================================
+ * মালিকের নকশা (2026-12-06 11:25): শর্টস (Reels) ট্যাবে ডেমো ভিডিও থাকবে না —
+ * আসল ফিড আসবে সার্ভার থেকে:
+ *   GET    /api/reels/feed?offset=&limit=  (ইউজার রিল + অধিকার-যাচাইকৃত সিড,
+ *                                          প্রতি ৫ স্লটে ৪টি ইউজার রিল;
+ *                                          ইউজার রিল ৫০ হলে সিড পুরোপুরি বন্ধ)
+ *   POST   /api/reels                      (লগইন থাকলে আপলোড, ≤50MB + ক্যাপশন)
+ *   DELETE /api/reels/:id                  (নিজের রিল মোছা)
+ * লাইক/কমেন্ট আগের সিস্টেমের মতোই এই ডিভাইসে লোকাল (সৎ লেবেল: ডিভাইস-লোকাল)।
+ *
+ * ---------- ইন্টিগ্রেশন চুক্তি (integration step-এর জন্য) ----------
+ * 1) এই ফাইলটি মূল <script>-গুলোর পরে লোড/ইনলাইন করতে হবে — এটি গ্লোবাল
+ *    srvFetch67, esc, toast, S, save (থাকলে) ব্যবহার করে; না থাকলে নিজস্ব
+ *    ফলব্যাক আছে, তাই আলাদাভাবেও চলে।
+ * 2) বুটে বা প্রথমবার শর্টস পেজ খুললে একবার ডাকতে হবে: CallAllReels.init()
+ * 3) পুরনো renderShorts() যেন #shortsFeed ওভাররাইট না করে — ইন্টিগ্রেশনে
+ *    renderShorts-এর গায়ে গার্ড বসাতে হবে (অথবা তার ডাকগুলো এই মডিউলে
+ *    রিডাইরেক্ট করতে হবে: renderShorts = function(){ CallAllReels.refresh(); })।
+ *    DEMO_SHORTS ডেটা-সোর্স হিসেবে আর ব্যবহার হবে না।
+ * 4) লগইন-বাটন হুক: লগইন না থাকলে মডিউল খালি-অবস্থায় বার্তা দেখায়; ইন্টিগ্রেটর
+ *    চাইলে window.__reels78Login = function(){...} দিয়ে লগইন শিট খুলতে পারে —
+ *    থাকলে বার্তার পাশে "লগইন করুন" বাটন আসবে (v7.7.1 ফিক্সের ধারাবাহিকতা)।
+ * 5) আপলোড বাটন মডিউল নিজেই #page-shorts-এ বসায় (#reelsUpBtn78)।
+ * ========================================================================== */
+(function () {
+  'use strict';
+  if (window.CallAllReels) return; // double-load guard
+
+  var PAGE_SIZE = 10;
+  var MAX_BYTES = 50 * 1024 * 1024;
+  var state = {
+    items: [], offset: 0, nextOffset: null, loading: false, booted: false,
+    userCount: 0, seedCount: 0, seedsActive: true, total: 0
+  };
+
+  /* ---------- ছোট হেল্পার (অ্যাপের গ্লোবাল থাকলে তাই, নইলে ফলব্যাক) ---------- */
+  function L(bn, en) {
+    if (typeof window.L67 === 'function') return window.L67(bn, en);
+    return (typeof lang !== 'undefined' && lang === 'en') ? en : bn;
+  }
+  function esc78(s) {
+    if (typeof window.esc === 'function') return window.esc(s);
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast78(msg) {
+    if (typeof window.toast === 'function') return window.toast(msg);
+    try { console.log('[reels]', msg); } catch (e) {}
+  }
+  function token78() {
+    try { return localStorage.getItem('ca_srv_token65') || ''; } catch (e) { return ''; }
+  }
+  async function api78(path, opts) {
+    if (typeof window.srvFetch67 === 'function') return window.srvFetch67(path, opts);
+    opts = opts || {}; opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (token78()) opts.headers['Authorization'] = 'Bearer ' + token78();
+    try {
+      var r = await fetch(path, opts); var j = {}; try { j = await r.json(); } catch (e) {}
+      return { status: r.status, j: j };
+    } catch (e) { return { status: 0, j: {} }; }
+  }
+  function lsGet(key, dflt) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
+  function lsSet(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- লাইক/কমেন্ট: ডিভাইস-লোকাল (আগের সিস্টেমের মতোই) ---------- */
+  function likes78() { return lsGet('ca_reels_likes78', {}); }
+  function isLiked(id) { return !!likes78()[id]; }
+  function toggleLike78(id) { var m = likes78(); if (m[id]) delete m[id]; else m[id] = 1; lsSet('ca_reels_likes78', m); return !!m[id]; }
+  function likeCount78(item) { return (item.likes || 0) + (isLiked(item.id) ? 1 : 0); }
+  function cmts78() { return lsGet('ca_reels_cmts78', {}); }
+  function cmtCount78(id) { return (cmts78()[id] || []).length; }
+
+  /* ---------- রেন্ডার ---------- */
+  function feedEl() { return document.getElementById('shortsFeed'); }
+  function itemHTML(m) {
+    var liked = isLiked(m.id);
+    var srcLine = m.kind === 'seed'
+      ? '<div class="sd" style="opacity:.75;font-size:11px">📚 ' + esc78(L('লাইব্রেরি', 'Library')) + ' • ' + esc78(m.license || '') + ' • archive.org</div>'
+      : '';
+    return '<div class="short" data-short="' + esc78(m.id) + '">'
+      + '<video data-vid="' + esc78(m.id) + '" src="' + esc78(m.src) + '" loop playsinline preload="metadata" muted></video>'
+      + '<div class="sinfo"><div class="st2">' + esc78(m.title || m.caption || '') + '</div>'
+      + '<div class="sd">@' + esc78(m.username || m.by || '') + ' • ❤️ ' + likeCount78(m) + '</div>' + srcLine + '</div>'
+      + '<div class="sacts">'
+      + '<button data-r78-like="' + esc78(m.id) + '" class="' + (liked ? 'liked' : '') + '">❤️<small>' + likeCount78(m) + '</small></button>'
+      + '<button data-r78-cmt="' + esc78(m.id) + '">💬<small>' + cmtCount78(m.id) + '</small></button>'
+      + '<button data-r78-share="' + esc78(m.id) + '">📤<small>' + esc78(L('শেয়ার', 'Share')) + '</small></button>'
+      + (m.mine ? '<button data-r78-del="' + esc78(m.id) + '">🗑️</button>' : '')
+      + '</div></div>';
+  }
+  function emptyHTML(msg, showLogin) {
+    return '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:#111;padding:24px;text-align:center;gap:12px">'
+      + '<div style="font-size:34px">⚡</div><div style="font-size:14.5px;line-height:1.6">' + esc78(msg) + '</div>'
+      + (showLogin ? '<button id="r78LoginBtn" style="padding:10px 22px;border:none;border-radius:20px;background:var(--acc,#2f9e44);color:#fff;font-size:14px;font-weight:700">' + esc78(L('লগইন করুন', 'Log in')) + '</button>' : '')
+      + '</div>';
+  }
+  function renderAll78() {
+    var feed = feedEl(); if (!feed) return;
+    if (!token78()) {
+      feed.innerHTML = emptyHTML(L('Reels দেখতে আগে সার্ভার অ্যাকাউন্টে লগইন করুন', 'Log in to a server account to watch Reels'), typeof window.__reels78Login === 'function');
+      var lb = document.getElementById('r78LoginBtn');
+      if (lb) lb.onclick = function () { try { window.__reels78Login(); } catch (e) {} };
+      return;
+    }
+    if (!state.items.length && !state.loading) {
+      feed.innerHTML = emptyHTML(L('এখনো কোনো রিল নেই — প্রথম রিলটা আপনিই আপলোড করুন! ➕', 'No reels yet — upload the first one! ➕'), false);
+      return;
+    }
+    feed.innerHTML = state.items.map(itemHTML).join('')
+      + (state.nextOffset !== null ? '<div id="r78Sentinel" style="height:40px"></div>' : '');
+    wire78(feed);
+    setupObserver78();
+  }
+  function wire78(feed) {
+    feed.querySelectorAll('[data-r78-like]').forEach(function (b) {
+      b.onclick = function () { toggleLike78(b.dataset.r78Like); renderAll78(); };
+    });
+    feed.querySelectorAll('[data-r78-share]').forEach(function (b) {
+      b.onclick = function () { share78(b.dataset.r78Share); };
+    });
+    feed.querySelectorAll('[data-r78-del]').forEach(function (b) {
+      b.onclick = function () { delete78(b.dataset.r78Del); };
+    });
+    feed.querySelectorAll('[data-r78-cmt]').forEach(function (b) {
+      b.onclick = function () { openCmts78(b.dataset.r78Cmt); };
+    });
+    feed.querySelectorAll('video').forEach(function (v) {
+      v.onclick = function () { if (v.paused) { v.muted = false; safePlay78(v); } else v.pause(); };
+    });
+    var sentinel = document.getElementById('r78Sentinel');
+    if (sentinel && window.IntersectionObserver) {
+      var so = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { so.disconnect(); loadMore78(); } });
+      }, { root: feed });
+      so.observe(sentinel);
+    }
+  }
+  var playObs = null;
+  function safePlay78(v) { try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function setupObserver78() {
+    var feed = feedEl(); if (!feed) return;
+    if (playObs) playObs.disconnect();
+    if (!window.IntersectionObserver) { var v = feed.querySelector('video'); if (v) safePlay78(v); return; }
+    playObs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var vid = e.target.querySelector('video'); if (!vid) return;
+        if (e.intersectionRatio > 0.6) safePlay78(vid); else vid.pause();
+      });
+    }, { root: feed, threshold: [0.6] });
+    feed.querySelectorAll('.short').forEach(function (s) { playObs.observe(s); });
+  }
+
+  /* ---------- ফিড লোড (অসীম স্ক্রল) ---------- */
+  async function fetchPage78(offset) {
+    var r = await api78('/api/reels/feed?offset=' + offset + '&limit=' + PAGE_SIZE, { method: 'GET' });
+    if (r.status === 401) { state.items = []; renderAll78(); return null; }
+    if (r.status !== 200) { toast78('⚠️ ' + L('ফিড লোড হয়নি — আবার চেষ্টা করুন', 'Feed failed to load — try again')); return null; }
+    return r.j;
+  }
+  async function refresh78() {
+    if (!token78()) { state.items = []; state.nextOffset = null; renderAll78(); return; }
+    state.loading = true;
+    var j = await fetchPage78(0);
+    state.loading = false;
+    if (!j) { renderAll78(); return; }
+    state.items = j.items || [];
+    state.nextOffset = j.nextOffset;
+    state.userCount = j.userCount || 0;
+    state.seedCount = j.seedCount || 0;
+    state.seedsActive = j.seedsActive !== false;
+    state.total = j.total || 0;
+    renderAll78();
+  }
+  async function loadMore78() {
+    if (state.loading || state.nextOffset === null) return;
+    state.loading = true;
+    var j = await fetchPage78(state.nextOffset);
+    state.loading = false;
+    if (!j) return;
+    var have = {}; state.items.forEach(function (m) { have[m.id] = 1; });
+    (j.items || []).forEach(function (m) { if (!have[m.id]) state.items.push(m); });
+    state.nextOffset = j.nextOffset;
+    state.total = j.total || state.total;
+    renderAll78();
+    /* স্ক্রল অবস্থান ধরে রাখা: পুরো রি-রেন্ডারে ব্রাউজার টপে ফিরতে পারে —
+       নতুন আইটেম শুধু শেষে যোগ হওয়ায় আগের স্ক্রল প্রায় অপরিবর্তিত থাকে। */
+  }
+
+  /* ---------- শেয়ার / মোছা / কমেন্ট ---------- */
+  function find78(id) { return state.items.find(function (m) { return m.id === id; }); }
+  function share78(id) {
+    var m = find78(id); var txt = m ? (m.title || m.caption || 'Call All') : 'Call All';
+    if (navigator.share) navigator.share({ title: 'Call All', text: txt }).catch(function () {});
+    else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function () { toast78('📋 ' + L('কপি হয়েছে', 'Copied')); }).catch(function () {}); }
+    else toast78(txt);
+  }
+  async function delete78(id) {
+    var r = await api78('/api/reels/' + encodeURIComponent(id), { method: 'DELETE' });
+    if (r.status === 200) {
+      state.items = state.items.filter(function (m) { return m.id !== id; });
+      state.userCount = Math.max(0, state.userCount - 1);
+      renderAll78(); toast78('🗑️ ' + L('মোছা হয়েছে', 'Deleted'));
+    } else {
+      toast78('⚠️ ' + ((r.j && r.j.message) || L('মোছা যায়নি', 'Could not delete')));
+    }
+  }
+  function openCmts78(id) {
+    var m = find78(id); if (!m) return;
+    var old = document.getElementById('r78CmtSheet'); if (old) old.remove();
+    var all = cmts78(); var list = all[id] || [];
+    var sheet = document.createElement('div');
+    sheet.id = 'r78CmtSheet';
+    sheet.style.cssText = 'position:fixed;left:0;right:0;bottom:0;top:22%;background:var(--card,#fff);z-index:999;border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -4px 24px rgba(0,0,0,.25)';
+    sheet.innerHTML = '<div style="padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center">'
+      + '<span>💬 ' + esc78(L('মন্তব্য', 'Comments')) + ' (' + list.length + ')</span>'
+      + '<button id="r78CmtX" style="border:none;background:none;font-size:18px">✕</button></div>'
+      + '<div style="font-size:11.5px;color:var(--mut,#888);padding:0 16px">' + esc78(L('মন্তব্য এই ডিভাইসেই থাকে', 'Comments stay on this device')) + '</div>'
+      + '<div id="r78CmtList" style="flex:1;overflow-y:auto;padding:10px 16px">'
+      + (list.length ? list.map(function (c) { return '<div style="padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)"><b>' + esc78(c.name) + '</b> — ' + esc78(c.text) + '</div>'; }).join('') : '<div style="color:var(--mut,#888)">' + esc78(L('এখনো কোনো মন্তব্য নেই', 'No comments yet')) + '</div>')
+      + '</div>'
+      + '<div style="display:flex;gap:8px;padding:10px 16px"><input id="r78CmtIn" placeholder="' + esc78(L('মন্তব্য লিখুন…', 'Write a comment…')) + '" style="flex:1;padding:10px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px">'
+      + '<button id="r78CmtSend" style="padding:10px 16px;border:none;border-radius:10px;background:var(--acc,#2f9e44);color:#fff;font-weight:700">' + esc78(L('পাঠান', 'Send')) + '</button></div>';
+    document.body.appendChild(sheet);
+    sheet.querySelector('#r78CmtX').onclick = function () { sheet.remove(); };
+    sheet.querySelector('#r78CmtSend').onclick = function () {
+      var inp = sheet.querySelector('#r78CmtIn'); var v = inp.value.trim(); if (!v) return;
+      var all2 = cmts78(); (all2[id] = all2[id] || []).push({ name: myName78(), text: v, ts: Date.now() });
+      lsSet('ca_reels_cmts78', all2); sheet.remove(); renderAll78(); openCmts78(id);
+    };
+  }
+  function myName78() {
+    try { if (typeof S !== 'undefined' && S.profile) return S.profile.username || S.profile.name || 'me'; } catch (e) {}
+    return 'me';
+  }
+
+  /* ---------- আপলোড ---------- */
+  function ensureUploadUI78() {
+    var page = document.getElementById('page-shorts'); if (!page) return;
+    if (!document.getElementById('reelsUpBtn78')) {
+      var btn = document.createElement('button');
+      btn.id = 'reelsUpBtn78';
+      btn.textContent = '➕';
+      btn.title = L('রিল আপলোড', 'Upload reel');
+      btn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:50;width:44px;height:44px;border-radius:50%;border:none;background:var(--acc,#2f9e44);color:#fff;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+      btn.onclick = function () {
+        if (!token78()) { toast78('☁️ ' + L('আগে সার্ভার অ্যাকাউন্টে লগইন করুন', 'Log in to a server account first')); return; }
+        var inp = document.getElementById('reelsFile78'); if (inp) inp.click();
+      };
+      if (getComputedStyle(page).position === 'static') page.style.position = 'relative';
+      page.appendChild(btn);
+    }
+    if (!document.getElementById('reelsFile78')) {
+      var f = document.createElement('input');
+      f.type = 'file'; f.id = 'reelsFile78'; f.accept = 'video/mp4,video/webm,video/quicktime'; f.style.display = 'none';
+      f.onchange = function () { if (f.files && f.files[0]) upload78(f.files[0]); f.value = ''; };
+      page.appendChild(f);
+    }
+  }
+  function askCaption78(cb) {
+    if (typeof window.sheetInput62 === 'function') {
+      window.sheetInput62({
+        title: L('রিলের ক্যাপশন', 'Reel caption'),
+        fields: [{ label: L('ক্যাপশন লিখুন', 'Write a caption'), value: '' }],
+        ok: L('আপলোড', 'Upload')
+      }).then(function (v) { cb(v && v[0] ? v[0].trim() : ''); }).catch(function () { cb(''); });
+    } else {
+      var v = window.prompt(L('রিলের ক্যাপশন লিখুন', 'Write a caption for your reel'), '');
+      cb(v == null ? '' : String(v).trim());
+    }
+  }
+  function fileToB64(file) {
+    return new Promise(function (resolve, reject) {
+      var rd = new FileReader();
+      rd.onload = function () {
+        var s = String(rd.result || '');
+        var i = s.indexOf(',');
+        resolve(i >= 0 ? s.slice(i + 1) : s);
+      };
+      rd.onerror = reject;
+      rd.readAsDataURL(file);
+    });
+  }
+  async function upload78(file) {
+    if (!file) return;
+    if (file.size > MAX_BYTES) { toast78('⚠️ ' + L('ভিডিওটি বড় — সর্বোচ্চ ৫০MB', 'Video too large — max 50MB')); return; }
+    var mime = file.type || 'video/mp4';
+    askCaption78(async function (caption) {
+      toast78('⏳ ' + L('আপলোড হচ্ছে…', 'Uploading…'));
+      try {
+        var b64 = await fileToB64(file);
+        var r = await api78('/api/reels', { method: 'POST', body: JSON.stringify({ video: b64, mime: mime, caption: caption }) });
+        if (r.status === 201 && r.j.reel) {
+          state.items.unshift(r.j.reel);
+          state.userCount += 1;
+          renderAll78();
+          toast78('✅ ' + L('রিল আপলোড হয়েছে — সবার ফিডে যাবে', 'Reel uploaded — it will appear in everyone\'s feed'));
+        } else {
+          toast78('⚠️ ' + ((r.j && r.j.message) || L('আপলোড হয়নি', 'Upload failed')));
+        }
+      } catch (e) { toast78('⚠️ ' + L('আপলোড হয়নি — আবার চেষ্টা করুন', 'Upload failed — try again')); }
+    });
+  }
+
+  /* ---------- বুট ---------- */
+  function init78() {
+    ensureUploadUI78();
+    if (!state.booted) { state.booted = true; refresh78(); }
+  }
+
+  window.CallAllReels = {
+    init: init78,
+    refresh: refresh78,
+    upload: upload78,
+    _loadMore: loadMore78,
+    _state: state
+  };
+})();
+</script>
+<script>
+/* ================= v7.8 Reels — ইন্টিগ্রেশন =================
+   - renderShorts() → সার্ভার ফিড (CallAllReels.refresh) — থ্রটল করা, যাতে renderAll()-এর
+     বারবার ডাক ফিড বারবার না টানে (খালি ফিড বা ৩০ সে পেরোলে তবেই রিফ্রেশ)।
+   - ওয়াচ পেজের "শর্ট আপলোড" (handleUpload kind 'short') → সার্ভার আপলোড।
+   - লগইন হুক: Reels-এর খালি-অবস্থার "লগইন করুন" বোতাম v7.7.1-এর লগইন শিট খোলে।
+   - DEMO_SHORTS আর ফিডের ডেটা-সোর্স নয়। */
+(function(){
+'use strict';
+var _rsLast78=0;
+try{
+  if(window.CallAllReels){
+    renderShorts=function(){
+      var now=Date.now();
+      var feed=document.getElementById('shortsFeed');
+      var empty=!feed||!feed.querySelector('.short');
+      if(empty||now-_rsLast78>30000){ _rsLast78=now; try{ window.CallAllReels.refresh(); }catch(e){} }
+    };
+    if(window.__o) window.__o.renderShorts=renderShorts;
+  }
+}catch(e){}
+try{
+  var __huV78=handleUpload;
+  handleUpload=async function(file,kind){
+    if(kind==='short'&&window.CallAllReels){ try{ window.CallAllReels.upload(file); }catch(e){} return; }
+    return __huV78(file,kind);
+  };
+}catch(e){}
+try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
+try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
+window.__v78reels={ integrated:true, version:'7.8' };
 })();
 </script>
 </html>
