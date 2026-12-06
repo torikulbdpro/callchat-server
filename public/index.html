@@ -18875,7 +18875,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ)';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -19061,7 +19061,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.9';
+var WEB_VER76='7.10';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19653,7 +19653,7 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.9', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.10', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
@@ -20013,7 +20013,7 @@ try{
 }catch(e){}
 try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
 try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
-window.__v78reels={ integrated:true, version:'7.9' };
+window.__v78reels={ integrated:true, version:'7.10' };
 })();
 </script>
 <script>
@@ -20508,4 +20508,249 @@ window.__v79=Object.assign(window.__v79||{},{version:'7.9', previewImgSend79:pre
   setFilter:function(f){ callFilter79=f; applyCallFilter79(); }});
 })();
 </script>
+<script>
+/* ================= v7.10 — NEXT_VERSION_SCOPE (IB-24 + IB-25 + IB-26) =================
+   IB-24: গ্রুপে নতুন সদস্য যোগ হলে অ্যাডমিনের আগে-লেখা স্বাগত বার্তা অটো পোস্ট — "অটো স্বাগত বার্তা
+          (অ্যাডমিনের লেখা)" লেবেলসহ। সদস্য যোগ ও স্বাগত বার্তা সেট করা শুধু গ্রুপ অ্যাডমিনের
+          (গ্রুপের প্রথম সদস্য) কাজ; বাকিরা চাপলে সাফ জানিয়ে দেওয়া হবে। স্বাগত বার্তা পোস্ট করে
+          শুধু যোগ-করা অ্যাডমিন — অন্য সদস্যরা gmsg হিসেবে পায়, নিজে আবার পোস্ট করে না।
+   IB-25: বড় গ্রুপ কলে "শুধু শোনা" (listen-only) মোড — মাইক+ভিডিও বন্ধ, "শুধু শুনছেন — মাইক বন্ধ"
+          লেবেল (নিজের টাইলে ব্যাজ + কল-স্ক্রিনে ব্যানার); এক ট্যাপে স্বাভাবিক মোডে ফেরা যাবে।
+          বোতাম শুধু গ্রুপ কলে দেখা যাবে। IB-19-এর মিউট-মনিটর যাতে ভুল সতর্কবার্তা না দেয়, তাই
+          listen-only মোডে গ্লোবাল muted ভেরিয়েবল ছোঁয়া হয় না — সরাসরি ট্র্যাক বন্ধ করা হয়।
+   IB-26: কল শেষে (১০ সেকেন্ডের বেশি চলা কলে) মানের প্রতিক্রিয়া — ভালো / মাঝারি / খারাপ; উত্তর
+          শুধু এই ডিভাইসে (localStorage) সেভ হয়, কাউকে পাঠানো হয় না; উত্তর না দিলেও চলবে।
+          শেষ ৩ কলে ২+ বার "খারাপ" হলে পরের ভিডিও কল শুরুর আগে অডিও-অনলি সাজেশন (শুধু পরামর্শ)। */
+(function(){
+'use strict';
+/* ---------- shared CSS (v7.10) ---------- */
+(function(){
+  var st=document.createElement('style'); st.id='css710';
+  st.textContent='#listenBtn710{display:none}'
+    +'.tile .listenBadge710{position:absolute;bottom:8px;left:10px;z-index:3;background:rgba(124,58,237,.92);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:12px;display:none}'
+    +'.tile.listen710 .listenBadge710{display:block}'
+    +'#listenBar710{margin:8px 12px 0;padding:8px 12px;border-radius:10px;background:rgba(124,58,237,.92);color:#fff;font-size:13px;font-weight:700;text-align:center;display:none}'
+    +'#qSheet710{position:fixed;left:0;right:0;bottom:0;z-index:90;display:none;justify-content:center}'
+    +'#qSheet710.open{display:flex}'
+    +'#qSheet710 .qbox710{width:min(480px,94vw);margin:0 8px 12px;background:#fff;color:#123;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:16px}'
+    +'#qSheet710 .qbtn710{flex:1;padding:11px 6px;border:1px solid #d7e3ee;border-radius:10px;background:#f2f7fb;font-weight:700;cursor:pointer;font-size:14px;color:#123}'
+    +'#qSheet710 .qbtn710.sel710{background:#005d8f;color:#fff;border-color:#005d8f}';
+  document.head.appendChild(st);
+})();
+
+/* ================= IB-24: নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা ================= */
+function isGroupAdmin710(g){ return !!(g&&g.members&&g.members[0]&&g.members[0].key===myKey()); }
+function defaultWelcome710(g){ return '👋 স্বাগতম "'+g.name+'" গ্রুপে! সবাই নিজের পরিচয় দিন আর গ্রুপের নিয়ম মেনে চলুন 🙏'; }
+function welcomeText710(g){ var w=(g&&g.welcome)?String(g.welcome).trim():''; return w||defaultWelcome710(g); }
+function postWelcome710(g,newName,broadcast){
+  var txt='👋 '+newName+'-কে "'+g.name+'" গ্রুপে স্বাগতম!\n'+welcomeText710(g)+'\n— অটো স্বাগত বার্তা (অ্যাডমিনের লেখা)';
+  pushMsg('grp:'+g.id,{from:'them',kind:'text',text:txt,ts:Date.now(),who:'🤖 Call All'});
+  if(broadcast!==false){
+    g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gmsg',group:g,msg:{kind:'text',text:txt,ts:Date.now(),who:'🤖 Call All'},from:myInfo()}); });
+  }
+  renderChatList(); if(activeGroup&&activeGroup.id===g.id) renderMsgs();
+}
+async function addGroupMember710(){
+  var g=activeGroup; if(!g) return;
+  if(!isGroupAdmin710(g)){ toast('শুধু গ্রুপ অ্যাডমিন সদস্য যোগ করতে পারে'); return; }
+  var cands=allContacts().filter(function(c){ return !c.demo&&!g.members.some(function(m){ return m.key===c.key; }); });
+  if(!cands.length){ toast('যোগ করার মতো নতুন কন্ট্যাক্ট নেই'); return; }
+  var pick=await sheetChoice62({title:'👥 গ্রুপে কাকে যোগ করবেন?',options:cands.map(function(c){ return {label:c.name,value:c.key}; })});
+  if(!pick) return;
+  var c=contactByKey(pick); if(!c) return;
+  g.members.push({key:c.key,name:c.name}); save();
+  sendTo(c.key,{type:'group',group:g,from:myInfo()});
+  g.members.forEach(function(mb){ if(mb.key===myKey()||mb.key===c.key) return; var cc=contactByKey(mb.key); if(cc&&!cc.demo) sendTo(mb.key,{type:'gmember-add710',gid:g.id,group:g,member:{key:c.key,name:c.name},welcome:g.welcome||'',from:myInfo()}); });
+  postWelcome710(g,c.name,true);
+  try{ updateGroupHead38(); }catch(e){}
+  renderChatList(); toast('👥 '+c.name+' গ্রুপে যোগ হয়েছে');
+}
+async function editWelcome710(){
+  var g=activeGroup; if(!g) return;
+  if(!isGroupAdmin710(g)){ toast('শুধু গ্রুপ অ্যাডমিন স্বাগত বার্তা বদলাতে পারে'); return; }
+  var vals=await sheetInput62({title:'👋 স্বাগত বার্তা',fields:[{label:'নতুন সদস্য যোগ হলে এই বার্তাটি অটো দেখাবে (খালি রাখলে ডিফল্ট বার্তা):',value:g.welcome||''}],ok:'সেভ করুন'});
+  if(!vals) return;
+  var w=(vals[0]||'').trim();
+  if(w) g.welcome=w; else delete g.welcome;
+  save();
+  g.members.forEach(function(mb){ if(mb.key===myKey()) return; var c=contactByKey(mb.key); if(c&&!c.demo) sendTo(mb.key,{type:'gwelcome710',gid:g.id,welcome:g.welcome||'',from:myInfo()}); });
+  toast('👋 স্বাগত বার্তা সেভ হয়েছে');
+}
+function buildGroupBtns710(){
+  var head=document.getElementById('chatHead'); var vb=document.getElementById('voiceBtn');
+  if(!head||!vb) return;
+  if(!document.getElementById('addMemberBtn710')){
+    var b=document.createElement('button'); b.className='icobtn'; b.id='addMemberBtn710'; b.textContent='👥➕'; b.title='গ্রুপে সদস্য যোগ (শুধু অ্যাডমিন)'; b.style.display='none';
+    b.onclick=function(){ addGroupMember710(); };
+    head.insertBefore(b,vb);
+  }
+  if(!document.getElementById('welcomeBtn710')){
+    var b2=document.createElement('button'); b2.className='icobtn'; b2.id='welcomeBtn710'; b2.textContent='👋'; b2.title='স্বাগত বার্তা সেট করুন (শুধু অ্যাডমিন)'; b2.style.display='none';
+    b2.onclick=function(){ editWelcome710(); };
+    head.insertBefore(b2,vb);
+  }
+}
+function refreshGroupBtns710(){
+  var show=false; try{ show=!!activeGroup; }catch(e){}
+  ['addMemberBtn710','welcomeBtn710'].forEach(function(id){ var b=document.getElementById(id); if(b) b.style.display=show?'':'none'; });
+}
+try{
+  var __hd710=handleData; handleData=function(key,d){
+    var r=__hd710(key,d);
+    try{
+      if(d&&d.type==='gmember-add710'&&d.gid){
+        var g=groupById(d.gid);
+        if(g){
+          if(d.group&&d.group.members) d.group.members.forEach(function(mb){ if(!g.members.some(function(x){ return x.key===mb.key; })) g.members.push(mb); });
+          if(d.member&&!g.members.some(function(m){ return m.key===d.member.key; })) g.members.push(d.member);
+          if(d.welcome!==undefined){ if(d.welcome) g.welcome=d.welcome; else delete g.welcome; }
+          save();
+          if(activeGroup&&activeGroup.id===d.gid){ try{ updateGroupHead38(); }catch(e){} renderChatList(); renderMsgs(); }
+        }
+      }
+      if(d&&d.type==='gwelcome710'&&d.gid){
+        var g2=groupById(d.gid);
+        if(g2){ if(d.welcome) g2.welcome=d.welcome; else delete g2.welcome; save(); }
+      }
+    }catch(e){}
+    return r;
+  };
+  var __og710=openGroup; openGroup=function(gidv){ var r=__og710(gidv); try{ refreshGroupBtns710(); }catch(e){} return r; };
+}catch(e){}
+try{
+  var __cg710=createGroup;
+  createGroup=function(n,mk){
+    var g=__cg710(n,mk);
+    try{
+      if(g&&g.id){
+        var names=g.members.slice(1).map(function(m){ return m.name; }).join(', ')||'সবাই';
+        setTimeout(function(){ try{ postWelcome710(g,names,true); }catch(e){} },700);
+      }
+    }catch(e){}
+    return g;
+  };
+}catch(e){}
+try{ buildGroupBtns710(); refreshGroupBtns710(); }catch(e){}
+setInterval(function(){ try{
+  var __cg710=createGroup;
+  createGroup=function(n,mk){
+    var g=__cg710(n,mk);
+    try{
+      if(g&&g.id){
+        var names=g.members.slice(1).map(function(m){ return m.name; }).join(', ')||'সবাই';
+        setTimeout(function(){ try{ postWelcome710(g,names,true); }catch(e){} },700);
+      }
+    }catch(e){}
+    return g;
+  };
+}catch(e){}
+try{ buildGroupBtns710(); refreshGroupBtns710(); }catch(e){} },2000);
+
+/* ================= IB-25: গ্রুপ কলে "শুধু শোনা" (listen-only) মোড ================= */
+var listenOnly710=false;
+function setListen710(on){
+  listenOnly710=!!on;
+  var b=document.getElementById('listenBtn710');
+  if(b){ b.classList.toggle('on710',listenOnly710); b.textContent=listenOnly710?'👂 শুনছি':'👂'; b.style.background=listenOnly710?'#7c3aed':''; b.style.color=listenOnly710?'#fff':''; }
+  var mb=document.getElementById('muteBtn'), cb=document.getElementById('camBtn');
+  try{ if(mb) mb.classList.toggle('off',listenOnly710||muted); }catch(e){}
+  try{ if(cb) cb.classList.toggle('off',listenOnly710||camOff); }catch(e){}
+  try{ if(localStream){ localStream.getAudioTracks().forEach(function(tr){ tr.enabled=!listenOnly710&&!muted; }); localStream.getVideoTracks().forEach(function(tr){ tr.enabled=!listenOnly710&&!camOff; }); } }catch(e){}
+  var bar=document.getElementById('listenBar710'); if(bar) bar.style.display=listenOnly710?'block':'none';
+  var tile=document.getElementById('tile-me');
+  if(tile){
+    tile.classList.toggle('listen710',listenOnly710);
+    if(listenOnly710&&!tile.querySelector('.listenBadge710')){
+      var s=document.createElement('span'); s.className='listenBadge710'; s.textContent='শুধু শুনছেন — মাইক বন্ধ'; tile.appendChild(s);
+    }
+  }
+}
+function buildListenBtn710(){
+  var btns=document.getElementById('callBtns'); if(!btns||document.getElementById('listenBtn710')) return;
+  var b=document.createElement('button'); b.className='cbtn2'; b.id='listenBtn710'; b.textContent='👂'; b.title='শুধু শোনা (মাইক বন্ধ) — গ্রুপ কলে';
+  b.onclick=function(){
+    var isGrp=false; try{ isGrp=(typeof callCtx!=='undefined'&&callCtx&&callCtx.kind==='group'); }catch(e){}
+    if(!isGrp){ toast('শুধু-শোনা মোড শুধু গ্রুপ কলে চলে'); return; }
+    setListen710(!listenOnly710);
+    toast(listenOnly710?'👂 শুধু শুনছেন — মাইক বন্ধ':'🎤 স্বাভাবিক মোড — এখন কথা বলা যাবে');
+  };
+  btns.appendChild(b);
+  var scr=document.getElementById('callScr'); var info=document.getElementById('callInfo');
+  if(scr&&info&&!document.getElementById('listenBar710')){
+    var bar=document.createElement('div'); bar.id='listenBar710'; bar.textContent='👂 শুধু শুনছেন — মাইক বন্ধ (কথা বলতে চাইলে 👂 চাপুন)';
+    info.parentNode.insertBefore(bar,info.nextSibling);
+  }
+}
+try{
+  var __ocs710=openCallScreen;
+  openCallScreen=function(title,video){
+    var r=__ocs710(title,video);
+    try{
+      buildListenBtn710();
+      var b=document.getElementById('listenBtn710');
+      if(b){ var isGrp=false; try{ isGrp=(typeof callCtx!=='undefined'&&callCtx&&callCtx.kind==='group'); }catch(e){} b.style.display=isGrp?'':'none'; if(!isGrp&&listenOnly710) setListen710(false); }
+    }catch(e){}
+    return r;
+  };
+  /* মিউট/ক্যামেরা বোতাম: listen-only চলাকালীন চাপলে আগে listen-only বন্ধ হবে */
+  ['muteBtn','camBtn'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&!el.__w710){ el.__w710=true; var old=el.onclick; el.onclick=function(){ if(listenOnly710){ setListen710(false); toast('শুধু-শোনা মোড বন্ধ — এখন কথা বলা যাবে'); return; } if(old) old.call(this); }; }
+  });
+}catch(e){}
+
+/* ================= IB-26: কল শেষে মানের স্থানীয় প্রতিক্রিয়া ================= */
+function loadQuality710(){ try{ var a=JSON.parse(localStorage.getItem('callQuality710')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function saveQuality710(rating){
+  try{ var a=loadQuality710(); a.unshift({ts:Date.now(),rating:rating}); a=a.slice(0,20); localStorage.setItem('callQuality710',JSON.stringify(a)); }catch(e){}
+}
+function badStreak710(){ var a=loadQuality710().slice(0,3); var bad=0; a.forEach(function(x){ if(x&&x.rating==='bad') bad++; }); return bad>=2; }
+function showQuality710(){
+  try{ var old=document.getElementById('qSheet710'); if(old) old.remove(); }catch(e){}
+  var sh=document.createElement('div'); sh.id='qSheet710';
+  sh.innerHTML='<div class="qbox710"><div style="font-weight:800;font-size:15.5px">📞 কল কেমন গেল?</div>'
+    +'<div style="font-size:13px;color:#456;margin:6px 0 12px">ভালো / মাঝারি / খারাপ — যেকোনো একটা চাপুন। শুধু আপনার ডিভাইসে সেভ হয় — কাউকে পাঠানো হয় না। উত্তর না দিলেও চলবে।</div>'
+    +'<div style="display:flex;gap:8px"><button class="qbtn710" data-q710="good">😊 ভালো</button><button class="qbtn710" data-q710="ok">😐 মাঝারি</button><button class="qbtn710" data-q710="bad">😞 খারাপ</button></div>'
+    +'<button id="qSkip710" style="margin-top:10px;width:100%;padding:10px;border:none;background:none;color:#005d8f;font-weight:700;cursor:pointer">এখন নয়</button></div>';
+  document.body.appendChild(sh);
+  sh.querySelectorAll('[data-q710]').forEach(function(btn){
+    btn.onclick=function(){ saveQuality710(btn.dataset.q710); sh.remove(); toast('ধন্যবাদ — আপনার মতামত শুধু এই ডিভাইসে সেভ হয়েছে'); };
+  });
+  sh.querySelector('#qSkip710').onclick=function(){ sh.remove(); };
+  sh.classList.add('open');
+}
+try{
+  var __ec710=endCallUI;
+  endCallUI=function(){
+    var wasCall=false, dur=0;
+    try{ wasCall=!!callCtx; dur=(typeof callSecs!=='undefined'?callSecs:0)||0; }catch(e){}
+    var r=__ec710.apply(this,arguments);
+    try{
+      listenOnly710=false;
+      var b=document.getElementById('listenBtn710'); if(b){ b.style.display='none'; b.textContent='👂'; b.style.background=''; b.style.color=''; }
+      var bar=document.getElementById('listenBar710'); if(bar) bar.style.display='none';
+      if(wasCall&&dur>=10) setTimeout(function(){ try{ showQuality710(); }catch(e){} },400);
+    }catch(e){}
+    return r;
+  };
+  var __sc710=startCall;
+  startCall=function(key,video){
+    try{ if(video&&badStreak710()) toast('আগের কয়েকটি কলের মান খারাপ ছিল — এবার ভিডিও বন্ধ (অডিও-অনলি) করে দেখতে পারেন, ডেটাও কম লাগবে'); }catch(e){}
+    return __sc710.apply(this,arguments);
+  };
+  var __sgc710=startGroupCall;
+  startGroupCall=function(g,video){
+    try{ if(video&&badStreak710()) toast('আগের কয়েকটি কলের মান খারাপ ছিল — এবার ভিডিও বন্ধ (অডিও-অনলি) করে দেখতে পারেন, ডেটাও কম লাগবে'); }catch(e){}
+    return __sgc710.apply(this,arguments);
+  };
+}catch(e){}
+
+/* v7.10 নেমস্পেস */
+window.__v710={version:'7.10',
+  addMember:addGroupMember710, editWelcome:editWelcome710, welcomeText:welcomeText710,
+  isAdmin:isGroupAdmin710, setListen:setListen710, isListen:function(){ return listenOnly710; },
+  showQuality:showQuality710, saveQuality:saveQuality710, loadQuality:loadQuality710, badStreak:badStreak710};
+})();
+</script>
+
 </html>
