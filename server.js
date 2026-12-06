@@ -908,31 +908,57 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
  * only CONFIRM members of it, never add or reorder beyond it. */
 const TRANSCRIBE_MODELS = ['gemini-3.5-transcribe', 'gemini-flash-latest', 'gemini-3.8-flash'];
 const AI_CHAT_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash'];
+/* v7.6.2: the SAME key + same v1beta requests succeed from other origins
+ * but every allowlist model lands in the not-found branch when the request
+ * originates from the Render service — the API-version rollout for these
+ * models evidently differs by origin. So every Gemini call now walks API
+ * versions in this order per model before giving up on the model. */
+const GEMINI_API_VERSIONS = ['v1', 'v1beta'];
+function geminiNotFound(status, msg) {
+  return status === 404 || /not found|not supported/i.test(msg || '');
+}
+function logGeminiFail(where, model, version, status, msg) {
+  // Raw upstream truth in the server logs (status + first ~200 chars of the
+  // upstream message) — user-facing Bangla errors stay as they are.
+  console.error('[gemini] ' + where + ' model=' + model + ' api=' + version + ' HTTP ' + status + ': ' + String(msg || '').slice(0, 200));
+}
 let transcribeModelCache = null; // { at, models: [names] }
 async function discoverTranscribeModels(key) {
   if (transcribeModelCache && Date.now() - transcribeModelCache.at < 3600e3) return transcribeModelCache.models;
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key));
-  if (r.status === 400 || r.status === 401 || r.status === 403) {
-    let hint = '';
+  let lastErr = null;
+  for (const version of GEMINI_API_VERSIONS) {
+    let r;
     try {
-      const ej = await r.json();
-      const reason = (ej.error && ej.error.details && ej.error.details[0] && ej.error.details[0].reason) || (ej.error && ej.error.status) || '';
-      if (reason) hint = ' [' + String(reason).slice(0, 60) + ']';
-    } catch (e) { /* body unreadable — status alone is enough */ }
-    throw new ApiError(502, 'upstream_config', 'সার্ভারের Gemini কনফিগারেশনে সমস্যা হয়েছে (HTTP ' + r.status + hint + ') — অ্যাডমিনকে জানান');
+      r = await fetch('https://generativelanguage.googleapis.com/' + version + '/models?key=' + encodeURIComponent(key));
+    } catch (e) { lastErr = e; logGeminiFail('models-list', '-', version, 0, e && e.message); continue; }
+    if (r.status === 400 || r.status === 401 || r.status === 403) {
+      let hint = '';
+      let rawMsg = '';
+      try {
+        const ej = await r.json();
+        rawMsg = (ej.error && ej.error.message) || '';
+        const reason = (ej.error && ej.error.details && ej.error.details[0] && ej.error.details[0].reason) || (ej.error && ej.error.status) || '';
+        if (reason) hint = ' [' + String(reason).slice(0, 60) + ']';
+      } catch (e) { /* body unreadable — status alone is enough */ }
+      logGeminiFail('models-list', '-', version, r.status, rawMsg);
+      lastErr = new ApiError(502, 'upstream_config', 'সার্ভারের Gemini কনফিগারেশনে সমস্যা হয়েছে (HTTP ' + r.status + hint + ') — অ্যাডমিনকে জানান');
+      continue; // the other API version may still answer for this origin
+    }
+    if (!r.ok) { logGeminiFail('models-list', '-', version, r.status, ''); lastErr = new Error('models list HTTP ' + r.status); continue; }
+    const j = await r.json();
+    const usable = (j.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter((n) => n.startsWith('gemini'));
+    // Intersect with the allowlist, preserving allowlist order. Discovery can
+    // never promote a model that is unusable for this key's project; an empty
+    // intersection returns [] and callers fall back to the allowlist itself.
+    const models = TRANSCRIBE_MODELS.filter((m) => usable.includes(m));
+    if (models.length) transcribeModelCache = { at: Date.now(), models };
+    return models;
   }
-  if (!r.ok) throw new Error('models list HTTP ' + r.status);
-  const j = await r.json();
-  const usable = (j.models || [])
-    .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
-    .map((m) => String(m.name || '').replace(/^models\//, ''))
-    .filter((n) => n.startsWith('gemini'));
-  // Intersect with the allowlist, preserving allowlist order. Discovery can
-  // never promote a model that is unusable for this key's project; an empty
-  // intersection returns [] and callers fall back to the allowlist itself.
-  const models = TRANSCRIBE_MODELS.filter((m) => usable.includes(m));
-  if (models.length) transcribeModelCache = { at: Date.now(), models };
-  return models;
+  if (lastErr) throw lastErr;
+  return [];
 }
 const TRANSCRIBE_DAILY_CAP = parseInt(process.env.TRANSCRIBE_DAILY_CAP || '30', 10);
 const TRANSCRIBE_MAX_AUDIO = 5 * 1024 * 1024; // decoded audio bytes
@@ -947,33 +973,36 @@ async function geminiTranscribe(b64, mime) {
                  generateContent works fine. Always fall back to the allowlist. */ }
   let lastStatus = 0;
   for (const model of models) {
-    let r;
-    try {
-      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 2048 } })
-      });
-    } catch (e) { throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় পৌঁছানো যায়নি'); }
-    let data = {}; try { data = await r.json(); } catch (e) {}
-    if (r.ok) {
-      const cand = (data.candidates || [])[0];
-      const parts = (cand && cand.content && cand.content.parts) || [];
-      const raw = parts.map(p => p.text || '').join('').trim();
-      let text = raw, lang = '';
+    for (const version of GEMINI_API_VERSIONS) {
+      let r;
       try {
-        const j = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
-        if (j && typeof j.text === 'string') { text = j.text.trim(); lang = String(j.lang || '').slice(0, 12); }
-      } catch (e) { /* not JSON - treat the raw reply as the transcript */ }
-      return { text, lang };
+        r = await fetch('https://generativelanguage.googleapis.com/' + version + '/models/' + model + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }], generationConfig: { temperature: 0, maxOutputTokens: 2048 } })
+        });
+      } catch (e) { throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় পৌঁছানো যায়নি'); }
+      let data = {}; try { data = await r.json(); } catch (e) {}
+      if (r.ok) {
+        const cand = (data.candidates || [])[0];
+        const parts = (cand && cand.content && cand.content.parts) || [];
+        const raw = parts.map(p => p.text || '').join('').trim();
+        let text = raw, lang = '';
+        try {
+          const j = JSON.parse(raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+          if (j && typeof j.text === 'string') { text = j.text.trim(); lang = String(j.lang || '').slice(0, 12); }
+        } catch (e) { /* not JSON - treat the raw reply as the transcript */ }
+        return { text, lang };
+      }
+      lastStatus = r.status;
+      const msg = (data.error && data.error.message) || '';
+      logGeminiFail('transcribe', model, version, r.status, msg);
+      // Quota is a hard stop: do NOT burn the remaining models on a 429.
+      if (r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) throw new ApiError(429, 'quota', 'আজকের ফ্রি ট্রান্সক্রিপশন সীমা শেষ');
+      if (geminiNotFound(r.status, msg)) continue; // model unavailable on this API version - try the next version, then the next model
+      if (r.status === 400) throw new ApiError(400, 'bad_audio', 'এই অডিওটি ট্রান্সক্রিপশন সেবা নিতে পারেনি');
+      throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় সমস্যা হয়েছে (HTTP ' + r.status + ')');
     }
-    lastStatus = r.status;
-    const msg = (data.error && data.error.message) || '';
-    // Quota is a hard stop: do NOT burn the remaining models on a 429.
-    if (r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) throw new ApiError(429, 'quota', 'আজকের ফ্রি ট্রান্সক্রিপশন সীমা শেষ');
-    if (r.status === 404 || /not found|not supported/i.test(msg)) continue; // model unavailable - try the next one
-    if (r.status === 400) throw new ApiError(400, 'bad_audio', 'এই অডিওটি ট্রান্সক্রিপশন সেবা নিতে পারেনি');
-    throw new ApiError(502, 'upstream', 'ট্রান্সক্রিপশন সেবায় সমস্যা হয়েছে (HTTP ' + r.status + ')');
   }
   throw new ApiError(502, 'upstream', 'কোনো ট্রান্সক্রিপশন মডেল পাওয়া যায়নি (HTTP ' + lastStatus + ', চেষ্টা করা মডেল: ' + models.join(', ') + ')');
 }
@@ -1022,28 +1051,31 @@ async function geminiAiChat(messages, system) {
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   let lastStatus = 0;
   for (const model of models) {
-    let r;
-    try {
-      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
-        body: JSON.stringify(body)
-      });
-    } catch (e) { throw new ApiError(502, 'upstream', 'AI সেবায় পৌঁছানো যায়নি'); }
-    let data = {}; try { data = await r.json(); } catch (e) {}
-    if (r.ok) {
-      const cand = (data.candidates || [])[0];
-      const parts = (cand && cand.content && cand.content.parts) || [];
-      const text = parts.map(p => p.text || '').join('').trim();
-      if (text) return text;
-      throw new ApiError(502, 'empty', 'AI কোনো উত্তর দেয়নি — আবার চেষ্টা করুন');
+    for (const version of GEMINI_API_VERSIONS) {
+      let r;
+      try {
+        r = await fetch('https://generativelanguage.googleapis.com/' + version + '/models/' + model + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+          body: JSON.stringify(body)
+        });
+      } catch (e) { throw new ApiError(502, 'upstream', 'AI সেবায় পৌঁছানো যায়নি'); }
+      let data = {}; try { data = await r.json(); } catch (e) {}
+      if (r.ok) {
+        const cand = (data.candidates || [])[0];
+        const parts = (cand && cand.content && cand.content.parts) || [];
+        const text = parts.map(p => p.text || '').join('').trim();
+        if (text) return text;
+        throw new ApiError(502, 'empty', 'AI কোনো উত্তর দেয়নি — আবার চেষ্টা করুন');
+      }
+      lastStatus = r.status;
+      const msg = (data.error && data.error.message) || '';
+      logGeminiFail('ai-chat', model, version, r.status, msg);
+      if (r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) throw new ApiError(429, 'quota', 'আজকের ফ্রি AI সীমা শেষ — আগামীকাল আবার চেষ্টা করুন');
+      if (geminiNotFound(r.status, msg)) continue; // model unavailable on this API version — try the next version, then the next model
+      if (r.status === 400) throw new ApiError(400, 'bad_request', 'AI এই প্রশ্নটি নিতে পারেনি');
+      throw new ApiError(502, 'upstream', 'AI সেবায় সমস্যা হয়েছে (HTTP ' + r.status + ')');
     }
-    lastStatus = r.status;
-    const msg = (data.error && data.error.message) || '';
-    if (r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) throw new ApiError(429, 'quota', 'আজকের ফ্রি AI সীমা শেষ — আগামীকাল আবার চেষ্টা করুন');
-    if (r.status === 404 || /not found|not supported/i.test(msg)) continue; // model unavailable — try the next one
-    if (r.status === 400) throw new ApiError(400, 'bad_request', 'AI এই প্রশ্নটি নিতে পারেনি');
-    throw new ApiError(502, 'upstream', 'AI সেবায় সমস্যা হয়েছে (HTTP ' + r.status + ')');
   }
   throw new ApiError(502, 'upstream', 'কোনো AI মডেল পাওয়া যায়নি (HTTP ' + lastStatus + ')');
 }
@@ -1093,7 +1125,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6.1' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6.2' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
@@ -1103,7 +1135,7 @@ const server = http.createServer(async (req, res) => {
       aiChat: aiChatConfigured(),                              // v7.6: server-proxied AI Assistant (same env key) — false -> client keeps honest off state
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
-      version: '7.6.1'
+      version: '7.6.2'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
