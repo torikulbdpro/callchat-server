@@ -728,6 +728,14 @@ nav button,.hbtn,.row,.btn-main,.btn-sm{transition:background .16s ease,color .1
     <button class="btn-ghost" data-close>বাতিল</button>
   </div></div>
 
+  <div class="modal" id="imgSendModal79"><div class="sheet">
+    <h3>ছবি পাঠাবেন?</h3>
+    <p id="imgSendInfo79" style="line-height:1.8"></p>
+    <p style="font-size:12.5px;color:var(--mut)">আসল ছবি আপনার ডিভাইসেই থাকবে; ছোট করে পাঠালে ডেটা বাঁচবে।</p>
+    <button class="btn-main" id="imgSendGo79">পাঠান</button>
+    <button class="btn-ghost" id="imgSendCancel79">বাতিল</button>
+  </div></div>
+
   <div class="attachModal60" id="attachModal60"><div class="attachSheet60">
     <div style="font-weight:700;font-size:15.5px;margin:0 2px 10px">যোগ করুন</div>
     <div class="attachGrid60">
@@ -970,7 +978,7 @@ function stopCallTimer(){ if(callTimer){ clearInterval(callTimer); callTimer=nul
 function logCall(name,dir){ S.callLog.unshift({name,dir,ts:Date.now()}); S.callLog=S.callLog.slice(0,60); save(); renderCallLog(); }
 function wireMediaCall(call, key, name){
   call.on('stream', remote=>{ call._answered=true; addTile(key,name,remote,!!(callCtx&&callCtx.video)); setCallState(t('inCall')); startCallTimer(); });
-  call.on('close', ()=>{ removeTile(key); if(callCtx) delete callCtx.peers[key]; if(callCtx&&callCtx.kind==='single') endCallUI(); });
+  call.on('close', ()=>{ removeTile(key); if(callCtx) delete callCtx.peers[key]; if(callCtx&&callCtx.kind==='single') endCallUI(); else if(callCtx&&callCtx.kind==='group'&&Object.keys(callCtx.peers).length===0) endCallUI(); /* v7.9 IB-38: গ্রুপে সবাই চলে গেলে কল নিজে শেষ হবে */ });
   call.on('error', ()=>{ removeTile(key); });
 }
 async function startCall(key,video){
@@ -1607,10 +1615,10 @@ function bindImageFlow(){
   document.getElementById('imgBtn').onclick=()=>document.getElementById('imgQModal').classList.add('open');
   document.querySelectorAll('[data-imgq]').forEach(b=>b.onclick=()=>{ pendingQ=b.dataset.imgq; document.getElementById('imgQModal').classList.remove('open'); nu.click(); });
   nu.addEventListener('change',()=>{ const f=nu.files[0]; nu.value=''; if(!f) return;
-    if(pendingQ==='hd'){ const r=new FileReader(); r.onload=()=>deliverImage(r.result); r.readAsDataURL(f); return; }
+    if(pendingQ==='hd'){ const r=new FileReader(); r.onload=()=>previewImgSend79(r.result,f.size,pendingQ); r.readAsDataURL(f); return; }
     const img=new Image(); const url=URL.createObjectURL(f);
-    img.onload=()=>{ const max=pendingQ==='std'?1024:640; const sc=Math.min(1,max/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url); deliverImage(cv.toDataURL('image/jpeg',pendingQ==='std'?0.82:0.7)); };
-    img.onerror=()=>{ const r=new FileReader(); r.onload=()=>deliverImage(r.result); r.readAsDataURL(f); };
+    img.onload=()=>{ const max=pendingQ==='std'?1024:640; const sc=Math.min(1,max/Math.max(img.width,img.height)); const cv=document.createElement('canvas'); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url); previewImgSend79(cv.toDataURL('image/jpeg',pendingQ==='std'?0.82:0.7),f.size,pendingQ); };
+    img.onerror=()=>{ const r=new FileReader(); r.onload=()=>previewImgSend79(r.result,f.size,pendingQ); r.readAsDataURL(f); };
     img.src=url;
   });
 }
@@ -1936,7 +1944,7 @@ getMedia=async function(video){
 };
 wireMediaCall=function(call, key, name){
   call.on('stream', remote=>{ call._answered=true; addTile(key,name,remote,!!(callCtx&&callCtx.video)); setCallState(t('inCall')); startCallTimer(); });
-  call.on('close', ()=>{ removeTile(key); if(callCtx) delete callCtx.peers[key]; if(callCtx&&callCtx.kind==='single') endCallUI(); });
+  call.on('close', ()=>{ removeTile(key); if(callCtx) delete callCtx.peers[key]; if(callCtx&&callCtx.kind==='single') endCallUI(); else if(callCtx&&callCtx.kind==='group'&&Object.keys(callCtx.peers).length===0) endCallUI(); /* v7.9 IB-38: গ্রুপে সবাই চলে গেলে কল নিজে শেষ হবে */ });
   call.on('error', ()=>{ removeTile(key); });
   try{ call.on('iceStateChanged', s=>{ if(!callCtx) return; if(s==='failed') setCallState(t('callIceFail')); else if(s==='disconnected') setCallState(t('connecting')); else if(s==='connected'||s==='completed'){ call._answered=true; } }); }catch(e){}
 };
@@ -3758,7 +3766,7 @@ bindImageFlow=function(){
   document.querySelectorAll('[data-imgq]').forEach(function(b){ b.onclick=function(){ pendingQ=b.dataset.imgq; document.getElementById('imgQModal').classList.remove('open'); nu.click(); }; });
   nu.addEventListener('change',function(){
     var f=nu.files[0]; nu.value=''; if(!f) return;
-    if(pendingQ==='orig'){ var r=new FileReader(); r.onload=function(){ deliverImage(r.result); }; r.readAsDataURL(f); return; }
+    if(pendingQ==='orig'){ var r=new FileReader(); r.onload=function(){ previewImgSend79(r.result,f.size,pendingQ); }; r.readAsDataURL(f); return; }
     var img=new Image(); var url=URL.createObjectURL(f);
     img.onload=function(){
       var max=pendingQ==='hd'?2048:(pendingQ==='std'?1024:640);
@@ -3766,9 +3774,9 @@ bindImageFlow=function(){
       var sc=Math.min(1,max/Math.max(img.width,img.height));
       var cv=document.createElement('canvas'); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc);
       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(url);
-      deliverImage(cv.toDataURL('image/jpeg',q));
+      previewImgSend79(cv.toDataURL('image/jpeg',q),f.size,pendingQ);
     };
-    img.onerror=function(){ var r2=new FileReader(); r2.onload=function(){ deliverImage(r2.result); }; r2.readAsDataURL(f); };
+    img.onerror=function(){ var r2=new FileReader(); r2.onload=function(){ previewImgSend79(r2.result,f.size,pendingQ); }; r2.readAsDataURL(f); };
     img.src=url;
   });
 };
@@ -18867,7 +18875,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -19053,7 +19061,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.8';
+var WEB_VER76='7.9';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19645,7 +19653,7 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.8', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.9', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
@@ -20005,7 +20013,7 @@ try{
 }catch(e){}
 try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
 try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
-window.__v78reels={ integrated:true, version:'7.8' };
+window.__v78reels={ integrated:true, version:'7.9' };
 })();
 </script>
 <script>
@@ -20294,6 +20302,210 @@ window.__v78reels={ integrated:true, version:'7.8' };
   try{ svcCheck82(false); }catch(e){}
   setInterval(function(){ try{ svcCheck82(false); }catch(e){} },60000);
   window.__svc82={ masterSwitch:true, version:'7.8.2' };
+})();
+</script>
+<script>
+/* ================= v7.9 — NEXT_VERSION_SCOPE (IB-20 সমাপনী + IB-21 + IB-23) + IB-38 কাটার-বাটন ফিক্স =================
+   IB-20 সমাপনী: ছবি বেছে নিলে পাঠানোর আগে আসল সাইজ ও পাঠানো সাইজ (KB/MB) দেখিয়ে "পাঠান" চাপলে তবে যাবে।
+   IB-21: গ্রুপ কলে যিনি কথা বলছেন তাঁর টাইলে সবুজ হাইলাইট + "🎙 কথা বলছে" ব্যাজ — শুধু স্থানীয় অডিও লেভেল
+          দিয়ে চেনা, কিছু রেকর্ড/পাঠানো হয় না; স্পিকার ভিউয়ে কথা-বলা টাইল বড় হয়। সৎ লেবেল ব্যাজের title-এ।
+   IB-23: কল লগে ফিল্টার চিপ — সব / মিসড / ভয়েস / ভিডিও। ভয়েস/ভিডিও ধরন logCall-এ সেভ হয় (callCtx/incomingCtx
+          থেকে); ধরন জানা নেই এমন পুরনো রেকর্ড ভয়েস হিসেবে দেখানো হয় — ফিল্টার বারে লেখা আছে।
+   IB-38: কাটার-বাটন (লাল endBtn) কল ছাড়া কখনো দেখাবে না — (ক) গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে
+          (wireMediaCall close-এ, দুই সংজ্ঞাতেই), (খ) সুপারভাইজার: callCtx না থাকলে অথচ #callScr খোলা/
+          মিনি থাকলে endCallUI() চালিয়ে বন্ধ করা হবে। */
+(function(){
+'use strict';
+/* ---------- shared CSS (v7.9) ---------- */
+(function(){
+  var st=document.createElement('style'); st.id='css79';
+  st.textContent='.tile.speaking79{outline:3px solid #22c55e;outline-offset:-3px}'
+    +'.tile .spkBadge79{position:absolute;top:8px;left:10px;z-index:3;background:rgba(34,197,94,.92);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:12px;display:none}'
+    +'.tile.speaking79 .spkBadge79{display:block}'
+    +'#callFilter79 .btn-sm.on79{background:var(--blue);color:#fff}';
+  document.head.appendChild(st);
+})();
+
+/* ---------- IB-20 সমাপনী: পাঠানোর আগে আসল ও পাঠানো সাইজ ---------- */
+var __pendingImg79=null;
+function dataUrlBytes79(u){
+  try{
+    var s=String(u); var i=s.indexOf(',');
+    if(i<0) return s.length;
+    var b=s.slice(i+1); var pad=(b.match(/=+$/)||[''])[0].length;
+    return Math.max(0,Math.floor(b.length*3/4)-pad);
+  }catch(e){ return 0; }
+}
+function previewImgSend79(dataUrl,origBytes,q){
+  __pendingImg79=dataUrl;
+  var comp=dataUrlBytes79(dataUrl);
+  var qn={orig:'অরিজিনাল',hd:'HD',std:'স্ট্যান্ডার্ড',small:'ছোট'}[q]||(q||'');
+  var el=document.getElementById('imgSendInfo79');
+  if(el){
+    var savePct=(origBytes>0&&comp<origBytes)?(' — প্রায় '+Math.round((1-comp/origBytes)*100)+'% ছোট'):'';
+    el.innerHTML='আসল সাইজ: <b>'+fmtSize60(origBytes)+'</b><br>পাঠানো হবে ('+qn+'): <b>'+fmtSize60(comp)+'</b>'+savePct;
+  }
+  var m=document.getElementById('imgSendModal79'); if(m) m.classList.add('open');
+}
+window.previewImgSend79=previewImgSend79;
+window.dataUrlBytes79=dataUrlBytes79;
+try{
+  var go79=document.getElementById('imgSendGo79');
+  if(go79) go79.onclick=function(){
+    var m=document.getElementById('imgSendModal79'); if(m) m.classList.remove('open');
+    var d=__pendingImg79; __pendingImg79=null;
+    if(d) deliverImage(d);
+  };
+  var cx79=document.getElementById('imgSendCancel79');
+  if(cx79) cx79.onclick=function(){
+    var m=document.getElementById('imgSendModal79'); if(m) m.classList.remove('open');
+    __pendingImg79=null;
+  };
+  var qp=document.querySelector('#imgQModal p');
+  if(qp&&qp.textContent.indexOf('সাইজ দেখিয়ে')<0) qp.textContent+=' ছবি বেছে নিলে পাঠানোর আগে আসল ও পাঠানো সাইজ দেখিয়ে নেওয়া হবে।';
+}catch(e){}
+
+/* ---------- IB-23: কল লগ ফিল্টার + logCall-এ ভয়েস/ভিডিও ধরন ---------- */
+var callFilter79='all';
+function applyCallFilter79(){
+  var list=document.getElementById('callLogList'); if(!list) return;
+  var rows=list.querySelectorAll('.row'); var vis=0;
+  rows.forEach(function(row,i){
+    var l=null; try{ l=(S.callLog||[])[i]; }catch(e){}
+    var show=true;
+    if(l){
+      if(callFilter79==='missed') show=l.dir==='missed';
+      else if(callFilter79==='voice') show=(l.kind||'voice')==='voice';
+      else if(callFilter79==='video') show=l.kind==='video';
+    }
+    row.style.display=show?'':'none'; if(show) vis++;
+  });
+  var note=document.getElementById('callFilterEmpty79');
+  if(vis===0&&(S.callLog||[]).length){
+    if(!note){ note=document.createElement('div'); note.id='callFilterEmpty79'; note.className='empty'; note.innerHTML='<span class="big">📞</span>এই ফিল্টারে কোনো কল নেই'; list.appendChild(note); }
+    note.style.display='';
+  } else if(note){ note.style.display='none'; }
+  var bar=document.getElementById('callFilter79');
+  if(bar) bar.querySelectorAll('[data-f79]').forEach(function(b){ b.classList.toggle('on79',b.dataset.f79===callFilter79); });
+}
+function buildCallFilter79(){
+  var list=document.getElementById('callLogList'); if(!list||document.getElementById('callFilter79')) return;
+  var bar=document.createElement('div'); bar.id='callFilter79';
+  bar.style.cssText='display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap;align-items:center';
+  bar.innerHTML='<button class="btn-sm" data-f79="all">সব</button><button class="btn-sm" data-f79="missed">মিসড</button><button class="btn-sm" data-f79="voice">ভয়েস</button><button class="btn-sm" data-f79="video">ভিডিও</button><span style="font-size:11.5px;color:var(--mut)">ধরন জানা নেই এমন পুরনো রেকর্ড ভয়েস হিসেবে দেখানো হয়</span>';
+  list.parentNode.insertBefore(bar,list);
+  bar.querySelectorAll('[data-f79]').forEach(function(b){ b.onclick=function(){ callFilter79=b.dataset.f79; applyCallFilter79(); }; });
+  applyCallFilter79();
+}
+try{
+  var __rcl79=renderCallLog;
+  renderCallLog=function(){ var r=__rcl79.apply(this,arguments); try{ buildCallFilter79(); applyCallFilter79(); }catch(e){} return r; };
+}catch(e){}
+setInterval(function(){ try{ buildCallFilter79(); }catch(e){} },2000);
+/* logCall র‍্যাপ: kind না দিলে চলমান/আসন্ন কলের callCtx/incomingCtx থেকে ভয়েস/ভিডিও ধরা হবে */
+try{
+  var __lc79=logCall;
+  logCall=function(name,dir,kind){
+    var k=kind||null;
+    if(!k){ try{
+      if(typeof callCtx!=='undefined'&&callCtx&&typeof callCtx.video!=='undefined') k=callCtx.video?'video':'voice';
+      else if(typeof incomingCtx!=='undefined'&&incomingCtx&&typeof incomingCtx.video!=='undefined') k=incomingCtx.video?'video':'voice';
+    }catch(e){} }
+    S.callLog.unshift({name:name,dir:dir,kind:k,ts:Date.now()});
+    S.callLog=S.callLog.slice(0,60); save(); renderCallLog();
+  };
+}catch(e){}
+
+/* ---------- IB-21: গ্রুপ কলে active speaker ---------- */
+var spkMap79={};
+var spkTimer79=null;
+function spkRms79(an){
+  var d=new Uint8Array(an.fftSize); an.getByteTimeDomainData(d);
+  var s=0; for(var i=0;i<d.length;i++){ var v=(d[i]-128)/128; s+=v*v; }
+  return Math.sqrt(s/d.length);
+}
+function spkEnsureBadge79(key){
+  try{
+    var tile=document.getElementById('tile-'+CSS.escape(key));
+    if(!tile||tile.querySelector('.spkBadge79')) return;
+    var b=document.createElement('span'); b.className='spkBadge79'; b.textContent='🎙 কথা বলছে';
+    b.title='কে কথা বলছে — আনুমানিক চিহ্ন (শুধু এই ডিভাইসে মাপা, কিছু রেকর্ড হয় না)';
+    tile.appendChild(b);
+  }catch(e){}
+}
+function spkWatch79(key,stream){
+  try{
+    if(!stream||!stream.getAudioTracks||!stream.getAudioTracks().length) return;
+    if(spkMap79[key]) return;
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    var ctx=new AC(); var src=ctx.createMediaStreamSource(stream); var an=ctx.createAnalyser(); an.fftSize=512; src.connect(an);
+    spkMap79[key]={an:an,ctx:ctx};
+    spkEnsureBadge79(key);
+    if(!spkTimer79) spkTimer79=setInterval(spkTick79,350);
+  }catch(e){}
+}
+function spkTick79(){
+  try{
+    var best=null,bestRms=0;
+    Object.keys(spkMap79).forEach(function(k){
+      var r=0; try{ r=spkRms79(spkMap79[k].an); }catch(e){}
+      if(r>0.025&&r>bestRms){ best=k; bestRms=r; }
+    });
+    Object.keys(spkMap79).forEach(function(k){
+      var tile=document.getElementById('tile-'+CSS.escape(k)); if(!tile) return;
+      var on=(k===best);
+      tile.classList.toggle('speaking79',on);
+      if(on&&typeof speakerView64!=='undefined'&&speakerView64){
+        document.querySelectorAll('#tileGrid .tile').forEach(function(x){ x.classList.remove('focus64'); });
+        tile.classList.add('focus64');
+      } else if(!on){ tile.classList.remove('focus64'); }
+    });
+  }catch(e){}
+}
+function spkStop79(key){
+  try{
+    var w=spkMap79[key]; if(!w) return;
+    delete spkMap79[key];
+    try{ if(w.ctx&&typeof w.ctx.close==='function') w.ctx.close(); }catch(e){}
+    var tile=document.getElementById('tile-'+CSS.escape(key));
+    if(tile) tile.classList.remove('speaking79','focus64');
+    if(!Object.keys(spkMap79).length&&spkTimer79){ clearInterval(spkTimer79); spkTimer79=null; }
+  }catch(e){}
+}
+function spkStopAll79(){ try{ Object.keys(spkMap79).forEach(function(k){ spkStop79(k); }); }catch(e){} }
+try{
+  var __at79=addTile;
+  addTile=function(key,name,stream,isVideo,isMe){
+    var r=__at79(key,name,stream,isVideo,isMe);
+    try{
+      if(stream&&!isMe){
+        var g=false; try{ g=(typeof callCtx!=='undefined'&&callCtx&&callCtx.kind==='group'); }catch(e){}
+        if(g) spkWatch79(key,stream);
+      }
+    }catch(e){}
+    return r;
+  };
+  var __rt79=removeTile;
+  removeTile=function(key){ var r=__rt79(key); try{ spkStop79(key); }catch(e){} return r; };
+  var __ec79=endCallUI;
+  endCallUI=function(){ var r=__ec79.apply(this,arguments); try{ spkStopAll79(); }catch(e){} return r; };
+}catch(e){}
+
+/* ---------- IB-38: কল ছাড়া কল-স্ক্রিন/মিনি/কাটার-বাটন কখনো দেখাবে না (সুপারভাইজার) ---------- */
+setInterval(function(){
+  try{
+    var scr=document.getElementById('callScr'); if(!scr) return;
+    var inCall=false; try{ inCall=(typeof callCtx!=='undefined'&&!!callCtx); }catch(e){}
+    if(!inCall&&(scr.classList.contains('open')||scr.classList.contains('mini65z'))) endCallUI();
+  }catch(e){}
+},2000);
+
+/* v7.9 নেমস্পেস: আগের __v79 (টেকওভার/রিট্রাই: won/lost/dropped/logout/retrying) মুছে নয় — মার্জ */
+window.__v79=Object.assign(window.__v79||{},{version:'7.9', previewImgSend79:previewImgSend79, dataUrlBytes79:dataUrlBytes79,
+  spkWatch:spkWatch79, spkMap:spkMap79, spkTick:spkTick79, spkStop:spkStop79, spkStopAll:spkStopAll79,
+  applyCallFilter:applyCallFilter79, buildCallFilter:buildCallFilter79,
+  getFilter:function(){ return callFilter79; },
+  setFilter:function(f){ callFilter79=f; applyCallFilter79(); }});
 })();
 </script>
 </html>
