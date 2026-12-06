@@ -369,6 +369,14 @@ class Store {
   // ---- sessions ----
   addSession(s) { this.data.sessions.push(s); return this.save(); }
   findSession(tokenHash) { return this.data.sessions.find(s => s.tokenHash === tokenHash) || null; }
+  sessionsForUser(userId) { return this.data.sessions.filter(s => s.userId === userId); }
+  findSessionById(id) { return this.data.sessions.find(s => s.id === id) || null; }
+  removeSessionById(id) {
+    const before = this.data.sessions.length;
+    this.data.sessions = this.data.sessions.filter(s => s.id !== id);
+    if (this.data.sessions.length !== before) return this.save();
+    return Promise.resolve();
+  }
   removeSession(tokenHash) {
     const before = this.data.sessions.length;
     this.data.sessions = this.data.sessions.filter(s => s.tokenHash !== tokenHash);

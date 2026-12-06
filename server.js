@@ -401,9 +401,35 @@ async function consumeCode(email, purpose, code) {
 }
 
 const RESERVED_USERNAMES = new Set(['admin', 'administrator', 'support', 'help', 'official', 'callall', 'call_all', 'system', 'root', 'moderator', 'staff', 'team', 'info', 'contact', 'null', 'undefined', 'me', 'you']);
-async function issueSession(user) {
+/* v7.15 (IB-49): device label for a new session - the client may send a
+ * short label (browser/OS guess from its own navigator); otherwise derive
+ * one from User-Agent. The label is shown back to the account owner only
+ * and is never used for identity. */
+function deviceLabel715(req, b) {
+  let d = b && typeof b.device === 'string' ? b.device.trim() : '';
+  if (d) return d.slice(0, 80);
+  const ua = String((req.headers && req.headers['user-agent']) || '');
+  let os = 'অজানা ডিভাইস';
+  if (/Android/i.test(ua)) os = 'Android';
+  else if (/iPhone|iPad/i.test(ua)) os = 'iPhone/iPad';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Macintosh/i.test(ua)) os = 'Mac';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+  let br = '';
+  if (/Edg\//i.test(ua)) br = 'Edge';
+  else if (/Chrome\//i.test(ua)) br = 'Chrome';
+  else if (/Firefox\//i.test(ua)) br = 'Firefox';
+  else if (/Safari\//i.test(ua)) br = 'Safari';
+  return br ? os + ' • ' + br : os;
+}
+function newSession715(user, req, b) {
   const token = auth.newToken();
-  await store.addSession({ tokenHash: auth.tokenHash(token), userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
+  const sess = { id: auth.newId('ses_'), tokenHash: auth.tokenHash(token), userId: user.id, device: deviceLabel715(req, b), createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS };
+  return { token, sess };
+}
+async function issueSession(user, req, b) {
+  const { token, sess } = newSession715(user, req, b);
+  await store.addSession(sess);
   return token;
 }
 
@@ -458,8 +484,8 @@ async function handleRegister(req, res) {
     createdAt: Date.now(), lastSeen: Date.now()
   };
   await store.addUser(user);
-  const token = auth.newToken();
-  await store.addSession({ tokenHash: auth.tokenHash(token), userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
+  const { token, sess } = newSession715(user, req, b);
+  await store.addSession(sess);
   sendJson(res, 201, { token, user: publicUser(user, clients) });
 }
 
@@ -477,8 +503,8 @@ async function handleLogin(req, res) {
   // log in (so the switch can be turned back on); everyone else is held.
   if (store.serviceOff() && !isAdminUser(user)) throw new ApiError(503, 'service_off', 'সার্ভিস সাময়িক বন্ধ আছে');
   user.lastSeen = Date.now(); await store.touchUser(user);
-  const token = auth.newToken();
-  await store.addSession({ tokenHash: auth.tokenHash(token), userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
+  const { token, sess } = newSession715(user, req, b);
+  await store.addSession(sess);
   sendJson(res, 200, { token, user: publicUser(user, clients) });
 }
 
@@ -1012,6 +1038,41 @@ async function handleLogoutAll(req, res) {
   sendJson(res, 200, { ok: true });
 }
 
+/* v7.15 (IB-49): list the account's live sessions (devices) - the caller
+ * sees only their own sessions, with the current one flagged. Expired
+ * sessions are never listed. */
+async function handleSessionsList(req, res) {
+  const { user, token } = await requireAuth(req);
+  const now = Date.now();
+  const mine = store.sessionsForUser(user.id).filter(s => s.expiresAt > now);
+  const cur = store.findSession(auth.tokenHash(token));
+  sendJson(res, 200, { ok: true, sessions: mine.map(s => ({ id: s.id || ('hash:' + String(s.tokenHash || '').slice(0, 12)), device: s.device || 'অজানা ডিভাইস', createdAt: s.createdAt, expiresAt: s.expiresAt, current: !!(cur && cur.tokenHash === s.tokenHash) })) });
+}
+
+/* v7.15 (IB-49): log out ONE device - removes only that session of the
+ * caller's own account; its live socket (if any) is closed too, so the
+ * other device is signed out at once. The caller may log out their own
+ * current device as well (then they must sign in again). */
+async function handleLogoutDevice(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const sid = String((b && b.sessionId) || '').trim();
+  if (!sid) throw new ApiError(400, 'bad_session', 'sessionId required');
+  let target = null;
+  if (sid.startsWith('hash:')) {
+    const pfx = sid.slice(5);
+    target = store.sessionsForUser(user.id).find(s => String(s.tokenHash || '').startsWith(pfx)) || null;
+  } else {
+    target = store.findSessionById(sid);
+  }
+  if (!target || target.userId !== user.id) throw new ApiError(404, 'session_not_found', 'ওই ডিভাইসের সেশন পাওয়া যায়নি');
+  const set = clients.get(user.id);
+  if (set) for (const ws of [...set]) { if (ws.sessHash && ws.sessHash === target.tokenHash) { try { ws.close(4004, 'logout-device'); } catch (e) {} } }
+  if (target.id) await store.removeSessionById(target.id);
+  else await store.removeSession(target.tokenHash);
+  sendJson(res, 200, { ok: true });
+}
+
 /* v6.7: Google sign-in. Active only when GOOGLE_CLIENT_ID is configured.
  * The ID token is verified against Google's tokeninfo endpoint and its
  * audience must equal our client id. Finds the account by verified email
@@ -1045,7 +1106,7 @@ async function handleGoogle(req, res) {
     await store.addUser(user);
   }
   user.lastSeen = Date.now(); await store.touchUser(user);
-  const token = await issueSession(user);
+  const token = await issueSession(user, req, b);
   sendJson(res, 200, { token, user: publicUser(user, clients) });
 }
 
@@ -1309,7 +1370,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.14' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.15' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
@@ -1320,7 +1381,7 @@ const server = http.createServer(async (req, res) => {
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
       serviceOff: store.serviceOff(),                          // v7.8.2: admin master switch — clients show the "service off" screen
-      version: '7.14'
+      version: '7.15'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'GET' && url.pathname === '/api/websearch') return await handleWebSearch(req, res, url);
@@ -1362,6 +1423,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
     if (req.method === 'POST' && url.pathname === '/api/logout-all') return await handleLogoutAll(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/sessions') return await handleSessionsList(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/logout-device') return await handleLogoutDevice(req, res);
     if (req.method === 'GET' && url.pathname === '/api/me') {
       const { user } = await requireAuth(req);
       // Self view additionally carries the account's own full phone (v7.1
@@ -1425,6 +1488,7 @@ wss.on('connection', async (ws, req) => {
   if (!user) { try { ws.send(JSON.stringify({ type: 'error', code: 'unauthorized' })); } catch (e) {} ws.close(4001, 'unauthorized'); return; }
 
   ws.userId = user.id;
+  ws.sessHash = auth.tokenHash(token); // v7.15 (IB-49): per-device logout closes only this session's sockets
   // v7.4 session takeover: the newest session wins, instantly and silently.
   // The client sends a per-page-load session id (sid): sockets sharing the
   // new socket's sid are the same page's own purpose sockets (calls +
