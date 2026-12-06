@@ -9471,7 +9471,7 @@ async function appLockMenu66(){
 }
 
 /* ---------- আপডেট ব্যানার (APK) ---------- */
-var LATEST_APK66='1.4';
+var LATEST_APK66='1.5';
 function checkUpdate66(){
   try{
     var mm=(navigator.userAgent||'').match(/CallChatApp\/(\d+)\.(\d+)/);
@@ -16049,6 +16049,614 @@ function init70(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init70); else init70();
 window.__ds70={icons:ICONS70,swapNavIcons:swapNavIcons70,syncTokens:syncTokens70,mark:markSvg70};
+})();
+</script>
+
+<script>
+/* ================= v7.1 — নম্বর আইডি (100000+), যেকোনো কী দিয়ে অ্যাড, কন্টাক্ট হাব,
+   হ্যাশ-ভিত্তিক অপেক্ষমাণ যোগ + অটো-কানেক্ট, ইমেইল আমন্ত্রণ, নম্বর-বিতর্ক (dispute),
+   নম্বর ট্রাস্ট লেভেল (L0 যাচাই ছাড়া / L1 সিম-যাচাই / L2 WhatsApp যাচাইকৃত) =================
+   গোপনীয়তা: কন্টাক্টের আসল নম্বর কখনো ডিভাইস ছাড়ে না — সার্ভারে যায় শুধু
+   SHA-256 হ্যাশ। প্রোফাইল নম্বর "যাচাই ছাড়া দাবি" — লগইন সবসময় ইমেইল+পাসওয়ার্ড। */
+(function(){
+'use strict';
+function L71(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+function $(id){ return document.getElementById(id); }
+function ov71(){ return window.__ovSheet64; }
+try{ LATEST_APK66='1.5'; }catch(e){}
+try{ S.pendingAdds71=S.pendingAdds71||[]; S.socialSeen71=S.socialSeen71||[]; }catch(e){}
+
+/* ---------- pure-JS SHA-256 (sync; crypto.subtle is async + secure-context-only) ---------- */
+function sha256hex71(ascii){
+  function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+  var mp=Math.pow, mw=mp(2,32), i, j, result='';
+  var words=[], bitLen=ascii.length*8;
+  var hash=sha256hex71.h=sha256hex71.h||[], k=sha256hex71.k=sha256hex71.k||[];
+  var pc={}, isC=function(x){ for(var f=2;f*f<=x;f++) if(x%f===0) return false; return true; };
+  var c=2;
+  if(!sha256hex71.k.length){ while(k.length<64){ if(isC(c)){ if(hash.length<8) hash.push((mp(c,0.5)*mw)|0); k.push((mp(c,1/3)*mw)|0); } c++; } }
+  ascii+='\x80';
+  while(ascii.length%64-56) ascii+='\x00';
+  for(i=0;i<ascii.length;i++){ var code=ascii.charCodeAt(i); if(code>>8) { /* inputs here are canonical phone strings (ASCII) */ } words[i>>2]|=code<<((3-i)%4)*8; }
+  words[words.length]=((bitLen/mw)|0); words[words.length]=(bitLen);
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16), oh=hash.slice(0); hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15], w2=w[i-2];
+      var a=hash[0], e=hash[4];
+      var temp1=hash[7]
+        + (rr(e,6)^rr(e,11)^rr(e,25))
+        + ((e&hash[5])^((~e)&hash[6]))
+        + k[i]
+        + (w[i]= i<16 ? w[i] : (
+            w[i-16]
+            + (rr(w15,7)^rr(w15,18)^(w15>>>3))
+            + w[i-7]
+            + (rr(w2,17)^rr(w2,19)^(w2>>>10))
+          )|0);
+      var temp2=(rr(a,2)^rr(a,13)^rr(a,22)) + ((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);
+      hash[4]=(hash[4]+temp1)|0;
+    }
+    for(i=0;i<8;i++) hash[i]=(hash[i]+oh[i])|0;
+  }
+  for(i=0;i<8;i++){
+    for(j=3;j+1;j--){
+      var b=(hash[i]>>(j*8))&255;
+      result+=((b<16)?'0':'')+b.toString(16);
+    }
+  }
+  return result;
+}
+/* Mirror of the server's auth.canonPhone — MUST stay identical. */
+function normalizePhone71(raw){
+  var d=digits(String(raw||'')); if(!d) return null;
+  if(d.indexOf('880')===0&&d.length===13) return '+'+d;
+  if(d.charAt(0)==='0'&&d.length===11) return '+88'+d;
+  if(d.charAt(0)==='1'&&d.length===10) return '+880'+d;
+  if(d.length>=11&&d.length<=15) return '+'+d;
+  return null;
+}
+function hashPhone71(raw){ var c=normalizePhone71(raw); return c?sha256hex71(c):''; }
+function trustBadge71(t){
+  t=(typeof t==='number')?t:0;
+  if(t>=2) return '<span style="background:#e6f7ee;color:#0a7a42;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700">WhatsApp যাচাইকৃত</span>';
+  if(t===1) return '<span style="background:#e8f1fe;color:#356AE6;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700">সিম-যাচাই</span>';
+  return '<span style="background:#eee;color:#666;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700">যাচাই ছাড়া</span>';
+}
+function copyText71(txt, okMsg){
+  function done(){ toast(okMsg||'📋 '+L71('কপি হয়েছে','Copied')); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(); }); }
+  else fallback();
+  function fallback(){ try{ var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){ toast(txt); } }
+}
+
+/* ---------- contacts materialization (server directory user -> local contact) ---------- */
+function materialize71(dirUser, via){
+  if(!dirUser) return null;
+  var c=dirUser.contact||{};
+  var key=c.key||(dirUser.username?('u:'+dirUser.username):('c:'+(dirUser.ccid||'')));
+  if(!key) return null;
+  var ex=null; try{ ex=contactByKey(key); }catch(e){}
+  if(!ex){
+    ex={key:key, name:dirUser.name||c.name||'', real:true, username:dirUser.username||'', ccid:dirUser.ccid||'', numId71:dirUser.numId, numTrust71:dirUser.numTrust, srvId71:c.userId||'', via71:via||'auto'};
+    S.contacts.push(ex);
+  } else {
+    ex.numId71=dirUser.numId; ex.numTrust71=dirUser.numTrust; if(c.userId) ex.srvId71=c.userId; if(via) ex.via71=via;
+  }
+  return ex;
+}
+
+/* ================= PROFILE: numId + phone + trust + disputes + admin ================= */
+var myMe71=null, myDisputes71=null, myDisputesAt71=0;
+async function fetchDisputes71(){
+  if(Date.now()-myDisputesAt71<30000&&myDisputes71) return myDisputes71;
+  var r=await srvFetch67('/api/disputes/mine',{method:'GET'});
+  if(r.status===200){ myDisputes71=r.j; myDisputesAt71=Date.now(); }
+  return myDisputes71||{disputes:[],myPhoneDisputed:false};
+}
+async function renderProf71(){
+  var pg=$('page-profile'); if(!pg) return;
+  var card=$('profV71');
+  if(!card){ card=document.createElement('div'); card.className='card'; card.id='profV71'; pg.appendChild(card); }
+  // numId idbox right under the CC-ID idbox (prominent, with copy button)
+  var idTxt=$('myIdTxt');
+  if(idTxt&&!$('numIdBox71')){
+    var host=idTxt.closest? idTxt.closest('.idbox'):null;
+    if(host&&host.parentNode){
+      var box=document.createElement('div'); box.className='idbox'; box.id='numIdBox71';
+      box.innerHTML='<div style="flex:1"><div class="lb">'+L71('আমার Call All আইডি','My Call All ID')+'</div><code id="myNumIdTxt71">…</code></div><button class="icobtn" id="numIdCopy71">📋</button>';
+      host.parentNode.insertBefore(box, host.nextSibling);
+      box.querySelector('#numIdCopy71').onclick=function(){ if(myMe71&&myMe71.numId!=null) copyText71(String(myMe71.numId), '📋 '+L71('Call All আইডি কপি হয়েছে','Call All ID copied')); };
+    }
+  }
+  if(!srvToken67()){
+    card.innerHTML='<h4>🆔 '+L71('Call All নম্বর ও মোবাইল','Call All number & mobile')+'</h4><p style="font-size:13px;color:var(--mut)">'+L71('সার্ভার অ্যাকাউন্টে লগইন করলে আপনার Call All আইডি (নম্বর) এখানে দেখা যাবে — বন্ধুরা এই নম্বর দিয়েই আপনাকে খুঁজে পাবে।','Log in to a server account to see your Call All ID (number) here — friends can find you by this number.')+'</p>';
+    return;
+  }
+  var u=await meFetch67(); if(!u) return; myMe71=u;
+  var nt=$('myNumIdTxt71'); if(nt) nt.textContent=(u.numId!=null?String(u.numId):'—');
+  var disp=await fetchDisputes71();
+  var html='<h4>🆔 '+L71('আমার Call All আইডি','My Call All ID')+': <span style="color:var(--acc,#356AE6)">'+(u.numId!=null?u.numId:'—')+'</span> <button class="btn-sm" id="pvCopy71">📋 '+L71('কপি','Copy')+'</button></h4>';
+  html+='<div style="font-size:13.5px;line-height:1.9">'
+    +'<div>📱 '+L71('মোবাইল নম্বর','Mobile number')+': <b style="color:var(--txt)">'+(u.phone?esc(u.phone):L71('বসানো হয়নি','not set'))+'</b> '+trustBadge71(u.numTrust||0)+'</div>'
+    +'<div style="font-size:12px;color:var(--mut)">'+L71('নম্বরটি "যাচাই ছাড়া দাবি" — শুধু কন্টাক্ট মেলানোর জন্য; লগইন সবসময় ইমেইল + পাসওয়ার্ড দিয়েই হয়।','The number is an unverified claim — used only for contact matching; login always stays email + password.')+'</div>'
+    +(disp.myPhoneDisputed?'<div style="font-size:12.5px;color:#b8860b">⚠️ '+L71('আপনার নম্বরটি "বিতর্কিত" হিসেবে চিহ্নিত — এই নম্বর দিয়ে অটো-যোগ আপাতত বন্ধ আছে। আইডি/ইমেইল/ইউজারনেম দিয়ে যোগ সবসময় চালু।','Your number is flagged disputed — auto-add via this number is paused. Adding by ID/email/username always works.')+'</div>':'')
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+    +'<button class="btn-sm" id="pvPhone71">📱 '+(u.phone?L71('নম্বর বদলান','Change number'):L71('নম্বর বসান','Set number'))+'</button>'
+    +'<button class="btn-sm" id="pvSim71">📲 '+L71('সিম থেকে নিন','Use SIM number')+'</button>'
+    +(((u.numTrust||0)<2&&u.phone)?'<button class="btn-sm" id="pvWa71">🟢 '+L71('WhatsApp দিয়ে যাচাই','Verify via WhatsApp')+'</button>':'')
+    +'</div></div>';
+  html+='<div id="pvDisp71" style="margin-top:10px"></div>';
+  if(u.isAdmin) html+='<div id="pvAdmin71" style="margin-top:12px"></div>';
+  card.innerHTML=html;
+  var cp=$('pvCopy71'); if(cp) cp.onclick=function(){ copyText71(String(u.numId), '📋 '+L71('Call All আইডি কপি হয়েছে','Call All ID copied')); };
+  var pb=$('pvPhone71'); if(pb) pb.onclick=function(){ setPhone71(false,''); };
+  var sb=$('pvSim71'); if(sb) sb.onclick=function(){ simHint71(); };
+  var wb=$('pvWa71'); if(wb) wb.onclick=function(){ waVerify71(); };
+  renderDisputes71(disp);
+  if(u.isAdmin) renderAdmin71();
+}
+function renderDisputes71(disp){
+  var host=$('pvDisp71'); if(!host||!disp) return;
+  var list=(disp.disputes||[]).filter(function(d){ return d.state==='open'||d.state==='defended'; });
+  if(!list.length){ host.innerHTML=''; return; }
+  var html='';
+  list.forEach(function(d){
+    if(d.role==='holder'&&d.state==='open'){
+      html+='<div style="background:#fff7e6;border:1.5px solid #f0c36d;border-radius:12px;padding:10px 12px;margin-bottom:8px">'
+        +'<div style="font-size:13.5px;font-weight:700">📞 '+L71('নম্বর নিয়ে দাবি এসেছে','A claim was filed for your number')+'</div>'
+        +'<p style="font-size:13px;margin:6px 0">'+L71('আপনার বসানো নম্বরটি (…'+d.numberLast4+') অন্য একজন নিজের বলে দাবি করেছেন। নম্বরটি আপনার হলে ৭ দিনের মধ্যে "নম্বরটি আমারই" চাপুন। সাড়া না দিলে নম্বরটি দাবিকারীর কাছে চলে যাবে।','Someone claims your number (…'+d.numberLast4+') is theirs. If it is yours, tap "The number is mine" within 7 days. No response means the number transfers to the claimant.')+'</p>'
+        +'<div style="display:flex;gap:8px"><button class="btn-sm" data-disp71="defend" data-id="'+d.id+'">'+L71('নম্বরটি আমারই','The number is mine')+'</button><button class="btn-sm ghost" data-disp71="release" data-id="'+d.id+'">'+L71('ছেড়ে দিন','Release it')+'</button></div></div>';
+    } else if(d.role==='claimant'){
+      html+='<div style="font-size:12.5px;color:var(--mut);margin-bottom:6px">📞 '+L71('আপনার দাবি (…'+d.numberLast4+'): ','Your claim (…'+d.numberLast4+'): ')
+        +(d.state==='open'?L71('চলমান — ধারকের সাড়ার অপেক্ষায় (সর্বোচ্চ ৭ দিন)।','open — waiting for the holder (up to 7 days).')
+          :L71('ধারক নম্বরটি নিজের বলে জানিয়েছেন। OTP যাচাই ছাড়া চূড়ান্ত প্রমাণ সম্ভব নয় — নম্বর-ভিত্তিক অটো-যোগ এই নম্বরে বন্ধ রাখা হয়েছে। আইডি/ইমেইল/ইউজারনেম দিয়ে যোগ চালু আছে।','the holder defended it. Without OTP, final proof is impossible — number-based auto-add stays paused for this number. ID/email/username adding still works.'))
+        +'</div>';
+    }
+  });
+  host.innerHTML=html;
+  host.querySelectorAll('[data-disp71]').forEach(function(b){
+    b.onclick=async function(){
+      var r=await srvFetch67('/api/disputes/respond',{method:'POST',body:JSON.stringify({id:b.getAttribute('data-id'),action:b.getAttribute('data-disp71')})});
+      if(r.status===200){ toast(b.getAttribute('data-disp71')==='release'?'📞 '+L71('নম্বরটি ছেড়ে দেওয়া হয়েছে','Number released'):'🛡️ '+L71('নম্বরটি আপনার কাছেই থাকল — "বিতর্কিত" হিসেবে চিহ্নিত হয়েছে','The number stays yours — now flagged disputed')); myDisputesAt71=0; try{ meCache67={at:0,user:null}; }catch(e){} renderProf71(); }
+      else toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status)));
+    };
+  });
+}
+async function setPhone71(simHint, preset){
+  var num=preset||'';
+  if(!num){
+    var vals=await sheetInput62({title:'📱 '+L71('মোবাইল নম্বর','Mobile number'),fields:[{label:L71('নম্বর (যেমন 01XXXXXXXXX) — যাচাই ছাড়া দাবি','Number (e.g. 01XXXXXXXXX) — unverified claim'),value:(myMe71&&myMe71.phone)||''}],ok:L71('বসান','Set')});
+    if(!vals) return;
+    num=String(vals[0]||'').trim(); if(!num) return;
+  }
+  var r=await srvFetch67('/api/profile/phone',{method:'POST',body:JSON.stringify({phone:num,simHint:!!simHint})});
+  if(r.status===200){
+    try{ meCache67={at:0,user:null}; }catch(e){}
+    var made=(r.j.autoConnected||[]).length;
+    toast('✅ '+L71('নম্বর বসানো হয়েছে','Number set')+(made?(' • '+made+' '+L71('জন স্বয়ংক্রিয়ভাবে যুক্ত হয়েছেন','auto-connected')):''));
+    renderProf71();
+    if(made) setTimeout(function(){ syncSocial71(); },600);
+    return;
+  }
+  if(r.status===409&&r.j&&r.j.error==='phone_taken'){
+    var ch=await sheetChoice62({title:'📞 '+L71('নম্বরটি অন্য অ্যাকাউন্টে আছে','Number is on another account'),options:[
+      {label:'📞 '+L71('নম্বরটি আমার — দাবি পাঠান','This number is mine — file a claim'),value:'dispute'},
+      {label:L71('থাক, বাতিল','Cancel'),value:'no'}]});
+    if(ch!=='dispute') return;
+    var d=await srvFetch67('/api/disputes',{method:'POST',body:JSON.stringify({phone:num})});
+    if(d.status===200&&d.j.transferred){ toast('✅ '+L71('নম্বরটি এখন আপনার অ্যাকাউন্টে','The number is now on your account')); try{ meCache67={at:0,user:null}; }catch(e){} renderProf71(); }
+    else if(d.status===200){ toast('📨 '+L71('দাবি পাঠানো হয়েছে — ধারক ৭ দিনের মধ্যে সাড়া না দিলে নম্বরটি আপনার কাছে আসবে।','Claim filed — if the holder does not respond in 7 days, the number transfers to you.')); }
+    else toast('❌ '+((d.j&&d.j.message)||('HTTP '+d.status)));
+    return;
+  }
+  toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status)));
+}
+function simHint71(){
+  // Level 1 needs the native SIM hint picker (Play services). The bridge
+  // method lands in a later APK; absence is handled honestly here.
+  if(window.CallChatNative&&typeof window.CallChatNative.getSimNumberHint==='function'){
+    try{ window.CallChatNative.getSimNumberHint(); toast('📲 '+L71('সিমের নম্বর বেছে নিন…','Pick your SIM number…')); }catch(e){ toast(L71('সিম থেকে নেওয়া যায়নি','Could not read the SIM number')); }
+    return;
+  }
+  toast('ℹ️ '+L71('সিম থেকে সরাসরি নম্বর নেওয়ার সুবিধা পরের APK আপডেটে আসবে — এখন নম্বর লিখে বসান (যাচাই ছাড়া)।','Direct SIM number picking arrives in a later APK update — for now type the number (unverified).'));
+}
+window.__onSimNumber71=function(num){ if(num) setPhone71(true, String(num)); };
+async function waVerify71(){
+  var r=await srvFetch67('/api/verify/wa/request',{method:'POST',body:JSON.stringify({})});
+  if(r.status!==200){ toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status))); return; }
+  if(r.j.alreadyVerified){ toast('✅ '+L71('আপনার নম্বর ইতিমধ্যে WhatsApp যাচাইকৃত','Your number is already WhatsApp-verified')); return; }
+  var ovf=ov71(); if(!ovf) return;
+  var ov=ovf('waOv71','🟢 '+L71('WhatsApp দিয়ে যাচাই','Verify via WhatsApp'),
+    '<p style="font-size:13.5px;line-height:1.7">'+L71('নিচের কোডটি আপনার দাবি করা নম্বরের WhatsApp থেকে আমাদের অফিসিয়াল নম্বরে পাঠান। পাঠানোর পর যাচাই সম্পূর্ণ হতে কিছুটা সময় লাগতে পারে — অ্যাডমিন নিশ্চিত করলেই ব্যাজ "WhatsApp যাচাইকৃত" হয়ে যাবে।','Send the code below from the WhatsApp of your claimed number to our official number. Verification may take a little while — the badge turns "WhatsApp-verified" once an admin confirms.')+'</p>'
+    +'<div style="text-align:center;font-size:24px;font-weight:800;letter-spacing:1px;margin:12px 0" id="waCode71">'+esc(r.j.code)+'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" id="waCopy71">📋 '+L71('কোড কপি','Copy code')+'</button>'
+    +'<a class="btn-sm" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(r.j.waLink)+'">🟢 '+L71('WhatsApp-এ পাঠান','Send on WhatsApp')+'</a>'
+    +'<button class="btn-sm ghost" id="waStat71">'+L71('অবস্থা দেখুন','Check status')+'</button></div>'
+    +'<p style="font-size:12px;color:var(--mut);margin-top:10px">'+L71('কোডটির মেয়াদ ৩০ মিনিট।','The code expires in 30 minutes.')+'</p>');
+  ov.querySelector('#waCopy71').onclick=function(){ copyText71(r.j.code); };
+  ov.querySelector('#waStat71').onclick=async function(){
+    var s=await srvFetch67('/api/verify/wa/status',{method:'GET'});
+    if(s.status===200&&(s.j.numTrust||0)>=2){ toast('✅ '+L71('যাচাই সম্পূর্ণ — WhatsApp যাচাইকৃত!','Verified — WhatsApp-verified!')); try{ meCache67={at:0,user:null}; }catch(e){} renderProf71(); }
+    else toast('⏳ '+L71('এখনো যাচাই সম্পূর্ণ হয়নি — কোড পাঠিয়ে কিছুক্ষণ অপেক্ষা করুন।','Not verified yet — send the code and wait a little.'));
+  };
+}
+async function renderAdmin71(){
+  var host=$('pvAdmin71'); if(!host) return;
+  var r=await srvFetch67('/api/admin/wa-pending',{method:'GET'});
+  if(r.status!==200){ host.innerHTML=''; return; }
+  var list=r.j.pending||[];
+  var html='<h4>🛡️ '+L71('অ্যাডমিন: WhatsApp যাচাই','Admin: WhatsApp verification')+'</h4>';
+  if(!list.length) html+='<p style="font-size:13px;color:var(--mut)">'+L71('অপেক্ষমাণ কোনো কোড নেই।','No pending codes.')+'</p>';
+  list.forEach(function(p,ix){
+    html+='<div style="border:1px solid var(--brd,#ddd);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px">'
+      +'<div><b>'+esc(p.code)+'</b> — '+esc(p.userName||'')+' (…'+esc(p.numberLast4||'')+')'+(p.expired?' • <span style="color:#c0392b">'+L71('মেয়াদ শেষ','expired')+'</span>':'')+'</div>'
+      +'<div style="display:flex;gap:6px;margin-top:6px"><input data-wa-sender71="'+ix+'" placeholder="'+L71('প্রেরকের নম্বর (WhatsApp-এ দেখা)','Sender number (seen on WhatsApp)')+'" style="flex:1;padding:8px;border:1.5px solid rgba(0,0,0,.15);border-radius:8px"><button class="btn-sm" data-wa-confirm71="'+esc(p.code)+'" data-ix71="'+ix+'">'+L71('নিশ্চিত করুন','Confirm')+'</button></div></div>';
+  });
+  host.innerHTML=html;
+  host.querySelectorAll('[data-wa-confirm71]').forEach(function(b){
+    b.onclick=async function(){
+      var ix=b.getAttribute('data-ix71');
+      var inp=host.querySelector('[data-wa-sender71="'+ix+'"]');
+      var sender=inp?inp.value.trim():'';
+      if(!sender){ toast(L71('প্রেরকের নম্বর লিখুন','Enter the sender number')); return; }
+      var rr=await srvFetch67('/api/admin/wa-confirm',{method:'POST',body:JSON.stringify({code:b.getAttribute('data-wa-confirm71'),senderPhone:sender})});
+      if(rr.status===200){ toast('✅ '+L71('যাচাই নিশ্চিত হয়েছে','Verification confirmed')); renderAdmin71(); }
+      else toast('❌ '+((rr.j&&rr.j.message)||('HTTP '+rr.status)));
+    };
+  });
+}
+try{
+  var __rp71=renderProfile;
+  renderProfile=function(){ var r=__rp71.apply(this,arguments); try{ renderProf71(); }catch(e){} return r; };
+}catch(e){}
+setTimeout(function(){ try{ renderProf71(); }catch(e){} },2200);
+
+/* ================= ADD BY ID / EMAIL / USERNAME ================= */
+async function addByLookup71(value){
+  value=String(value||'').trim();
+  if(!value) return {ok:false,error:'empty'};
+  if(!srvToken67()){ toast('☁️ '+L71('আগে সার্ভার অ্যাকাউন্টে লগইন করুন','Log in to a server account first')); return {ok:false,error:'no_token'}; }
+  var by=/^\d+$/.test(value)?'id':(value.indexOf('@')>0?'email':'username');
+  var r=await srvFetch67('/api/lookup?by='+by+'&value='+encodeURIComponent(value),{method:'GET'});
+  if(r.status===200&&r.j.found) return {ok:true,by:by,user:r.j.user};
+  return {ok:false,by:by,status:r.status};
+}
+function driveAdd71(dirUser){
+  if(!dirUser) return;
+  var am=$('addModal'); if(am) am.classList.add('open');
+  var mode=(dirUser.username)?'user':'ccid';
+  var btn=document.querySelector('#addSeg [data-mode="'+mode+'"]'); if(btn) btn.click();
+  var idInp=$('addId'), nmInp=$('addName');
+  if(idInp) idInp.value=dirUser.username?('@'+dirUser.username):(dirUser.ccid||'');
+  if(nmInp) nmInp.value=dirUser.name||'';
+  var sv=$('addSave'); if(sv) sv.click();
+}
+function lookupSheet71(){
+  var ovf=ov71(); if(!ovf) return;
+  var ov=ovf('lookupOv71','🆔 '+L71('আইডি / ইমেইল / ইউজারনেম দিয়ে যোগ করুন','Add by ID / email / username'),
+    '<p style="font-size:13px;color:var(--mut)">'+L71('বন্ধুর Call All আইডি (নম্বর), ইমেইল বা ইউজারনেম — যেকোনো একটা লিখুন।','Enter your friend\u2019s Call All ID (number), email, or username.')+'</p>'
+    +'<div style="display:flex;gap:8px"><input id="lkVal71" style="flex:1;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px" placeholder="100023 / name@mail.com / @username"><button class="btn-sm" id="lkGo71">'+L71('খুঁজুন','Search')+'</button></div>'
+    +'<div id="lkRes71" style="margin-top:12px"></div>');
+  var res=ov.querySelector('#lkRes71');
+  ov.querySelector('#lkGo71').onclick=async function(){
+    var v=ov.querySelector('#lkVal71').value;
+    res.innerHTML='<span style="color:var(--mut)">'+L71('খোঁজা হচ্ছে…','Searching…')+'</span>';
+    var out=await addByLookup71(v);
+    if(out.ok){
+      var u=out.user;
+      res.innerHTML='<div style="border:1.5px solid var(--brd,#ddd);border-radius:12px;padding:10px 12px"><div style="font-weight:700;font-size:15px">'+esc(u.name||'')+' '+trustBadge71(u.numTrust||0)+'</div>'
+        +'<div style="font-size:13px;color:var(--mut)">🆔 '+L71('আইডি','ID')+': '+(u.numId!=null?u.numId:'—')+(u.username?(' • @'+esc(u.username)):'')+'</div>'
+        +'<button class="btn-main" id="lkAdd71" style="width:100%;margin-top:8px">➕ '+L71('যোগ করুন','Add')+'</button></div>';
+      res.querySelector('#lkAdd71').onclick=function(){ driveAdd71(u); try{ ov.remove(); }catch(e){} };
+    } else if(out.by==='email'){
+      res.innerHTML='<div style="font-size:13.5px">'+L71('এই ইমেইলে কোনো Call All অ্যাকাউন্ট নেই।','No Call All account with this email.')+'</div>'
+        +'<button class="btn-main" id="lkInv71" style="width:100%;margin-top:8px">✉️ '+L71('ইমেইলে আমন্ত্রণ পাঠান','Invite by email')+'</button>';
+      res.querySelector('#lkInv71').onclick=async function(){
+        var r=await srvFetch67('/api/invites',{method:'POST',body:JSON.stringify({emails:[String(v).trim().toLowerCase()]})});
+        if(r.status===200){ var it=(r.j.results||[])[0]||{}; toast(it.sendStatus==='sent'?'✉️ '+L71('আমন্ত্রণের ইমেইল পাঠানো হয়েছে','Invite email sent'):'✉️ '+L71('আমন্ত্রণ সংরক্ষিত হয়েছে — ইমেইল পাঠানো সম্পূর্ণ হলে যাবে','Invite saved — it will be emailed once sending is fully ready')); }
+        else toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status)));
+      };
+    } else {
+      res.innerHTML='<div style="font-size:13.5px;color:#c0392b">'+L71('পাওয়া যায়নি — আইডি/ইমেইল/ইউজারনেম ঠিকমতো লিখেছেন তো?','Not found — check the ID/email/username.')+'</div>';
+    }
+  };
+}
+try{
+  var addSheet71=document.querySelector('#addModal .sheet');
+  if(addSheet71&&!$('lookupBtn71')){
+    var b71=document.createElement('button'); b71.className='btn-ghost'; b71.id='lookupBtn71'; b71.style.width='100%'; b71.style.marginTop='8px';
+    b71.textContent='🆔 '+L71('আইডি / ইমেইল / ইউজারনেম দিয়ে যোগ করুন','Add by ID / email / username');
+    var nb71=$('nativeContactsBtn61');
+    if(nb71&&nb71.parentNode===addSheet71) addSheet71.insertBefore(b71, nb71.nextSibling); else addSheet71.appendChild(b71);
+    b71.onclick=function(){ lookupSheet71(); };
+    var hb71=document.createElement('button'); hb71.className='btn-ghost'; hb71.id='hubBtn71'; hb71.style.width='100%'; hb71.style.marginTop='8px';
+    hb71.textContent='👥 '+L71('কন্টাক্ট হাব — কে Call All-এ আছে','Contacts hub — who is on Call All');
+    addSheet71.insertBefore(hb71, b71.nextSibling);
+    hb71.onclick=function(){ try{ window.__v63.requestNativeContacts61(); }catch(e){ toast('📱 '+L71('কন্টাক্ট শুধু Android অ্যাপে পড়া যায়','Contacts can only be read in the Android app')); } };
+  }
+}catch(e){}
+
+/* ================= CONTACTS HUB ================= */
+function mergeRows71(rows){
+  var seen={}, out=[];
+  (rows||[]).forEach(function(r){
+    var phone=String(r.phone||''), email=String(r.email||'').trim().toLowerCase();
+    var canon=phone?normalizePhone71(phone):null;
+    var hash=canon?sha256hex71(canon):'';
+    var key=hash||(email?('e:'+email):'');
+    if(!key){ out.push({name:r.name||'',phone:phone,email:email,hash:''}); return; }
+    if(seen[key]){ var ex=seen[key]; if(!ex.email&&email) ex.email=email; if(!ex.name&&r.name) ex.name=r.name; if(!ex.phone&&phone) ex.phone=phone; return; }
+    var row={name:r.name||'',phone:phone,email:email,hash:hash};
+    seen[key]=row; out.push(row);
+  });
+  return out;
+}
+function groupContacts71(rows, matches){
+  matches=matches||{};
+  var g={matched:[],pending:[],invite:[],share:[]};
+  mergeRows71(rows).forEach(function(row){
+    var u=(row.hash&&matches[row.hash])||(row.email&&matches[row.email])||null;
+    if(u) g.matched.push({row:row,user:u});
+    else if(row.hash) g.pending.push(row);
+    else if(row.email) g.invite.push(row);
+    else g.share.push(row);
+  });
+  return g;
+}
+var hubRows71=[], hubGroups71=null;
+function hubRowHtml71(kind, ix, title, sub, btnLabel){
+  return '<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--brd,#eee)">'
+    +'<input type="checkbox" data-hub71="'+kind+'" value="'+ix+'" style="width:20px;height:20px;flex:0 0 auto">'
+    +'<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14.5px">'+esc(title)+'</div><div style="font-size:12.5px;color:var(--mut)">'+sub+'</div></div>'
+    +(btnLabel?'<button class="ctAdd61" data-hubact71="'+kind+'" data-ix71="'+ix+'">'+btnLabel+'</button>':'')
+    +'</div>';
+}
+function renderHubBody71(){
+  var body=$('hubBody71'); if(!body||!hubGroups71) return;
+  var g=hubGroups71, html='';
+  html+='<h4 style="margin:4px 0 2px">✅ '+L71('Call All-এ আছে','On Call All')+' ('+g.matched.length+')</h4>';
+  if(g.matched.length){
+    html+='<div style="display:flex;gap:8px;margin:4px 0"><button class="btn-sm" id="hubAllA71">'+L71('বাছাই করা সবাইকে অ্যাড করুন','Add all selected')+'</button></div>';
+    g.matched.forEach(function(m,ix){
+      var already=false; try{ already=!!contactByKey((m.user.contact||{}).key||''); }catch(e){}
+      html+=hubRowHtml71('A', ix, m.row.name||m.user.name||'', '🆔 '+(m.user.numId!=null?m.user.numId:'—')+(m.user.username?(' • @'+esc(m.user.username)):'')+' '+trustBadge71(m.user.numTrust||0), already?null:L71('অ্যাড','Add'));
+    });
+  } else html+='<p style="font-size:13px;color:var(--mut)">'+L71('এখনো কেউ মেলেনি।','No matches yet.')+'</p>';
+  html+='<h4 style="margin:14px 0 2px">⏳ '+L71('অপেক্ষমাণ যোগ','Pending add')+' ('+g.pending.length+')</h4>'
+    +'<p style="font-size:12.5px;color:var(--mut);margin:2px 0 6px">'+L71('এখনই যোগ করে রাখুন — তারা Call All-এ যোগ দিলেই স্বয়ংক্রিয়ভাবে আপনার কন্টাক্টে চলে আসবে। সার্ভারে যায় শুধু নম্বরের হ্যাশ; আসল নম্বর আপনার ফোনেই থাকে।','Add them now — the moment they join Call All they land in your contacts automatically. Only the number hash goes to the server; the raw number stays on your phone.')+'</p>';
+  if(g.pending.length){
+    html+='<div style="display:flex;gap:8px;margin:4px 0"><button class="btn-sm" id="hubAllB71">'+L71('বাছাই করা সবাইকে অপেক্ষমাণ করুন','Pend all selected')+'</button></div>';
+    g.pending.forEach(function(row,ix){ html+=hubRowHtml71('B', ix, row.name||row.phone, esc(row.phone), L71('অপেক্ষমাণ','Pend')); });
+  }
+  if(S.pendingAdds71.length){
+    html+='<h4 style="margin:14px 0 2px">🕐 '+L71('আমার অপেক্ষমাণ তালিকা','My pending list')+' ('+S.pendingAdds71.length+')</h4>';
+    S.pendingAdds71.forEach(function(p,ix){
+      html+='<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--brd,#eee)"><div style="flex:1"><div style="font-weight:600;font-size:14.5px">'+esc(p.name||p.phone)+'</div><div style="font-size:12.5px;color:var(--mut)">'+esc(p.phone||'')+' • '+L71('অপেক্ষমাণ','pending')+'</div></div><button class="ctAdd61" data-pendcancel71="'+ix+'" style="background:#999">'+L71('বাতিল','Cancel')+'</button></div>';
+    });
+  }
+  html+='<h4 style="margin:14px 0 2px">✉️ '+L71('ইমেইল আমন্ত্রণ','Email invite')+' ('+g.invite.length+')</h4>';
+  if(g.invite.length){
+    html+='<div style="display:flex;gap:8px;margin:4px 0"><button class="btn-sm" id="hubAllC71">'+L71('বাছাই করা সবাইকে আমন্ত্রণ পাঠান','Invite all selected')+'</button></div>';
+    g.invite.forEach(function(row,ix){ html+=hubRowHtml71('C', ix, row.name||row.email, esc(row.email), L71('আমন্ত্রণ','Invite')); });
+    html+='<div id="hubInvRes71" style="font-size:12.5px;margin-top:6px"></div>';
+  } else html+='<p style="font-size:13px;color:var(--mut)">'+L71('ইমেইলসহ কেউ বাকি নেই।','No one left with an email.')+'</p>';
+  if(g.share.length){
+    html+='<h4 style="margin:14px 0 2px">📤 '+L71('শেয়ার করে আমন্ত্রণ','Invite by sharing')+' ('+g.share.length+')</h4>';
+    g.share.forEach(function(row,ix){
+      html+='<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--brd,#eee)"><div style="flex:1"><div style="font-weight:600;font-size:14.5px">'+esc(row.name||'—')+'</div><div style="font-size:12.5px;color:var(--mut)">'+esc(row.phone||row.email||'')+'</div></div><button class="ctAdd61" data-share71="'+ix+'">'+L71('শেয়ার','Share')+'</button></div>';
+    });
+  }
+  html+='<p style="font-size:11.5px;color:var(--mut);margin-top:14px">🔒 '+L71('কন্টাক্ট তথ্য আপনার ডিভাইসেই থাকে — সার্ভারে যায় শুধু হুবহু-মিল খোঁজার হ্যাশ/ইমেইল, আর যাদের আপনি নিজে বেছে আমন্ত্রণ পাঠান তাদের ইমেইল।','Contact data stays on your device — the server only receives hashes/emails for exact-match lookup, plus the emails of people you explicitly choose to invite.')+'</p>';
+  body.innerHTML=html;
+  wireHub71();
+}
+function hubChecked71(kind){
+  var out=[];
+  document.querySelectorAll('input[data-hub71="'+kind+'"]:checked').forEach(function(cb){ out.push(parseInt(cb.value,10)); });
+  return out;
+}
+function wireHub71(){
+  var g=hubGroups71; if(!g) return;
+  document.querySelectorAll('[data-hubact71]').forEach(function(b){
+    b.onclick=async function(){
+      var kind=b.getAttribute('data-hubact71'), ix=parseInt(b.getAttribute('data-ix71'),10);
+      if(kind==='A'){ driveAdd71(g.matched[ix].user); }
+      else if(kind==='B'){ await pendRows71([g.pending[ix]]); renderHubBody71(); }
+      else if(kind==='C'){ await inviteRows71([g.invite[ix]]); }
+    };
+  });
+  var allA=$('hubAllA71'); if(allA) allA.onclick=function(){
+    var ixs=hubChecked71('A'); if(!ixs.length){ toast(L71('আগে বাছুন','Select first')); return; }
+    var n=0; ixs.forEach(function(ix){ if(materialize71(g.matched[ix].user,'hub')) n++; });
+    save(); try{ renderAll(); }catch(e){}
+    toast('✅ '+n+' '+L71('জন যোগ হয়েছে','added')); renderHubBody71();
+  };
+  var allB=$('hubAllB71'); if(allB) allB.onclick=async function(){
+    var ixs=hubChecked71('B'); if(!ixs.length){ toast(L71('আগে বাছুন','Select first')); return; }
+    await pendRows71(ixs.map(function(ix){ return g.pending[ix]; })); renderHubBody71();
+  };
+  var allC=$('hubAllC71'); if(allC) allC.onclick=async function(){
+    var ixs=hubChecked71('C'); if(!ixs.length){ toast(L71('আগে বাছুন','Select first')); return; }
+    await inviteRows71(ixs.map(function(ix){ return g.invite[ix]; }));
+  };
+  document.querySelectorAll('[data-pendcancel71]').forEach(function(b){
+    b.onclick=async function(){
+      var ix=parseInt(b.getAttribute('data-pendcancel71'),10), p=S.pendingAdds71[ix]; if(!p) return;
+      await srvFetch67('/api/pending-adds',{method:'DELETE',body:JSON.stringify({numberHash:p.hash})});
+      S.pendingAdds71.splice(ix,1); save(); toast(L71('অপেক্ষমাণ বাতিল হয়েছে','Pending add cancelled')); renderHubBody71();
+    };
+  });
+  document.querySelectorAll('[data-share71]').forEach(function(b){
+    b.onclick=function(){ shareInvite71(); };
+  });
+}
+async function pendRows71(rows){
+  var hashes=rows.map(function(r){ return r.hash; }).filter(Boolean);
+  if(!hashes.length) return {ok:0};
+  var r=await srvFetch67('/api/pending-adds',{method:'POST',body:JSON.stringify({numberHashes:hashes})});
+  if(r.status!==200){ toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status))); return {ok:0}; }
+  var byHash={}; rows.forEach(function(row){ byHash[row.hash]=row; });
+  var okN=0, memberN=0;
+  (r.j.results||[]).forEach(function(it){
+    var row=byHash[it.numberHash]; if(!row) return;
+    if(it.status==='pending'||it.status==='already_pending'){
+      if(!S.pendingAdds71.some(function(p){ return p.hash===it.numberHash; })) S.pendingAdds71.push({name:row.name||'',phone:row.phone||'',hash:it.numberHash,ts:Date.now()});
+      okN++;
+    } else if(it.status==='already_member'){ memberN++; if(it.user) materialize71(it.user,'hub'); }
+  });
+  save();
+  toast('⏳ '+okN+' '+L71('জন অপেক্ষমাণ হয়েছে','now pending')+(memberN?(' • '+memberN+' '+L71('জন ইতিমধ্যে Call All-এ আছেন','already on Call All')):''));
+  return {ok:okN};
+}
+async function inviteRows71(rows){
+  var emails=rows.map(function(r){ return r.email; }).filter(Boolean);
+  if(!emails.length) return;
+  var r=await srvFetch67('/api/invites',{method:'POST',body:JSON.stringify({emails:emails})});
+  var host=$('hubInvRes71');
+  if(r.status!==200){ toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status))); return; }
+  var lines=(r.j.results||[]).map(function(it){
+    var st=it.status==='has_account'?L71('ইতিমধ্যে অ্যাকাউন্ট আছে','already has an account')
+      : it.status==='self'?L71('এটি আপনার নিজের ইমেইল','this is your own email')
+      : it.status==='already_invited'?L71('আগেই আমন্ত্রণ পাঠানো হয়েছে','already invited')
+      : (it.sendStatus==='sent'?L71('ইমেইল পাঠানো হয়েছে','email sent'):L71('আমন্ত্রণ সংরক্ষিত — পাঠানো সম্পূর্ণ হলে যাবে','invite saved — will send when sending is ready'));
+    return '<div>'+esc(it.email)+': '+st+'</div>';
+  });
+  if(host) host.innerHTML=lines.join('');
+  toast('✉️ '+L71('আমন্ত্রণের কাজ শেষ','Invites processed'));
+}
+function shareInvite71(){
+  var idPart=(myMe71&&myMe71.numId!=null)?(' '+L71('আমার Call All আইডি','My Call All ID')+': '+myMe71.numId):'';
+  var txt=L71('আমি Call All-এ আছি — ফ্রি অডিও/ভিডিও কল আর মেসেজের জন্য যোগ দিন: ','I am on Call All — join for free audio/video calls and messages: ')+'https://callchat-grmc.onrender.com'+idPart;
+  if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
+  else copyText71(txt, '📋 '+L71('আমন্ত্রণের লেখা কপি হয়েছে — আপনার মেসেজিং অ্যাপে পেস্ট করে পাঠান (আমরা পাঠাইনি)','Invite text copied — paste it in your own messaging app (we did not send it)'));
+}
+async function renderHub71(rows){
+  hubRows71=rows||[];
+  var ovf=ov71(); if(!ovf) return;
+  ovf('hubOv71','👥 '+L71('কন্টাক্ট হাব','Contacts hub'),'<div id="hubBody71"><p style="color:var(--mut)">'+L71('মেলানো হচ্ছে…','Matching…')+'</p></div>');
+  var merged=mergeRows71(hubRows71);
+  var hashes=merged.map(function(r){ return r.hash; }).filter(Boolean).slice(0,500);
+  var emails=merged.map(function(r){ return r.email; }).filter(Boolean).slice(0,200);
+  var matches={};
+  if(srvToken67()){
+    var r=await srvFetch67('/api/lookup/batch',{method:'POST',body:JSON.stringify({hashes:hashes,emails:emails})});
+    if(r.status===200) matches=r.j.matches||{};
+  }
+  hubGroups71=groupContacts71(hubRows71, matches);
+  renderHubBody71();
+}
+/* Route native contacts to the hub when logged in; else the v6.1 panel. */
+try{
+  var __origOnNat71=window.__onNativeContacts;
+  window.__onNativeContacts=function(json){
+    var arr=null;
+    try{ arr=(typeof json==='string')?JSON.parse(json):json; }catch(e){ arr=null; }
+    if(arr&&arr.length&&srvToken67()){ renderHub71(arr); return; }
+    if(typeof __origOnNat71==='function') return __origOnNat71.apply(this,arguments);
+  };
+}catch(e){}
+
+/* ================= AUTO-CONNECT / INVITE SYNC ================= */
+var syncBusy71=false;
+async function removeConn71(partnerUserId, blockKey){
+  await srvFetch67('/api/connections/remove',{method:'POST',body:JSON.stringify({partnerUserId:partnerUserId})});
+  S.contacts=S.contacts.filter(function(c){ return !(c.via71&&c.srvId71===partnerUserId); });
+  if(blockKey){ if(!S.blocked.includes(blockKey)) S.blocked.push(blockKey); }
+  save(); try{ renderAll(); }catch(e){}
+}
+async function syncSocial71(){
+  if(syncBusy71||!srvToken67()) return;
+  syncBusy71=true;
+  try{
+    var changed=false;
+    var rc=await srvFetch67('/api/connections',{method:'GET'});
+    var conns=(rc.status===200&&rc.j.connections)||[];
+    var unseen=conns.filter(function(c){ return !c.seen&&!S.socialSeen71.includes(c.id); });
+    conns.forEach(function(c){
+      if(materialize71(c.partner, c.via)) changed=true;
+      if(c.numberHash){ var ix=S.pendingAdds71.findIndex(function(p){ return p.hash===c.numberHash; }); if(ix>=0){ S.pendingAdds71.splice(ix,1); changed=true; } }
+    });
+    var ra=await srvFetch67('/api/invites/accepted',{method:'GET'});
+    var acc=(ra.status===200&&ra.j.accepted)||[];
+    if(acc.length){
+      acc.forEach(function(a){ if(materialize71(a.user,'invite')) changed=true; });
+      await srvFetch67('/api/invites/ack',{method:'POST',body:JSON.stringify({ids:acc.map(function(a){ return a.id; })})});
+    }
+    var ri=await srvFetch67('/api/invites/incoming',{method:'GET'});
+    var incoming=(ri.status===200&&ri.j.invites)||[];
+    if(changed){ save(); try{ renderAll(); }catch(e){} }
+    var joinedNew=unseen.filter(function(c){ return c.role==='joined'; });
+    var adderNew=unseen.filter(function(c){ return c.role==='adder'; });
+    if(adderNew.length&&!joinedNew.length&&!incoming.length){
+      toast('🎉 '+adderNew.map(function(c){ return (c.partner&&c.partner.name)||''; }).join(', ')+' '+L71('Call All-এ যোগ দিয়েছেন — স্বয়ংক্রিয়ভাবে যুক্ত হয়েছে','joined Call All — auto-connected'));
+    }
+    if(joinedNew.length||incoming.length||adderNew.length){
+      var ovf=ov71();
+      if(ovf){
+        var html='';
+        joinedNew.forEach(function(c){
+          var p=c.partner||{};
+          html+='<div style="border:1.5px solid var(--brd,#ddd);border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="font-size:14px">'+L71('আপনার নম্বর যাদের কন্টাক্টে ছিল: ','Your number was in the contacts of: ')+'<b>'+esc(p.name||'')+'</b>'+L71('-এর সঙ্গে আপনি যুক্ত হয়েছেন',' — you are now connected')+' '+trustBadge71(p.numTrust||0)+'</div>'
+            +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm ghost" data-soc71="remove" data-pid71="'+esc(c.partnerUserId)+'" data-key71="'+esc((p.contact||{}).key||'')+'">'+L71('সরান','Remove')+'</button><button class="btn-sm ghost" style="color:#c0392b" data-soc71="block" data-pid71="'+esc(c.partnerUserId)+'" data-key71="'+esc((p.contact||{}).key||'')+'">'+L71('ব্লক করুন','Block')+'</button></div></div>';
+        });
+        adderNew.forEach(function(c){
+          var p=c.partner||{};
+          html+='<div style="font-size:14px;padding:6px 2px">🎉 '+L71('আপনার কন্টাক্টের ','Your contact ')+'<b>'+esc(p.name||'')+'</b>'+L71(' Call All-এ যোগ দিয়েছেন — স্বয়ংক্রিয়ভাবে যুক্ত হয়েছে',' joined Call All — auto-connected')+'</div>';
+        });
+        incoming.forEach(function(inv){
+          var f=inv.from||{};
+          html+='<div style="border:1.5px solid var(--brd,#ddd);border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="font-size:14px">'+L71('আপনি যোগ দেওয়ার আগেই ','Before you joined, ')+'<b>'+esc(f.name||'')+'</b>'+L71(' আপনাকে আমন্ত্রণ জানিয়েছিলেন',' had invited you')+' '+trustBadge71(f.numTrust||0)+'</div>'
+            +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-sm" data-inv71="accept" data-id71="'+esc(inv.id)+'">'+L71('গ্রহণ করুন','Accept')+'</button><button class="btn-sm ghost" data-inv71="decline" data-id71="'+esc(inv.id)+'">'+L71('না ধন্যবাদ','Decline')+'</button></div></div>';
+        });
+        var ov=ovf('socialOv71','🔔 '+L71('নতুন সংযোগ','New connections'),html);
+        ov.querySelectorAll('[data-soc71]').forEach(function(b){
+          b.onclick=async function(){
+            await removeConn71(b.getAttribute('data-pid71'), b.getAttribute('data-soc71')==='block'?b.getAttribute('data-key71'):null);
+            toast(b.getAttribute('data-soc71')==='block'?'🚫 '+L71('ব্লক করা হয়েছে','Blocked'):'🗑️ '+L71('সরানো হয়েছে','Removed'));
+            b.closest('div').style.opacity='0.4'; b.disabled=true;
+          };
+        });
+        ov.querySelectorAll('[data-inv71]').forEach(function(b){
+          b.onclick=async function(){
+            var r=await srvFetch67('/api/invites/respond',{method:'POST',body:JSON.stringify({id:b.getAttribute('data-id71'),accept:b.getAttribute('data-inv71')==='accept'})});
+            if(r.status===200&&r.j.connected&&r.j.user){ materialize71(r.j.user,'invite'); save(); try{ renderAll(); }catch(e){} toast('✅ '+L71('যুক্ত হয়েছেন','Connected')); }
+            else if(r.status===200) toast(L71('আমন্ত্রণ বাতিল করা হয়েছে','Invite declined'));
+            else toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status)));
+            b.closest('div').style.opacity='0.4'; b.disabled=true;
+          };
+        });
+      }
+    }
+    if(unseen.length){
+      unseen.forEach(function(c){ if(!S.socialSeen71.includes(c.id)) S.socialSeen71.push(c.id); });
+      if(S.socialSeen71.length>300) S.socialSeen71=S.socialSeen71.slice(-300);
+      save();
+      await srvFetch67('/api/connections/seen',{method:'POST',body:JSON.stringify({ids:unseen.map(function(c){ return c.id; })})});
+    }
+    try{ myDisputesAt71=0; if($('page-profile')&&$('page-profile').classList.contains('open')) renderProf71(); }catch(e){}
+  }catch(e){}
+  syncBusy71=false;
+}
+try{
+  var __ss71=srvStore67;
+  srvStore67=function(j){ var r=__ss71.apply(this,arguments); setTimeout(function(){ syncSocial71(); },900); return r; };
+}catch(e){}
+setTimeout(function(){ try{ syncSocial71(); }catch(e){} },3500);
+setInterval(function(){ try{ syncSocial71(); }catch(e){} },90000);
+
+/* Privacy-policy link in the Settings > About card (real user-facing link). */
+function addPrivacyLink71(){
+  var about=$('aboutCard64'); if(!about||$('privacyLink71')) return;
+  var p=document.createElement('p');
+  p.style.cssText='font-size:12.5px;margin:8px 0 0';
+  p.innerHTML='<a id="privacyLink71" href="/privacy.html" target="_blank" rel="noopener" style="color:var(--acc,#356AE6);font-weight:700">🔒 '+L71('গোপনীয়তা নীতি','Privacy Policy')+'</a>';
+  about.appendChild(p);
+}
+setInterval(function(){ try{ addPrivacyLink71(); }catch(e){} },2500);
+
+window.__v71={sha256hex:sha256hex71,normalizePhone:normalizePhone71,hashPhone:hashPhone71,trustBadge:trustBadge71,addByLookup:addByLookup71,driveAdd:driveAdd71,mergeRows:mergeRows71,groupContacts:groupContacts71,renderHub:renderHub71,syncSocial:syncSocial71,renderProf:renderProf71,materialize:materialize71,pendRows:pendRows71,setPhone:setPhone71};
 })();
 </script>
 

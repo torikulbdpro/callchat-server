@@ -57,7 +57,8 @@ class ApiError extends Error {
 }
 function publicUser(u, onlineMap) {
   return {
-    id: u.id, ccid: u.ccid, name: u.name,
+    id: u.id, ccid: u.ccid, name: u.name, numId: typeof u.numId === 'number' ? u.numId : null,
+    numTrust: typeof u.numTrust === 'number' ? u.numTrust : 0,
     username: u.username || '', email: u.email || '',
     phoneLast4: u.phone ? u.phone.slice(-4) : '',
     hasPhone: !!u.phone,
@@ -68,7 +69,11 @@ function publicUser(u, onlineMap) {
 }
 function contactInfo(u) {
   // What a peer needs to open a 1-1 chat / call with this user (client key scheme).
-  return { key: 'u:' + (u.username || u.ccid.toLowerCase()), name: u.name, username: u.username || '', ccid: u.ccid, userId: u.id };
+  return { key: 'u:' + (u.username || u.ccid.toLowerCase()), name: u.name, username: u.username || '', ccid: u.ccid, userId: u.id, numId: typeof u.numId === 'number' ? u.numId : null };
+}
+/* v7.1: the directory view of a user - never carries email or phone. */
+function directoryUser(u) {
+  return { name: u.name, numId: typeof u.numId === 'number' ? u.numId : null, numTrust: typeof u.numTrust === 'number' ? u.numTrust : 0, username: u.username || '', ccid: u.ccid, contact: contactInfo(u) };
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -418,6 +423,416 @@ async function handleSetEmail(req, res) {
   sendJson(res, 200, { user: publicUser(user, clients) });
 }
 
+/* ================= v7.1: numeric ID directory, phone claim + pending adds,
+ * email invites, connections, number disputes =================
+ * Privacy model: pending adds are keyed by the SHA-256 HASH of the
+ * canonical number - raw contact numbers never reach the server. A profile
+ * number is a self-declared, UNVERIFIED claim ("যাচাই ছাড়া দাবি"): it is a
+ * discovery aid only and never a login credential (login stays
+ * email+password). One account per number; disputes resolve conflicts. */
+const HASH_RE = /^[0-9a-f]{64}$/;
+const APP_LINK = 'https://callchat-grmc.onrender.com';
+const DISPUTE_WINDOW_MS = 7 * 24 * 3600 * 1000;
+const DISPUTE_DORMANT_MS = 90 * 24 * 3600 * 1000;
+
+/* Complete every pending add waiting on this user's number: the adder and
+ * this user become connected both ways. Paused while the number is flagged
+ * disputed (defended) - neither side gains auto-connections from it. */
+async function matchPendingFor(user) {
+  const made = [];
+  if (!user.phoneHash || user.phoneDisputed) return made;
+  const waiting = store.consumePendingForHash(user.phoneHash);
+  for (const p of waiting) {
+    if (p.adderId === user.id) continue;
+    const adder = store.findUserById(p.adderId);
+    if (!adder) continue;
+    const conn = await store.addConnection({
+      id: auth.newId('con_'), aId: adder.id, bId: user.id, via: 'pending',
+      numberHash: user.phoneHash, createdAt: Date.now(), aSeen: false, bSeen: false
+    });
+    if (conn) made.push(adder);
+  }
+  if (waiting.length) await store.save();
+  return made;
+}
+
+/* Move a disputed number from holder to claimant, then run the pending-add
+ * match for the new holder (adds waiting on that number now complete). */
+async function transferNumber(dispute, newState) {
+  const holder = store.findUserById(dispute.holderId);
+  const claimant = store.findUserById(dispute.claimantId);
+  dispute.state = newState; dispute.resolvedAt = Date.now();
+  if (holder && holder.phoneHash === dispute.numberHash) {
+    holder.phone = ''; holder.phoneHash = ''; holder.phoneDisputed = false; holder.numTrust = 0;
+  }
+  if (claimant) {
+    claimant.phone = dispute.canonDigits; claimant.phoneHash = dispute.numberHash; claimant.phoneDisputed = false;
+  }
+  await store.save();
+  if (claimant) await matchPendingFor(claimant);
+  return dispute;
+}
+
+/* Lazy sweep: open disputes whose 7-day window has passed transfer
+ * automatically. Runs whenever disputes are read or a phone is set. */
+async function sweepDisputes() {
+  const now = Date.now();
+  for (const d of store.openDisputes()) {
+    if (d.deadlineAt && d.deadlineAt <= now) await transferNumber(d, 'transferred');
+  }
+}
+
+/* Profile: set/change the mobile number (self-declared, unverified). */
+async function handleSetPhone(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const raw = String(b.phone || '').trim();
+  if (!raw) { // clearing the number is always allowed
+    await store.setUserPhone(user, null);
+    return sendJson(res, 200, { user: publicUser(user, clients), autoConnected: [] });
+  }
+  const canon = auth.canonPhone(raw);
+  if (!canon) throw new ApiError(400, 'bad_phone', 'সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)');
+  const holder = store.findUserByPhoneHash(auth.phoneHash(canon));
+  if (holder && holder.id !== user.id) {
+    // Not a dead end: the claimant may file a dispute (see /api/disputes).
+    throw new ApiError(409, 'phone_taken', 'এই নম্বরটি অন্য একটি অ্যাকাউন্টে বসানো আছে (যাচাই ছাড়া দাবি)। নম্বরটি আপনার হলে দাবি পাঠাতে পারেন।');
+  }
+  await sweepDisputes();
+  await store.setUserPhone(user, canon);
+  // v7.1b Level 1: the number came from the SIM hint picker (native bridge)
+  // - the user could not type it, so it is marked "সিম-যাচাই". (Setting a
+  // CHANGED number already reset the level to 0 inside setUserPhone.)
+  if (b.simHint === true && (user.numTrust || 0) < 1) { user.numTrust = 1; await store.save(); }
+  const made = await matchPendingFor(user);
+  sendJson(res, 200, { user: publicUser(user, clients), autoConnected: made.map(u => directoryUser(u)) });
+}
+
+/* Directory lookup - exact match only, by numeric ID / email / username /
+ * phone. The response never carries the target's email or phone. */
+async function handleLookup(req, res, url) {
+  await requireAuth(req);
+  const by = String(url.searchParams.get('by') || '');
+  const value = String(url.searchParams.get('value') || '').trim();
+  let target = null;
+  if (by === 'id') target = store.findUserByNumId(value);
+  else if (by === 'email') target = store.findUserByEmail(value.toLowerCase());
+  else if (by === 'username') target = store.findUserByUsername(value.replace(/^@/, '').toLowerCase());
+  else if (by === 'phone') { const c = auth.canonPhone(value); target = c ? store.findUserByPhoneHash(auth.phoneHash(c)) : null; }
+  else throw new ApiError(400, 'bad_by', 'by must be id, email, username or phone');
+  if (!target) return sendJson(res, 404, { found: false });
+  sendJson(res, 200, { found: true, user: directoryUser(target) });
+}
+
+/* Batch match for the contacts hub: number hashes (privacy-preserving) and
+ * exact emails. Returns only the entries that match a registered account. */
+async function handleLookupBatch(req, res) {
+  await requireAuth(req);
+  const b = await readBody(req);
+  const hashes = Array.isArray(b.hashes) ? b.hashes.slice(0, 500) : [];
+  const emails = Array.isArray(b.emails) ? b.emails.slice(0, 200) : [];
+  const matches = {};
+  for (const h of hashes) {
+    if (!HASH_RE.test(String(h || ''))) continue;
+    const u = store.findUserByPhoneHash(String(h));
+    if (u) matches[String(h)] = directoryUser(u);
+  }
+  for (const e of emails) {
+    const em = String(e || '').trim().toLowerCase();
+    if (!auth.EMAIL_RE.test(em)) continue;
+    const u = store.findUserByEmail(em);
+    if (u) matches[em] = directoryUser(u);
+  }
+  sendJson(res, 200, { matches });
+}
+
+/* ---- email invites (optional accelerator; the record works even when
+ * the email itself cannot be sent yet) ---- */
+async function handleInvitesCreate(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const emails = (Array.isArray(b.emails) ? b.emails : []).map(e => String(e || '').trim().toLowerCase()).filter(e => auth.EMAIL_RE.test(e)).slice(0, 50);
+  if (!emails.length) throw new ApiError(400, 'bad_email', 'কমপক্ষে একটি সঠিক ইমেইল দিন');
+  if (store.invitesCreatedSince(user.id, Date.now() - 24 * 3600 * 1000) + emails.length > 100) {
+    throw new ApiError(429, 'too_many', 'আজকের আমন্ত্রণের সীমা শেষ — আগামীকাল আবার চেষ্টা করুন');
+  }
+  const results = [];
+  for (const email of emails) {
+    if (user.email && email === user.email) { results.push({ email, status: 'self' }); continue; }
+    const existing = store.findUserByEmail(email);
+    if (existing) { results.push({ email, status: 'has_account', user: directoryUser(existing) }); continue; }
+    if (store.findPendingInvite(user.id, email)) { results.push({ email, status: 'already_invited' }); continue; }
+    const inv = { id: auth.newId('inv_'), fromId: user.id, email, createdAt: Date.now(), status: 'pending', sendStatus: 'no_transport', respondedAt: 0, ackByInviter: false };
+    if (mailer.configured()) {
+      try {
+        await mailer.sendMail({
+          to: email,
+          subject: 'Call All (কল অল) — ' + user.name + ' আপনাকে আমন্ত্রণ জানিয়েছেন',
+          text: user.name + ' আপনাকে Call All (কল অল) অ্যাপে আমন্ত্রণ জানিয়েছেন।\n' +
+            'Call All — ফ্রি কল ও মেসেজের অ্যাপ। যোগ দিন: ' + APP_LINK + '\n' +
+            'যোগ দেওয়ার পর ' + user.name + '-এর সঙ্গে আপনি স্বয়ংক্রিয়ভাবে যুক্ত হবেন (আপনার সম্মতিতে)।'
+        });
+        inv.sendStatus = 'sent';
+      } catch (e) { inv.sendStatus = 'queued'; console.error('[invite] send failed:', e.message); }
+    }
+    await store.addInvite(inv);
+    results.push({ email, status: 'invited', sendStatus: inv.sendStatus });
+  }
+  sendJson(res, 200, { results });
+}
+
+async function handleInvitesIncoming(req, res) {
+  const { user } = await requireAuth(req);
+  if (!user.email) return sendJson(res, 200, { invites: [] });
+  const list = store.invitesForEmail(user.email).map(inv => {
+    const from = store.findUserById(inv.fromId);
+    return from ? { id: inv.id, createdAt: inv.createdAt, from: directoryUser(from) } : null;
+  }).filter(Boolean);
+  sendJson(res, 200, { invites: list });
+}
+
+async function handleInvitesRespond(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const inv = store.findInvite(String(b.id || ''));
+  if (!inv || inv.status !== 'pending' || !user.email || inv.email !== user.email) throw new ApiError(404, 'not_found', 'আমন্ত্রণটি পাওয়া যায়নি');
+  inv.status = b.accept ? 'accepted' : 'declined';
+  inv.respondedAt = Date.now();
+  let connection = null;
+  if (b.accept) {
+    connection = await store.addConnection({ id: auth.newId('con_'), aId: inv.fromId, bId: user.id, via: 'invite', numberHash: '', createdAt: Date.now(), aSeen: false, bSeen: true });
+  }
+  await store.save();
+  const from = store.findUserById(inv.fromId);
+  sendJson(res, 200, { ok: true, connected: !!connection, user: from ? directoryUser(from) : null });
+}
+
+async function handleInvitesAccepted(req, res) {
+  const { user } = await requireAuth(req);
+  const list = store.invitesAcceptedFor(user.id).map(inv => {
+    const other = store.findUserByEmail(inv.email);
+    return other ? { id: inv.id, createdAt: inv.respondedAt || inv.createdAt, user: directoryUser(other) } : null;
+  }).filter(Boolean);
+  sendJson(res, 200, { accepted: list });
+}
+
+async function handleInvitesAck(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const ids = Array.isArray(b.ids) ? b.ids : [];
+  let changed = false;
+  for (const id of ids) { const inv = store.findInvite(String(id)); if (inv && inv.fromId === user.id && !inv.ackByInviter) { inv.ackByInviter = true; changed = true; } }
+  if (changed) await store.save();
+  sendJson(res, 200, { ok: true });
+}
+
+/* ---- pending adds (hash only) ---- */
+async function handlePendingAdd(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const list = Array.isArray(b.numberHashes) ? b.numberHashes : (b.numberHash ? [b.numberHash] : []);
+  const results = [];
+  for (const raw of list.slice(0, 500)) {
+    const h = String(raw || '').toLowerCase();
+    if (!HASH_RE.test(h)) { results.push({ numberHash: h, status: 'bad_hash' }); continue; }
+    if (user.phoneHash && h === user.phoneHash) { results.push({ numberHash: h, status: 'self' }); continue; }
+    const member = store.findUserByPhoneHash(h);
+    if (member) { results.push({ numberHash: h, status: 'already_member', user: directoryUser(member) }); continue; }
+    const added = await store.addPendingAdd(user.id, h);
+    results.push({ numberHash: h, status: added ? 'pending' : 'already_pending' });
+  }
+  sendJson(res, 200, { results });
+}
+
+async function handlePendingList(req, res) {
+  const { user } = await requireAuth(req);
+  sendJson(res, 200, { pending: store.pendingAddsByUser(user.id).map(p => ({ numberHash: p.numberHash, createdAt: p.createdAt })) });
+}
+
+async function handlePendingDelete(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  await store.removePendingAdd(user.id, String(b.numberHash || '').toLowerCase());
+  sendJson(res, 200, { ok: true });
+}
+
+/* ---- connections ---- */
+async function handleConnectionsList(req, res) {
+  const { user } = await requireAuth(req);
+  const list = store.connectionsForUser(user.id).map(c => {
+    const iAmAdder = c.aId === user.id;
+    const partner = store.findUserById(iAmAdder ? c.bId : c.aId);
+    if (!partner) return null;
+    return {
+      id: c.id, via: c.via, createdAt: c.createdAt, numberHash: c.numberHash || '',
+      role: iAmAdder ? 'adder' : 'joined',
+      seen: iAmAdder ? !!c.aSeen : !!c.bSeen,
+      partner: directoryUser(partner), partnerUserId: partner.id
+    };
+  }).filter(Boolean);
+  sendJson(res, 200, { connections: list });
+}
+
+async function handleConnectionsSeen(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const ids = Array.isArray(b.ids) ? b.ids : [];
+  let changed = false;
+  for (const c of store.connectionsForUser(user.id)) {
+    if (!ids.includes(c.id)) continue;
+    if (c.aId === user.id && !c.aSeen) { c.aSeen = true; changed = true; }
+    if (c.bId === user.id && !c.bSeen) { c.bSeen = true; changed = true; }
+  }
+  if (changed) await store.save();
+  sendJson(res, 200, { ok: true });
+}
+
+async function handleConnectionsRemove(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const other = store.findUserById(String(b.userId || ''));
+  if (!other) throw new ApiError(404, 'not_found', 'ব্যবহারকারী পাওয়া যায়নি');
+  await store.removeConnectionBetween(user.id, other.id);
+  await store.removePendingBetween(user, other);
+  sendJson(res, 200, { ok: true });
+}
+
+/* ---- number disputes ---- */
+async function handleDisputeFile(req, res) {
+  const { user } = await requireAuth(req);
+  if (Date.now() - (user.createdAt || 0) < 24 * 3600 * 1000) {
+    throw new ApiError(403, 'too_new', 'দাবি পাঠাতে অ্যাকাউন্টের বয়স কমপক্ষে ২৪ ঘণ্টা হতে হবে');
+  }
+  if (store.disputesFiledSince(user.id, Date.now() - 30 * 24 * 3600 * 1000) >= 3) {
+    throw new ApiError(429, 'too_many', 'আপনি গত ৩০ দিনে সর্বোচ্চ ৩টি দাবি পাঠিয়েছেন — পরে আবার চেষ্টা করুন');
+  }
+  const b = await readBody(req);
+  const canon = auth.canonPhone(String(b.phone || ''));
+  if (!canon) throw new ApiError(400, 'bad_phone', 'সঠিক মোবাইল নম্বর দিন');
+  const hash = auth.phoneHash(canon);
+  const holder = store.findUserByPhoneHash(hash);
+  if (!holder) throw new ApiError(404, 'not_claimed', 'এই নম্বরটি এখন কারো অ্যাকাউন্টে বসানো নেই — সরাসরি বসাতে পারেন');
+  if (holder.id === user.id) throw new ApiError(400, 'self', 'নম্বরটি আপনার অ্যাকাউন্টেই আছে');
+  if (store.openDisputeForHash(hash)) throw new ApiError(409, 'already_open', 'এই নম্বর নিয়ে ইতিমধ্যে একটি দাবি চলমান আছে');
+  const dispute = {
+    id: auth.newId('dsp_'), numberHash: hash, canonDigits: canon.slice(1),
+    claimantId: user.id, holderId: holder.id, state: 'open',
+    createdAt: Date.now(), deadlineAt: Date.now() + DISPUTE_WINDOW_MS, resolvedAt: 0
+  };
+  await store.addDispute(dispute);
+  // v7.1b trust priority: a claimant verified at Level >=1 (SIM / WhatsApp)
+  // against a Level-0 holder wins INSTANTLY - no 7-day wait.
+  if ((user.numTrust || 0) >= 1 && (holder.numTrust || 0) === 0) {
+    await transferNumber(dispute, 'transferred');
+    return sendJson(res, 200, { dispute: disputeView(dispute, user), transferred: true, reason: 'trust' });
+  }
+  // Dormancy fast-path: a holder inactive for 90+ days loses the number now.
+  if (Date.now() - (holder.lastSeen || 0) > DISPUTE_DORMANT_MS) {
+    await transferNumber(dispute, 'transferred');
+    return sendJson(res, 200, { dispute: disputeView(dispute, user), transferred: true });
+  }
+  sendJson(res, 200, { dispute: disputeView(dispute, user), transferred: false });
+}
+
+function disputeView(d, me) {
+  const other = store.findUserById(d.claimantId === me.id ? d.holderId : d.claimantId);
+  return {
+    id: d.id, state: d.state, createdAt: d.createdAt, deadlineAt: d.deadlineAt, resolvedAt: d.resolvedAt || 0,
+    role: d.claimantId === me.id ? 'claimant' : 'holder',
+    otherName: other ? other.name : '', otherNumId: other && typeof other.numId === 'number' ? other.numId : null,
+    numberLast4: d.canonDigits ? d.canonDigits.slice(-4) : ''
+  };
+}
+
+async function handleDisputeMine(req, res) {
+  const { user } = await requireAuth(req);
+  await sweepDisputes();
+  const list = store.disputesForUser(user.id).slice().sort((a, b) => b.createdAt - a.createdAt).map(d => disputeView(d, user));
+  sendJson(res, 200, { disputes: list, myPhoneDisputed: !!user.phoneDisputed });
+}
+
+async function handleDisputeRespond(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const d = store.findDispute(String(b.id || ''));
+  if (!d || d.holderId !== user.id || d.state !== 'open') throw new ApiError(404, 'not_found', 'দাবিটি পাওয়া যায়নি বা ইতিমধ্যে নিষ্পত্তি হয়েছে');
+  if (b.action === 'release') {
+    await transferNumber(d, 'released');
+  } else if (b.action === 'defend') {
+    d.state = 'defended'; d.resolvedAt = Date.now();
+    const holder = store.findUserById(d.holderId);
+    if (holder && holder.phoneHash === d.numberHash) holder.phoneDisputed = true; // auto-connect via this number pauses
+    await store.save();
+  } else {
+    throw new ApiError(400, 'bad_action', 'action must be defend or release');
+  }
+  sendJson(res, 200, { dispute: disputeView(d, user) });
+}
+
+/* ---- v7.1b: number trust levels - WhatsApp verification (Level 2) ----
+ * Flow: the user requests a one-time code bound to (user, claimed number);
+ * the app opens a wa.me deep link to the official Call All WhatsApp number
+ * with the code prefilled; the user sends it FROM the claimed number's
+ * WhatsApp. An admin then confirms in the admin view: they enter the sender
+ * number they saw in WhatsApp and the server matches code+number. Nothing
+ * auto-completes - no fake verification. */
+const WA_VERIFY_NUMBER = String(process.env.WA_VERIFY_NUMBER || '8801400724141').replace(/\D/g, '');
+const WA_CODE_TTL_MS = 30 * 60 * 1000;
+function isAdminUser(u) {
+  const list = String(process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  return !!u.email && list.includes(u.email.toLowerCase());
+}
+async function requireAdmin(req) {
+  const { user } = await requireAuth(req);
+  if (!isAdminUser(user)) throw new ApiError(403, 'not_admin', 'শুধুমাত্র অ্যাডমিনের জন্য');
+  return user;
+}
+async function handleWaRequest(req, res) {
+  const { user } = await requireAuth(req);
+  if (!user.phone || !user.phoneHash) throw new ApiError(400, 'no_number', 'আগে প্রোফাইলে মোবাইল নম্বর বসান, তারপর যাচাই করুন');
+  if ((user.numTrust || 0) >= 2) return sendJson(res, 200, { ok: true, alreadyVerified: true, numTrust: 2 });
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let suffix = ''; const bytes = require('crypto').randomBytes(6);
+  for (let i = 0; i < 6; i++) suffix += alphabet[bytes[i] % alphabet.length];
+  const code = 'CALLALL-' + suffix;
+  const rec = { code, userId: user.id, numberHash: user.phoneHash, createdAt: Date.now(), expiresAt: Date.now() + WA_CODE_TTL_MS, state: 'pending' };
+  await store.setWaCode(rec);
+  const text = 'আমার Call All নম্বর যাচাই কোড: ' + code;
+  sendJson(res, 200, { ok: true, code, expiresAt: rec.expiresAt, waNumber: WA_VERIFY_NUMBER, waLink: 'https://wa.me/' + WA_VERIFY_NUMBER + '?text=' + encodeURIComponent(text) });
+}
+async function handleWaStatus(req, res) {
+  const { user } = await requireAuth(req);
+  const pending = store.waCodeForUser(user.id);
+  sendJson(res, 200, { numTrust: user.numTrust || 0, pending: pending ? { code: pending.code, expiresAt: pending.expiresAt } : null });
+}
+async function handleWaAdminList(req, res) {
+  await requireAdmin(req);
+  const now = Date.now();
+  const list = store.pendingWaCodes().map(c => {
+    const u = store.findUserById(c.userId);
+    return { code: c.code, userName: u ? u.name : '', userNumId: u && typeof u.numId === 'number' ? u.numId : null, numberLast4: u && u.phone ? u.phone.slice(-4) : '', expiresAt: c.expiresAt, expired: c.expiresAt <= now };
+  });
+  sendJson(res, 200, { pending: list });
+}
+async function handleWaAdminConfirm(req, res) {
+  await requireAdmin(req);
+  const b = await readBody(req);
+  const code = String(b.code || '').trim().toUpperCase();
+  const rec = store.findWaCode(code);
+  if (!rec || rec.state !== 'pending') throw new ApiError(404, 'code_not_found', 'কোডটি পাওয়া যায়নি বা ইতিমধ্যে ব্যবহৃত হয়েছে');
+  if (rec.expiresAt <= Date.now()) { rec.state = 'expired'; await store.save(); throw new ApiError(400, 'code_expired', 'কোডটির মেয়াদ শেষ (৩০ মিনিট) — ব্যবহারকারীকে নতুন কোড নিতে বলুন'); }
+  const canon = auth.canonPhone(String(b.senderPhone || ''));
+  if (!canon || auth.phoneHash(canon) !== rec.numberHash) {
+    throw new ApiError(400, 'number_mismatch', 'প্রেরকের নম্বরটি দাবি করা নম্বরের সঙ্গে মেলেনি — যাচাই হয়নি');
+  }
+  const target = store.findUserById(rec.userId);
+  if (!target || target.phoneHash !== rec.numberHash) throw new ApiError(400, 'number_changed', 'ব্যবহারকারী এর মধ্যে নম্বর বদলে ফেলেছেন — যাচাই বাতিল');
+  target.numTrust = 2;
+  rec.state = 'used'; rec.confirmedAt = Date.now();
+  await store.save();
+  sendJson(res, 200, { ok: true, user: directoryUser(target) });
+}
+
 /* v6.7: delete the account (password confirmation required). */
 async function handleDeleteAccount(req, res) {
   const { user } = await requireAuth(req);
@@ -481,13 +896,13 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '6.7' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.1' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
       otpActive: signupOtpActive(),                            // signup verification OTP (built, OFF by default)
       googleClientId: process.env.GOOGLE_CLIENT_ID || '',      // '' -> client hides the Google button
-      version: '6.7'
+      version: '7.1'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
@@ -497,6 +912,27 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/password/reset') return await handleReset(req, res);
     if (req.method === 'POST' && url.pathname === '/api/profile/username') return await handleSetUsername(req, res);
     if (req.method === 'POST' && url.pathname === '/api/profile/email') return await handleSetEmail(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/profile/phone') return await handleSetPhone(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/lookup') return await handleLookup(req, res, url);
+    if (req.method === 'POST' && url.pathname === '/api/lookup/batch') return await handleLookupBatch(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/invites') return await handleInvitesCreate(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/invites/incoming') return await handleInvitesIncoming(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/invites/respond') return await handleInvitesRespond(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/invites/accepted') return await handleInvitesAccepted(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/invites/ack') return await handleInvitesAck(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/pending-adds') return await handlePendingAdd(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/pending-adds') return await handlePendingList(req, res);
+    if (req.method === 'DELETE' && url.pathname === '/api/pending-adds') return await handlePendingDelete(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/connections') return await handleConnectionsList(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/connections/seen') return await handleConnectionsSeen(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/connections/remove') return await handleConnectionsRemove(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/disputes') return await handleDisputeFile(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/disputes/mine') return await handleDisputeMine(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/disputes/respond') return await handleDisputeRespond(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/verify/wa/request') return await handleWaRequest(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/verify/wa/status') return await handleWaStatus(req, res);
+    if (req.method === 'GET' && url.pathname === '/api/admin/wa-pending') return await handleWaAdminList(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/admin/wa-confirm') return await handleWaAdminConfirm(req, res);
     if (req.method === 'DELETE' && url.pathname === '/api/account') return await handleDeleteAccount(req, res);
     if (req.method === 'POST' && url.pathname === '/api/auth/google') return await handleGoogle(req, res);
     if (req.method === 'POST' && url.pathname === '/api/logout') {
@@ -505,7 +941,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/api/me') {
       const { user } = await requireAuth(req);
-      return sendJson(res, 200, { user: publicUser(user, clients) });
+      // Self view additionally carries the account's own full phone (v7.1
+      // profile screen) - publicUser for OTHER users never includes it.
+      return sendJson(res, 200, { user: Object.assign(publicUser(user, clients), { phone: user.phone || '', phoneDisputed: !!user.phoneDisputed, isAdmin: isAdminUser(user) }) });
     }
     if (req.method === 'GET' && url.pathname === '/api/search') {
       const { user } = await requireAuth(req);

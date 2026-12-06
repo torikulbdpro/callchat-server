@@ -51,6 +51,25 @@ const USERNAME_RE = /^[a-z0-9_]{4,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function digits(s) { return String(s || '').replace(/\D/g, ''); }
 
+/* v7.1: canonical phone form for matching. BD numbers in any written form
+ * (01…, 8801…, +8801…) normalize to '+8801XXXXXXXXX'; other international
+ * numbers keep their country code. Returns null when too short to be a
+ * real number. The client implements the identical function - pending-add
+ * hashes are computed over this exact string on both sides. */
+function canonPhone(raw) {
+  const d = digits(raw);
+  if (!d) return null;
+  if (d.startsWith('880') && d.length === 13) return '+' + d;
+  if (d.startsWith('0') && d.length === 11) return '+88' + d;
+  if (d.startsWith('1') && d.length === 10) return '+880' + d;
+  if (d.length >= 11 && d.length <= 15) return '+' + d;
+  return null;
+}
+function phoneHash(canon) {
+  if (!canon) return '';
+  return require('crypto').createHash('sha256').update(String(canon)).digest('hex');
+}
+
 /* Classify a register identifier: username | email | phone. Returns null when invalid. */
 function classifyIdentifier(raw) {
   const v = String(raw || '').trim();
@@ -63,4 +82,4 @@ function classifyIdentifier(raw) {
   return null;
 }
 
-module.exports = { hashPassword, verifyPassword, newToken, tokenHash, newId, newCcid, classifyIdentifier, digits, USERNAME_RE, EMAIL_RE };
+module.exports = { hashPassword, verifyPassword, newToken, tokenHash, newId, newCcid, classifyIdentifier, digits, canonPhone, phoneHash, USERNAME_RE, EMAIL_RE };

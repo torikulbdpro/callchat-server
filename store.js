@@ -18,13 +18,14 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { canonPhone, phoneHash } = require('./auth');
 
 class Store {
   constructor(dataDir) {
     this.dir = dataDir;
     this.file = path.join(dataDir, 'callchat-db.json');
     this.tmp = this.file + '.tmp';
-    this.data = { users: [], messages: [], sessions: [], peerIds: {}, otps: [] };
+    this.data = { users: [], messages: [], sessions: [], peerIds: {}, otps: [], meta: { nextNumId: 100000 }, invites: [], pendingAdds: [], connections: [], disputes: [], waCodes: [] };
     this._chain = Promise.resolve();
     fs.mkdirSync(dataDir, { recursive: true });
     if (fs.existsSync(this.file)) {
@@ -36,6 +37,42 @@ class Store {
         try { fs.renameSync(this.file, this.file + '.corrupt-' + Date.now()); } catch (_) {}
       }
     }
+    if (this._migrate71()) this.save();
+  }
+
+  /* v7.1 boot migration (idempotent): canonicalize stored phone numbers +
+   * compute their hashes, and give every account that lacks one a numeric
+   * public ID in account-creation order starting at 100000. The counter is
+   * persisted in data.meta so it survives restarts. */
+  _migrate71() {
+    let changed = false;
+    if (!this.data.meta || typeof this.data.meta.nextNumId !== 'number') { this.data.meta = { nextNumId: 100000 }; changed = true; }
+    if (!Array.isArray(this.data.invites)) { this.data.invites = []; changed = true; }
+    if (!Array.isArray(this.data.pendingAdds)) { this.data.pendingAdds = []; changed = true; }
+    if (!Array.isArray(this.data.connections)) { this.data.connections = []; changed = true; }
+    if (!Array.isArray(this.data.disputes)) { this.data.disputes = []; changed = true; }
+    if (!Array.isArray(this.data.waCodes)) { this.data.waCodes = []; changed = true; }
+    for (const u of this.data.users) if (typeof u.numTrust !== 'number') { u.numTrust = 0; changed = true; }
+    let maxId = 99999;
+    for (const u of this.data.users) if (typeof u.numId === 'number' && u.numId > maxId) maxId = u.numId;
+    if (this.data.meta.nextNumId <= maxId) { this.data.meta.nextNumId = maxId + 1; changed = true; }
+    const ordered = this.data.users.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    for (const u of ordered) {
+      if (typeof u.numId !== 'number') { u.numId = this.data.meta.nextNumId++; changed = true; }
+      if (u.phone) {
+        const canon = canonPhone(u.phone);
+        const dig = canon ? canon.slice(1) : '';
+        if (canon && (u.phone !== dig || u.phoneHash !== phoneHash(canon))) { u.phone = dig; u.phoneHash = phoneHash(canon); changed = true; }
+      }
+    }
+    return changed;
+  }
+  /* Synchronous allocation - addUser runs to completion before any other
+   * request handler can interleave, so concurrent registrations can never
+   * receive the same ID. */
+  _allocNumId() {
+    if (!this.data.meta || typeof this.data.meta.nextNumId !== 'number') this.data.meta = { nextNumId: 100000 };
+    return this.data.meta.nextNumId++;
   }
 
   save() {
@@ -48,7 +85,32 @@ class Store {
   }
 
   // ---- users ----
-  addUser(u) { this.data.users.push(u); return this.save(); }
+  addUser(u) {
+    if (typeof u.numId !== 'number') u.numId = this._allocNumId(); // v7.1: atomic (sync) sequential public ID
+    if (typeof u.numTrust !== 'number') u.numTrust = 0;
+    if (u.phone) { const c = canonPhone(u.phone); if (c) { u.phone = c.slice(1); u.phoneHash = phoneHash(c); } }
+    this.data.users.push(u); return this.save();
+  }
+  findUserByNumId(n) {
+    const v = parseInt(n, 10);
+    if (!Number.isFinite(v)) return null;
+    return this.data.users.find(u => u.numId === v) || null;
+  }
+  findUserByPhoneHash(h) {
+    if (!h) return null;
+    return this.data.users.find(u => u.phoneHash && u.phoneHash === h) || null;
+  }
+  /* Set/change a user's phone: stores the canonical digit form + hash.
+   * Clears the disputed flag when the number itself changes, and resets
+   * the trust level (v7.1b): a NEW number always starts at Level 0
+   * ("যাচাই ছাড়া"); re-setting the same number keeps its level. */
+  setUserPhone(u, canon) {
+    const dig = canon ? canon.slice(1) : '';
+    if ((u.phone || '') !== dig) { u.phoneDisputed = false; u.numTrust = 0; }
+    u.phone = dig;
+    u.phoneHash = canon ? phoneHash(canon) : '';
+    return this.save();
+  }
   findUserById(id) { return this.data.users.find(u => u.id === id) || null; }
   findUserByCcid(ccid) {
     if (!ccid) return null;
@@ -67,6 +129,8 @@ class Store {
   }
   findUserByPhone(phone) {
     if (!phone) return null;
+    const canon = canonPhone(phone);
+    if (canon) { const byHash = this.findUserByPhoneHash(phoneHash(canon)); if (byHash) return byHash; }
     const q = String(phone).replace(/\D/g, '');
     if (!q) return null;
     return this.data.users.find(u => u.phone && u.phone === q) || null;
@@ -85,6 +149,8 @@ class Store {
     if (!raw) return [];
     const low = raw.toLowerCase().replace(/^@/, '');
     const digs = raw.replace(/\D/g, '');
+    const canon = canonPhone(raw);
+    const canonDigs = canon ? canon.slice(1) : '';
     const out = [];
     for (const u of this.data.users) {
       if (u.id === excludeId) continue;
@@ -93,7 +159,7 @@ class Store {
         (u.email && u.email === low) ||
         (u.name && u.name.toLowerCase().includes(low)) ||
         (u.ccid && u.ccid.toLowerCase() === low) ||
-        (digs.length >= 7 && u.phone && u.phone === digs);
+        (digs.length >= 7 && u.phone && (u.phone === digs || (canonDigs && u.phone === canonDigs)));
       if (hit) out.push(u);
       if (out.length >= (limit || 20)) break;
     }
@@ -113,6 +179,12 @@ class Store {
     this.data.messages = this.data.messages.filter(m => m.fromId !== id && m.toId !== id);
     if (this.data.peerIds) delete this.data.peerIds[this.peerKeyFor(u)];
     if (u.email && Array.isArray(this.data.otps)) this.data.otps = this.data.otps.filter(o => o.email !== u.email);
+    // v7.1: social records follow the account.
+    if (Array.isArray(this.data.invites)) this.data.invites = this.data.invites.filter(i => i.fromId !== id && !(u.email && i.email === u.email));
+    if (Array.isArray(this.data.pendingAdds)) this.data.pendingAdds = this.data.pendingAdds.filter(p => p.adderId !== id && !(u.phoneHash && p.numberHash === u.phoneHash));
+    if (Array.isArray(this.data.connections)) this.data.connections = this.data.connections.filter(c => c.aId !== id && c.bId !== id);
+    if (Array.isArray(this.data.disputes)) this.data.disputes = this.data.disputes.filter(d => d.claimantId !== id && d.holderId !== id);
+    if (Array.isArray(this.data.waCodes)) this.data.waCodes = this.data.waCodes.filter(c => c.userId !== id);
     return this.save().then(() => true);
   }
   removeSessionsForUser(userId) {
@@ -194,6 +266,91 @@ class Store {
     delete this.data.peerIds[o];
     return this.save();
   }
+
+  // ---- v7.1: email invites ----
+  // { id, fromId, email, createdAt, status: 'pending'|'accepted'|'declined',
+  //   sendStatus: 'sent'|'queued'|'no_transport', respondedAt, ackByInviter }
+  _invites() { if (!Array.isArray(this.data.invites)) this.data.invites = []; return this.data.invites; }
+  addInvite(inv) { this._invites().push(inv); return this.save(); }
+  findInvite(id) { return this._invites().find(i => i.id === id) || null; }
+  findPendingInvite(fromId, email) { return this._invites().find(i => i.fromId === fromId && i.email === email && i.status === 'pending') || null; }
+  invitesForEmail(email) { return this._invites().filter(i => i.email === email && i.status === 'pending'); }
+  invitesSentBy(userId) { return this._invites().filter(i => i.fromId === userId); }
+  invitesAcceptedFor(userId) { return this._invites().filter(i => i.fromId === userId && i.status === 'accepted' && !i.ackByInviter); }
+  invitesCreatedSince(userId, since) { return this._invites().filter(i => i.fromId === userId && i.createdAt >= since).length; }
+
+  // ---- v7.1: pending adds (privacy-preserving, keyed by number HASH) ----
+  // { adderId, numberHash, createdAt } - the raw number never reaches the server.
+  _pending() { if (!Array.isArray(this.data.pendingAdds)) this.data.pendingAdds = []; return this.data.pendingAdds; }
+  addPendingAdd(adderId, numberHash) {
+    if (this._pending().some(p => p.adderId === adderId && p.numberHash === numberHash)) return Promise.resolve(false);
+    this.data.pendingAdds.push({ adderId, numberHash, createdAt: Date.now() });
+    return this.save().then(() => true);
+  }
+  pendingAddsForHash(numberHash) { return this._pending().filter(p => p.numberHash === numberHash); }
+  pendingAddsByUser(adderId) { return this._pending().filter(p => p.adderId === adderId); }
+  removePendingAdd(adderId, numberHash) {
+    const before = this._pending().length;
+    this.data.pendingAdds = this._pending().filter(p => !(p.adderId === adderId && p.numberHash === numberHash));
+    if (this.data.pendingAdds.length !== before) return this.save();
+    return Promise.resolve();
+  }
+  consumePendingForHash(numberHash) {
+    const taken = this.pendingAddsForHash(numberHash);
+    if (taken.length) { this.data.pendingAdds = this._pending().filter(p => p.numberHash !== numberHash); }
+    return taken;
+  }
+  /* Removing a connection also clears any pending state between the pair. */
+  removePendingBetween(a, b) {
+    if (!a || !b) return Promise.resolve();
+    const before = this._pending().length;
+    this.data.pendingAdds = this._pending().filter(p =>
+      !((p.adderId === a.id && b.phoneHash && p.numberHash === b.phoneHash) ||
+        (p.adderId === b.id && a.phoneHash && p.numberHash === a.phoneHash)));
+    if (this.data.pendingAdds.length !== before) return this.save();
+    return Promise.resolve();
+  }
+
+  // ---- v7.1: connections (completed two-way contact links) ----
+  // { id, aId (adder/inviter), bId (joiner/accepter), via: 'pending'|'invite',
+  //   numberHash (pending only), createdAt, aSeen, bSeen }
+  _conns() { if (!Array.isArray(this.data.connections)) this.data.connections = []; return this.data.connections; }
+  findConnection(xId, yId) { return this._conns().find(c => (c.aId === xId && c.bId === yId) || (c.aId === yId && c.bId === xId)) || null; }
+  addConnection(rec) {
+    if (this.findConnection(rec.aId, rec.bId)) return Promise.resolve(null);
+    this._conns().push(rec);
+    return this.save().then(() => rec);
+  }
+  connectionsForUser(userId) { return this._conns().filter(c => c.aId === userId || c.bId === userId); }
+  removeConnectionBetween(xId, yId) {
+    const before = this._conns().length;
+    this.data.connections = this._conns().filter(c => !((c.aId === xId && c.bId === yId) || (c.aId === yId && c.bId === xId)));
+    if (this.data.connections.length !== before) return this.save().then(() => true);
+    return Promise.resolve(false);
+  }
+
+  // ---- v7.1: number disputes ----
+  // { id, numberHash, claimantId, holderId, state: 'open'|'defended'|
+  //   'released'|'transferred', createdAt, deadlineAt, resolvedAt }
+  _disputes() { if (!Array.isArray(this.data.disputes)) this.data.disputes = []; return this.data.disputes; }
+  addDispute(d) { this._disputes().push(d); return this.save(); }
+  findDispute(id) { return this._disputes().find(d => d.id === id) || null; }
+  openDisputeForHash(numberHash) { return this._disputes().find(d => d.numberHash === numberHash && d.state === 'open') || null; }
+  disputesForUser(userId) { return this._disputes().filter(d => d.claimantId === userId || d.holderId === userId); }
+  disputesFiledSince(userId, since) { return this._disputes().filter(d => d.claimantId === userId && d.createdAt >= since).length; }
+  openDisputes() { return this._disputes().filter(d => d.state === 'open'); }
+
+  // ---- v7.1b: WhatsApp verification codes (Level 2) ----
+  // { code, userId, numberHash, createdAt, expiresAt, state: 'pending'|'used'|'expired' }
+  _waCodes() { if (!Array.isArray(this.data.waCodes)) this.data.waCodes = []; return this.data.waCodes; }
+  setWaCode(rec) {
+    this.data.waCodes = this._waCodes().filter(c => c.userId !== rec.userId || c.state !== 'pending');
+    this.data.waCodes.push(rec);
+    return this.save();
+  }
+  findWaCode(code) { return this._waCodes().find(c => c.code === code) || null; }
+  pendingWaCodes() { return this._waCodes().filter(c => c.state === 'pending'); }
+  waCodeForUser(userId) { return this._waCodes().find(c => c.userId === userId && c.state === 'pending') || null; }
 
   // ---- sessions ----
   addSession(s) { this.data.sessions.push(s); return this.save(); }
