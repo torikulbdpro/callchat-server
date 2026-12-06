@@ -17381,6 +17381,12 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     return null;
   }
 
+  /* মালিকের নির্দেশে (2026-12-06) লাইসেন্স-যাচাই গেট তোলা হয়েছে:
+     CIN2_GATE_OFF = true থাকলে সব টাইটেলই verified — কার্ডে "এই টাইটেলটি
+     চালানো যাবে না" লেখা আর আসবে না, প্লেয়ার/ডাউনলোডও খোলা থাকবে।
+     গেট আগের মতো ফেরাতে চাইলে শুধু এই ধ্রুবক false করে ডিপ্লয় করলেই হবে। */
+  var CIN2_GATE_OFF = true;
+
   /* রেকর্ডে অধিকার-গেট প্রয়োগ: {verified, via, reason, label, labelEn} */
   function gate(rec) {
     var lic = parseLicenseUrl(rec.licenseUrl);
@@ -17398,6 +17404,14 @@ window.__v74={nick74:nick74, applyNick74:applyNick74, setNickLocal74:setNickLoca
     }
     rec.licenseType = lic ? lic.type : (rec.licenseType || 'unknown');
     if (lic) rec.licenseName = lic.name;
+    if (CIN2_GATE_OFF) {
+      /* গেট তোলা অবস্থা: লাইসেন্স জানা থাকলে নামটাই label, না থাকলে সাধারণ label */
+      return {
+        verified: true, via: 'gate-off', reason: '',
+        label: lic ? lic.name : L('লাইসেন্স: তথ্য নেই', 'License: not stated'),
+        labelEn: lic ? lic.name : 'License: not stated'
+      };
+    }
     return {
       verified: false, via: '', reason: lic ? 'incompatible-license' : 'no-rights-evidence',
       label: L('অধিকার যাচাই হয়নি — উপলব্ধ নয়', 'Rights Unverified — Not Available'),
