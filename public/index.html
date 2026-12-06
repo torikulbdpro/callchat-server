@@ -2941,8 +2941,8 @@ try{ buildFmtBar40(); buildFolderBar40(); buildFolderBtn40(); buildBackupCard40(
 /* ================= v4.1 — AI সহকারী (BYO Gemini key) + Writing Help — মালিকের নির্দেশ ২০২৬-১১-১৮ ================= */
 const AI_MODELS41=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash','gemini-1.5-flash'];
 const AIT41={
- bn:{entry:'AI সহকারী',entrySub:'যেকোনো প্রশ্ন করুন বা সার্চ করুন',title:'AI সহকারী',ph:'যেকোনো প্রশ্ন লিখুন বা সার্চ করুন…',thinking:'ভাবছি…',noKey:'AI চালাতে নিজের Gemini API key লাগবে। key ছাড়া আসল AI উত্তর আসবে না।',goSettings:'সেটিংসে key বসান',keyTitle:'🤖 AI (Gemini)',keyDesc:'AI সহকারী ও Writing Help চালাতে নিজের ফ্রি Gemini API key লাগবে। key শুধু এই ব্রাউজারেই থাকে — কল অলের কোনো সার্ভারে যায় না (কল অলের নিজের কোনো সার্ভারই নেই)।',keyPh:'Gemini API key বসান',save:'সংরক্ষণ',del:'মুছুন',saved:'✅ key সেভ করা আছে',notSaved:'কোনো key সেভ করা নেই',keyHint:'ফ্রি key পাবেন Google AI Studio থেকে:',write:'✨ AI সাজান',writeFirst:'আগে মেসেজ লিখুন',polishing:'✨ সাজানো হচ্ছে…',prevTitle:'AI-এর সাজানো লেখা',use:'✅ ব্যবহার করুন',cancel:'✖️ বাতিল',badKey:'⚠️ key-টা ঠিক নেই — সেটিংসে সঠিক Gemini API key বসান।',quota:'⚠️ ফ্রি সীমা শেষ হয়ে গেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।',net:'⚠️ ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',generic:'⚠️ AI উত্তর আনতে সমস্যা হয়েছে — আবার চেষ্টা করুন।',clear:'ইতিহাস মোছা হয়েছে',src:'উত্তর আসে Google Gemini থেকে — আপনার নিজের key দিয়ে।'},
- en:{entry:'AI Assistant',entrySub:'Ask anything or search',title:'AI Assistant',ph:'Type any question or search…',thinking:'Thinking…',noKey:'You need your own Gemini API key to run the AI. Without a key there is no real AI answer.',goSettings:'Add key in Settings',keyTitle:'🤖 AI (Gemini)',keyDesc:'The AI Assistant and Writing Help need your own free Gemini API key. The key stays only in this browser — Call All has no server of its own.',keyPh:'Paste your Gemini API key',save:'Save',del:'Remove',saved:'✅ Key saved',notSaved:'No key saved',keyHint:'Get a free key from Google AI Studio:',write:'✨ AI polish',writeFirst:'Write a message first',polishing:'✨ Polishing…',prevTitle:'AI-polished text',use:'✅ Use this',cancel:'✖️ Cancel',badKey:'⚠️ That key does not work — add a valid Gemini API key in Settings.',quota:'⚠️ Free limit reached for now — try again later.',net:'⚠️ Network problem — please try again.',generic:'⚠️ Could not get an AI answer — please try again.',clear:'History cleared',src:'Answers come from Google Gemini — using your own key.'}
+ bn:{entry:'AI সহকারী',entrySub:'যেকোনো প্রশ্ন করুন বা সার্চ করুন',title:'AI সহকারী',ph:'যেকোনো প্রশ্ন লিখুন বা সার্চ করুন…',thinking:'ভাবছি…',noKey:'AI চালাতে নিজের Gemini API key লাগবে। key ছাড়া আসল AI উত্তর আসবে না।',goSettings:'সেটিংসে key বসান',keyTitle:'🤖 AI (Gemini)',keyDesc:'AI সহকারী ও Writing Help চালাতে নিজের ফ্রি Gemini API key লাগবে। key শুধু এই ব্রাউজারেই থাকে — কল অলের কোনো সার্ভারে যায় না (কল অলের নিজের কোনো সার্ভারই নেই)।',keyPh:'Gemini API key বসান',save:'সংরক্ষণ',del:'মুছুন',saved:'✅ key সেভ করা আছে',notSaved:'কোনো key সেভ করা নেই',keyHint:'ফ্রি key পাবেন Google AI Studio থেকে:',write:'✨ AI সাজান',writeFirst:'আগে মেসেজ লিখুন',polishing:'✨ সাজানো হচ্ছে…',prevTitle:'AI-এর সাজানো লেখা',use:'✅ ব্যবহার করুন',cancel:'✖️ বাতিল',badKey:'⚠️ key-টা ঠিক নেই — সেটিংসে সঠিক Gemini API key বসান।',quota:'⚠️ ফ্রি সীমা শেষ হয়ে গেছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।',net:'⚠️ ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।',generic:'⚠️ AI উত্তর আনতে সমস্যা হয়েছে — আবার চেষ্টা করুন।',clear:'ইতিহাস মোছা হয়েছে',src:'উত্তর আসে Google Gemini থেকে।'},
+ en:{entry:'AI Assistant',entrySub:'Ask anything or search',title:'AI Assistant',ph:'Type any question or search…',thinking:'Thinking…',noKey:'You need your own Gemini API key to run the AI. Without a key there is no real AI answer.',goSettings:'Add key in Settings',keyTitle:'🤖 AI (Gemini)',keyDesc:'The AI Assistant and Writing Help need your own free Gemini API key. The key stays only in this browser — Call All has no server of its own.',keyPh:'Paste your Gemini API key',save:'Save',del:'Remove',saved:'✅ Key saved',notSaved:'No key saved',keyHint:'Get a free key from Google AI Studio:',write:'✨ AI polish',writeFirst:'Write a message first',polishing:'✨ Polishing…',prevTitle:'AI-polished text',use:'✅ Use this',cancel:'✖️ Cancel',badKey:'⚠️ That key does not work — add a valid Gemini API key in Settings.',quota:'⚠️ Free limit reached for now — try again later.',net:'⚠️ Network problem — please try again.',generic:'⚠️ Could not get an AI answer — please try again.',clear:'History cleared',src:'Answers come from Google Gemini.'}
 };
 function aiT(k){ const d=AIT41[lang]||AIT41.bn; return (d&&d[k])||AIT41.bn[k]||k; }
 function aiKey(){ try{ return (localStorage.getItem('callchat_gemini_key')||'').trim(); }catch(e){ return ''; } }
@@ -5088,7 +5088,7 @@ receiveMsg=function(key,d){ __rmS52(key,d); try{ maybeSugg52(key,d); }catch(e){}
 function buildSuggBtn52(){
   var bar=document.getElementById('extraTools'); if(!bar||document.getElementById('xtSugg52')) return;
   var b=document.createElement('button'); b.className='mact'; b.id='xtSugg52'; b.textContent='💡 উত্তর';
-  b.title='AI দিয়ে উত্তর সাজান (নিজের key দিয়ে)';
+  b.title='AI দিয়ে উত্তর সাজান';
   b.onclick=function(){
     var cid=currentChatId(); if(!cid||activeGroup){ toast('১-১ চ্যাটে শেষ মেসেজের উত্তর সাজানো যাবে'); return; }
     var arr=S.chats[cid]||[];
@@ -5917,7 +5917,7 @@ function buildVcHelp57(){
   var m=document.getElementById('vcHelp57');
   if(m) return m;
   m=document.createElement('div'); m.className='modal'; m.id='vcHelp57';
-  m.innerHTML='<div class="sheet"><h3>🎙️ ভয়েস কমান্ড</h3><p style="font-size:13px;line-height:1.9;color:var(--mut)">মাইকের বোতাম চেপে বলুন:<br>• "রাফিকে কল করো" / "রাফিকে ভিডিও কল করো"<br>• "রাফির চ্যাট খোলো"<br>• "অপঠিত সারাংশ"<br>• "উত্তর সাজাও" (খোলা ১-১ চ্যাটে)<br>• "ক্যাপশন চালু করো" (কলে)<br>• "গাড়ি মোড চালু করো"<br>• "সেটিংস খোলো" / "নতুন চ্যাট"<br><br>কথা শুধু আপনার ব্রাউজারেই চেনা হয়; কমান্ড নিজের ফোনেই চলে। AI দিয়ে উত্তর সাজাতে সেটিংসে নিজের API key লাগবে।</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-main" id="vcHelpClose57" style="flex:1;margin-top:0">বন্ধ করুন</button></div></div>';
+  m.innerHTML='<div class="sheet"><h3>🎙️ ভয়েস কমান্ড</h3><p style="font-size:13px;line-height:1.9;color:var(--mut)">মাইকের বোতাম চেপে বলুন:<br>• "রাফিকে কল করো" / "রাফিকে ভিডিও কল করো"<br>• "রাফির চ্যাট খোলো"<br>• "অপঠিত সারাংশ"<br>• "উত্তর সাজাও" (খোলা ১-১ চ্যাটে)<br>• "ক্যাপশন চালু করো" (কলে)<br>• "গাড়ি মোড চালু করো"<br>• "সেটিংস খোলো" / "নতুন চ্যাট"<br><br>কথা শুধু আপনার ব্রাউজারেই চেনা হয়; কমান্ড নিজের ফোনেই চলে। AI দিয়ে উত্তর সাজানো এখন কল অলের সার্ভার দিয়েই চলে — কোনো API key লাগবে না।</p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-main" id="vcHelpClose57" style="flex:1;margin-top:0">বন্ধ করুন</button></div></div>';
   document.body.appendChild(m);
   m.querySelector('#vcHelpClose57').onclick=function(){ m.classList.remove('open'); };
   return m;
@@ -12335,7 +12335,7 @@ var FS64=[
  {id:'avatar',ic:'🖼️',bn:'প্রোফাইল ছবি',en:'Profile photo',el:'avatarBtn',kw:['avatar','প্রোফাইল ছবি','photo','ছবি বদল'],go:function(){ goEl64('avatarBtn'); }},
  {id:'business',ic:'🏪',bn:'ব্যবসার প্রোফাইল',en:'Business profile',el:'swBiz',kw:['business','ব্যবসা','shop profile','দোকান'],go:function(){ goEl64('swBiz'); }},
  {id:'social',ic:'🔗',bn:'সোশ্যাল লিংক',en:'Social links',el:'socLinks',kw:['social','সোশ্যাল','link','লিংক','facebook link'],go:function(){ goEl64('socLinks'); }},
- {id:'ai',ic:'🤖',bn:'AI সহকারী (নিজের কী)',en:'AI assistant (own key)',el:'aiCard41',kw:['ai','এআই','assistant','সহকারী','gemini','chatbot'],go:function(){ goEl64('aiCard41'); }},
+ {id:'ai',ic:'🤖',bn:'AI সহকারী',en:'AI assistant',el:'aiCard41',kw:['ai','এআই','assistant','সহকারী','gemini','chatbot'],go:function(){ goEl64('aiCard41'); }},
  {id:'easy',ic:'🔠',bn:'সহজ মোড (বড় লেখা ও বাটন)',en:'Easy Mode',el:'swEasy66',kw:['easy','সহজ মোড','big text','বড় লেখা'],go:function(){ goEl64('swEasy66'); }},
  {id:'carmode',ic:'🚗',bn:'গাড়ি মোড',en:'Car mode',el:'swDrive57',kw:['car','গাড়ি','drive mode','ড্রাইভ'],go:function(){ goEl64('swDrive57'); }},
  {id:'privmedia',ic:'🙈',bn:'আমার ভিডিও/শর্টস প্রাইভেট',en:'Media privacy',el:'swPrivMedia',kw:['private media','প্রাইভেট','privacy','গোপনীয়তা'],go:function(){ goEl64('swPrivMedia'); }},
@@ -18970,8 +18970,8 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.5';
-var WHATS_NEW76='সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই (L1), প্রতি-চ্যাট ডাকনাম, ভয়েস মেসেজ লেখায় দেখুন';
+var WEB_VER76='7.6';
+var WHATS_NEW76='নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
    only delegates to it and owns the Settings/About surface, so the two
@@ -19022,6 +19022,133 @@ setInterval(addUpdAbout76,2500);
 try{ addUpdAbout76(); }catch(e){}
 try{ if(typeof FS64!=='undefined'&&!fsById64('upd76')) FS64.push({id:'upd76',ic:'🆕',bn:'আপডেট চেক করুন',en:'Check for updates',kw:['update','আপডেট','version','সংস্করণ','apk'],go:function(){ checkUpdate76(true); }}); }catch(e){}
 window.__v76={checkUpdate:checkUpdate76, state:updState76, WEB_VER:WEB_VER76, WHATS_NEW:WHATS_NEW76, renderBanner:renderUpdBanner76};
+})();
+</script>
+<script>
+/* ================= v7.6 — module 78: সার্ভার-প্রক্সি AI + FAB ডক ইন-ফ্লো + হেডার হার্ডেনিং =================
+   FIX 3 (মালিকের নির্দেশ ২০২৬-১২-০৬ ১১:১৫): AI সহকারী আর ব্যবহারকারীর নিজের
+   API key চাইবে না — উত্তর আসবে কল অলের সার্ভারের /api/ai-chat দিয়ে (key শুধু
+   সার্ভারের env-তে)। /api/config-এ aiChat:true থাকলে key-ব্যানার, সেটিংসের
+   key-কার্ড আর সব key-গেট বন্ধ; সার্ভারে সেবা বন্ধ থাকলে সৎ "AI সেবা এখন বন্ধ
+   আছে" — ভুয়া উত্তর কখনো নয়।
+   FIX 2: 🎙️/✏️ ডক আর ফ্রি-ফ্লোটিং ওভারলে নয় — #shell-এর ইন-ফ্লো সারি (main ও
+   nav-এর মাঝে), তাই কনটেন্ট/সার্চ/কম্পোজার কখনো ঢাকা পড়ে না, কিবোর্ড খুললেও নয়। */
+(function(){
+'use strict';
+function L78(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+
+/* ---------- config ---------- */
+var cfg78=null, cfg78P=null;
+function fetchCfg78(){
+  if(cfg78) return Promise.resolve(cfg78);
+  if(cfg78P) return cfg78P;
+  cfg78P=fetch('/api/config').then(function(r){ return r.json(); }).then(function(j){ cfg78=j||{}; applyAiMode78(); return cfg78; }).catch(function(){ cfg78={}; return cfg78; });
+  return cfg78P;
+}
+function aiChatOn78(){
+  if(cfg78&&typeof cfg78.aiChat==='boolean') return cfg78.aiChat;
+  try{ if(typeof cfg67!=='undefined'&&cfg67&&typeof cfg67.aiChat==='boolean') return cfg67.aiChat; }catch(e){}
+  try{ if(typeof vxCfg73!=='undefined'&&vxCfg73&&typeof vxCfg73.aiChat==='boolean') return vxCfg73.aiChat; }catch(e){}
+  return false;
+}
+
+/* ---------- AI proxy (সার্ভার দিয়ে) ---------- */
+async function aiChatProxy78(contents, sys){
+  var messages=(contents||[]).map(function(m){
+    return { role:(m.role==='model'?'model':'user'), text:(m.parts||[]).map(function(p){ return p.text||''; }).join('') };
+  }).filter(function(m){ return m.text; });
+  if(!messages.length){ var e0=new Error('EMPTY'); e0.code='EMPTY'; throw e0; }
+  var r;
+  try{ r=await srvFetch67('/api/ai-chat',{method:'POST', body:JSON.stringify({messages:messages, system:sys||''})}); }
+  catch(e){ var en=new Error('NET'); en.code='NET'; throw en; }
+  if(r.status===200&&r.j&&typeof r.j.text==='string'&&r.j.text.trim()) return r.j.text.trim();
+  var code='HTTP';
+  if(r.status===429) code='QUOTA';
+  else if(r.status===503) code='OFF';
+  else if(r.status===401) code='NOLOGIN';
+  else if(r.status===0) code='NET';
+  var er=new Error((r.j&&r.j.message)||('HTTP '+r.status)); er.code=code; throw er;
+}
+
+/* key-গেটগুলো প্রক্সি মোডে পাস করবে (aiSend41 / aiWriteHelp41 / genSugg52 /
+   draftReplyVC57 সবাই aiKey() বা aiKey57() দেখে) */
+var __aiKey57_78=(typeof aiKey57==='function')?aiKey57:null;
+var __aiKey_78=(typeof aiKey==='function')?aiKey:null;
+if(__aiKey57_78){ aiKey57=function(){ if(aiChatOn78()) return 'server-proxy'; return __aiKey57_78(); }; }
+if(__aiKey_78){ aiKey=function(){ if(aiChatOn78()) return 'server-proxy'; return __aiKey_78(); }; }
+
+var __geminiChat_78=(typeof geminiChat41==='function')?geminiChat41:null;
+if(__geminiChat_78){
+  geminiChat41=async function(contents, sys){
+    var on=aiChatOn78();
+    if(!on&&!cfg78){ await fetchCfg78(); on=aiChatOn78(); }
+    if(on) return aiChatProxy78(contents, sys);
+    return __geminiChat_78(contents, sys);
+  };
+}
+var __aiErrText_78=(typeof aiErrText==='function')?aiErrText:null;
+if(__aiErrText_78){
+  aiErrText=function(code){
+    if(code==='OFF') return L78('⚠️ AI সেবা এখন বন্ধ আছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।','⚠️ The AI service is off right now — please try again later.');
+    if(code==='NOLOGIN') return L78('⚠️ আগে সার্ভার অ্যাকাউন্টে লগইন করুন','⚠️ Log in to a server account first');
+    return __aiErrText_78(code);
+  };
+}
+var __aiSyncKeyBanner_78=(typeof aiSyncKeyBanner==='function')?aiSyncKeyBanner:null;
+if(__aiSyncKeyBanner_78){
+  aiSyncKeyBanner=function(){
+    if(aiChatOn78()){ var b=document.getElementById('aiKeyBanner41'); if(b) b.style.display='none'; return; }
+    return __aiSyncKeyBanner_78();
+  };
+}
+var __aiT_78=(typeof aiT==='function')?aiT:null;
+if(__aiT_78){
+  aiT=function(k){
+    if(k==='src'&&aiChatOn78()) return L78('উত্তর আসে Google Gemini থেকে।','Answers come from Google Gemini.');
+    return __aiT_78(k);
+  };
+}
+
+/* প্রক্সি মোডে: key-ব্যানার লুকাও + সেটিংসের key-কার্ডকে সৎ তথ্য-নোটে বদলে দাও
+   (কোনো ডেড ইনপুট/বোতাম নয়) */
+function applyAiMode78(){
+  if(!aiChatOn78()) return;
+  var b=document.getElementById('aiKeyBanner41'); if(b) b.style.display='none';
+  var card=document.getElementById('aiCard41');
+  if(card&&!card.getAttribute('data-proxy78')){
+    card.setAttribute('data-proxy78','1');
+    card.innerHTML='<h4>🤖 AI (Gemini)</h4><p>'+esc(L78('AI সহকারী ও Writing Help এখন কল অলের সার্ভার দিয়ে চলে — আপনার নিজের কোনো API key লাগবে না।','The AI Assistant and Writing Help now run through the Call All server — you do not need your own API key.'))+'</p>';
+  }
+}
+try{ fetchCfg78(); }catch(e){}
+setInterval(applyAiMode78,2000);
+
+/* ---------- FIX 2: FAB ডক ইন-ফ্লো ---------- */
+var st78=document.createElement('style');
+st78.textContent=
+ '#fabDock64{position:static!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;gap:12px!important;padding:8px 14px 6px!important;background:transparent!important;z-index:auto!important}'
+ +'header{overflow:hidden}'
+ +'header .ttl{min-width:0;overflow:hidden}'
+ +'header .ttl [data-i="appName"]{display:inline-block;white-space:nowrap}'
+ +'.brandMark70{flex:none}'
+ +'#connBadge{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}'
+ +'@media (max-width:400px){#connBadge{max-width:86px}}';
+document.head.appendChild(st78);
+function dockFlow78(){
+  try{
+    var sh=document.getElementById('shell'); if(!sh) return;
+    var dock=document.getElementById('fabDock64'); if(!dock) return;
+    var nav=sh.querySelector('nav'); if(!nav) return;
+    if(dock.parentNode!==sh||dock.nextSibling!==nav) sh.insertBefore(dock,nav);
+  }catch(e){}
+}
+try{ dockFlow78(); }catch(e){}
+var dockTries78=0, dockIv78=setInterval(function(){ dockFlow78(); if(++dockTries78>14) clearInterval(dockIv78); },700);
+if(typeof buildDock64==='function'){
+  var __buildDock64_78=buildDock64;
+  buildDock64=function(){ var r=__buildDock64_78.apply(this,arguments); dockFlow78(); return r; };
+}
+window.__v78={aiChatOn:aiChatOn78, dockFlow:dockFlow78, proxy:aiChatProxy78, cfg:function(){ return cfg78; }, applyAiMode:applyAiMode78};
 })();
 </script>
 </html>

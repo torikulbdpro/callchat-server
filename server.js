@@ -891,9 +891,17 @@ async function handleGoogle(req, res) {
  * user from draining the shared free Gemini quota; the counter is in-memory
  * (like the login rate limiters above) and resets on restart. */
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const TRANSCRIBE_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
-// The key's project decides which models exist — discover them from the API
-// itself (cached) instead of trusting a fixed list; fall back to the list.
+/* v7.6 (Addition A): the current key's project is a "new user" project for
+ * Google — gemini-2.5-flash / gemini-2.0-flash return 404 "no longer
+ * available to new users" there, and open-ended discovery can surface
+ * models that then fail. The parent verified LIVE (real key + real Bangla
+ * audio → correct transcript) that exactly these models work:
+ * gemini-3.5-transcribe (purpose-built; returns raw text, not JSON — the
+ * parser in geminiTranscribe already handles that), gemini-flash-latest,
+ * gemini-3.8-flash. So the allowlist below is authoritative: discovery may
+ * only CONFIRM members of it, never add or reorder beyond it. */
+const TRANSCRIBE_MODELS = ['gemini-3.5-transcribe', 'gemini-flash-latest', 'gemini-3.8-flash'];
+const AI_CHAT_MODELS = ['gemini-flash-latest', 'gemini-3.8-flash'];
 let transcribeModelCache = null; // { at, models: [names] }
 async function discoverTranscribeModels(key) {
   if (transcribeModelCache && Date.now() - transcribeModelCache.at < 3600e3) return transcribeModelCache.models;
@@ -913,8 +921,10 @@ async function discoverTranscribeModels(key) {
     .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
     .map((m) => String(m.name || '').replace(/^models\//, ''))
     .filter((n) => n.startsWith('gemini'));
-  const pref = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-1.5-flash'];
-  const models = [...pref.filter((p) => usable.includes(p)), ...usable.filter((n) => n.includes('flash') && !pref.includes(n)), ...usable.filter((n) => !n.includes('flash') && !pref.includes(n))];
+  // Intersect with the allowlist, preserving allowlist order. Discovery can
+  // never promote a model that is unusable for this key's project; an empty
+  // intersection returns [] and callers fall back to the allowlist itself.
+  const models = TRANSCRIBE_MODELS.filter((m) => usable.includes(m));
   if (models.length) transcribeModelCache = { at: Date.now(), models };
   return models;
 }
@@ -926,7 +936,9 @@ async function geminiTranscribe(b64, mime) {
   const prompt = 'Transcribe the attached audio verbatim, exactly as spoken, in its original language and script. Detect the spoken language. Reply with ONLY a JSON object in this exact shape: {"text": "<the verbatim transcript>", "lang": "<language code, e.g. bn or en>"}. If the audio contains no speech, use an empty text string.';
   let models = TRANSCRIBE_MODELS;
   try { const found = await discoverTranscribeModels(GEMINI_API_KEY); if (found && found.length) models = found; }
-  catch (e) { if (e instanceof ApiError) throw e; /* discovery network hiccup → static fallback list */ }
+  catch (e) { /* v7.6: discovery must never be fatal — for this key's project the
+                 models-list call itself can fail (FAILED_PRECONDITION) while
+                 generateContent works fine. Always fall back to the allowlist. */ }
   let lastStatus = 0;
   for (const model of models) {
     let r;
@@ -978,6 +990,88 @@ async function handleTranscribe(req, res) {
   sendJson(res, 200, { text: out.text, lang: out.lang });
 }
 
+/* v7.6: AI Assistant chat, proxied through THIS server (owner order
+ * 2026-12-06 11:15 — customers must never be asked for their own API key;
+ * same decision as transcription). The Gemini key lives ONLY in the server
+ * env (GEMINI_API_KEY), read at runtime. No key -> /api/config reports
+ * aiChat:false and this endpoint answers 503 with an honest "AI সেবা এখন
+ * বন্ধ আছে" — never a fake answer. Per-user daily cap (AI_CHAT_DAILY_CAP,
+ * default 30) mirrors the transcribe cap. */
+const AI_CHAT_DAILY_CAP = parseInt(process.env.AI_CHAT_DAILY_CAP || '30', 10);
+const AI_CHAT_MAX_MSGS = 20;
+const AI_CHAT_MAX_CHARS = 4000;
+const aiChatHits = new Map(); // userId -> { day: 'YYYY-MM-DD', count }
+function aiChatConfigured() { return !!GEMINI_API_KEY; }
+async function geminiAiChat(messages, system) {
+  let models = AI_CHAT_MODELS;
+  try {
+    const found = await discoverTranscribeModels(GEMINI_API_KEY);
+    if (found && found.length) {
+      const usable = AI_CHAT_MODELS.filter((m) => found.includes(m));
+      if (usable.length) models = usable;
+    }
+  } catch (e) { /* discovery is advisory only — the allowlist order stands */ }
+  const contents = messages.map((m) => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: m.text }] }));
+  const body = { contents, generationConfig: { temperature: 0.7, maxOutputTokens: 1024 } };
+  if (system) body.systemInstruction = { parts: [{ text: system }] };
+  let lastStatus = 0;
+  for (const model of models) {
+    let r;
+    try {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },
+        body: JSON.stringify(body)
+      });
+    } catch (e) { throw new ApiError(502, 'upstream', 'AI সেবায় পৌঁছানো যায়নি'); }
+    let data = {}; try { data = await r.json(); } catch (e) {}
+    if (r.ok) {
+      const cand = (data.candidates || [])[0];
+      const parts = (cand && cand.content && cand.content.parts) || [];
+      const text = parts.map(p => p.text || '').join('').trim();
+      if (text) return text;
+      throw new ApiError(502, 'empty', 'AI কোনো উত্তর দেয়নি — আবার চেষ্টা করুন');
+    }
+    lastStatus = r.status;
+    const msg = (data.error && data.error.message) || '';
+    if (r.status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) throw new ApiError(429, 'quota', 'আজকের ফ্রি AI সীমা শেষ — আগামীকাল আবার চেষ্টা করুন');
+    if (r.status === 404 || /not found|not supported/i.test(msg)) continue; // model unavailable — try the next one
+    if (r.status === 400) throw new ApiError(400, 'bad_request', 'AI এই প্রশ্নটি নিতে পারেনি');
+    throw new ApiError(502, 'upstream', 'AI সেবায় সমস্যা হয়েছে (HTTP ' + r.status + ')');
+  }
+  throw new ApiError(502, 'upstream', 'কোনো AI মডেল পাওয়া যায়নি (HTTP ' + lastStatus + ')');
+}
+async function handleAiChat(req, res) {
+  const { user } = await requireAuth(req);
+  if (!aiChatConfigured()) throw new ApiError(503, 'not_configured', 'AI সেবা এখন বন্ধ আছে');
+  const b = await readBody(req, 256 * 1024);
+  let messages = [];
+  if (Array.isArray(b.messages)) {
+    messages = b.messages
+      .filter((m) => m && typeof m === 'object')
+      .map((m) => {
+        const text = typeof m.text === 'string' ? m.text : (typeof m.content === 'string' ? m.content : '');
+        const role = (m.role === 'model' || m.role === 'assistant') ? 'model' : 'user';
+        return { role, text: text.slice(0, AI_CHAT_MAX_CHARS) };
+      })
+      .filter((m) => m.text.trim());
+  } else if (typeof b.prompt === 'string' && b.prompt.trim()) {
+    messages = [{ role: 'user', text: b.prompt.slice(0, AI_CHAT_MAX_CHARS) }];
+  }
+  messages = messages.slice(-AI_CHAT_MAX_MSGS);
+  if (!messages.length || messages[messages.length - 1].role !== 'user') {
+    throw new ApiError(400, 'bad_messages', 'messages পাঠাতে হবে — শেষটি ব্যবহারকারীর প্রশ্ন');
+  }
+  const system = typeof b.system === 'string' ? b.system.slice(0, 1000) : '';
+  const day = new Date().toISOString().slice(0, 10);
+  const rec = aiChatHits.get(user.id);
+  const used = rec && rec.day === day ? rec.count : 0;
+  if (used >= AI_CHAT_DAILY_CAP) throw new ApiError(429, 'daily_cap', 'আজকের ফ্রি AI সীমা শেষ — আগামীকাল আবার চেষ্টা করুন');
+  const text = await geminiAiChat(messages, system);
+  aiChatHits.set(user.id, { day, count: used + 1 });
+  sendJson(res, 200, { text });
+}
+
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.apk': 'application/vnd.android.package-archive' };
 function serveStatic(req, res, urlPath) {
   let p = decodeURIComponent(urlPath.split('?')[0]);
@@ -993,16 +1087,17 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.5' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.6' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
       otpActive: signupOtpActive(),                            // signup verification OTP (built, OFF by default)
       googleClientId: process.env.GOOGLE_CLIENT_ID || '',      // '' -> client hides the Google button
       transcribe: transcribeConfigured(),                      // v7.2: '' key -> client shows "not live yet" state
+      aiChat: aiChatConfigured(),                              // v7.6: server-proxied AI Assistant (same env key) — false -> client keeps honest off state
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
-      apkLatest: process.env.APK_LATEST || '1.8',              // v7.4: newest published APK — single source for the update banner
-      version: '7.5'
+      apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
+      version: '7.6'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
@@ -1036,6 +1131,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'DELETE' && url.pathname === '/api/account') return await handleDeleteAccount(req, res);
     if (req.method === 'POST' && url.pathname === '/api/auth/google') return await handleGoogle(req, res);
     if (req.method === 'POST' && url.pathname === '/api/transcribe') return await handleTranscribe(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/ai-chat') return await handleAiChat(req, res);
     if (req.method === 'POST' && url.pathname === '/api/logout') {
       const t = bearer(req); if (t) await store.removeSession(auth.tokenHash(t));
       return sendJson(res, 200, { ok: true });
