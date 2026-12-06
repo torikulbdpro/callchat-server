@@ -6,6 +6,15 @@
  * promise chain so concurrent requests never interleave a half-written file.
  * DATA_DIR env var controls the location (point it at a Render persistent
  * disk path in production, e.g. /var/data).
+ *
+ * STORAGE ADAPTER (v6.7): this Store class IS the storage adapter - server.js
+ * only ever talks to these methods (findUser*, addUser, removeUser, sessions,
+ * messages, peerIds, otps). createStore() below picks the backend from the
+ * DB_BACKEND env var; today only 'json' exists. A future Atlas/Supabase
+ * backend only has to implement the same method surface and be returned from
+ * createStore() - no server.js changes. Until a persistent backend/disk is
+ * configured, the JSON file still lives on the host's local disk (on free
+ * Render that disk is wiped on restart/redeploy - see README).
  */
 const fs = require('fs');
 const path = require('path');
@@ -15,7 +24,7 @@ class Store {
     this.dir = dataDir;
     this.file = path.join(dataDir, 'callchat-db.json');
     this.tmp = this.file + '.tmp';
-    this.data = { users: [], messages: [], sessions: [], peerIds: {} };
+    this.data = { users: [], messages: [], sessions: [], peerIds: {}, otps: [] };
     this._chain = Promise.resolve();
     fs.mkdirSync(dataDir, { recursive: true });
     if (fs.existsSync(this.file)) {
@@ -92,6 +101,54 @@ class Store {
   }
   touchUser(u) { return this.save(); }
 
+  /* Remove a user completely (v6.7 account deletion): the user record, all
+   * of their sessions, their peer-id directory entry, any pending OTP codes
+   * for their email, and the server-side copies of messages they sent or
+   * received. Returns true when a user was removed. */
+  removeUser(id) {
+    const u = this.findUserById(id);
+    if (!u) return Promise.resolve(false);
+    this.data.users = this.data.users.filter(x => x.id !== id);
+    this.data.sessions = this.data.sessions.filter(s => s.userId !== id);
+    this.data.messages = this.data.messages.filter(m => m.fromId !== id && m.toId !== id);
+    if (this.data.peerIds) delete this.data.peerIds[this.peerKeyFor(u)];
+    if (u.email && Array.isArray(this.data.otps)) this.data.otps = this.data.otps.filter(o => o.email !== u.email);
+    return this.save().then(() => true);
+  }
+  removeSessionsForUser(userId) {
+    const before = this.data.sessions.length;
+    this.data.sessions = this.data.sessions.filter(s => s.userId !== userId);
+    if (this.data.sessions.length !== before) return this.save();
+    return Promise.resolve();
+  }
+
+  // ---- one-time codes (v6.7: password reset + optional signup verify) ----
+  // Records: { email, purpose: 'reset'|'signup', codeHash, expiresAt,
+  //            attempts, createdAt }. Only the SHA-256 hash of a code is
+  // stored. One active code per (email, purpose): setting a new one
+  // replaces the old.
+  _otps() { if (!Array.isArray(this.data.otps)) this.data.otps = []; return this.data.otps; }
+  setOtp(rec) {
+    const list = this._otps().filter(o => !(o.email === rec.email && o.purpose === rec.purpose));
+    list.push(rec);
+    this.data.otps = list;
+    return this.save();
+  }
+  getOtp(email, purpose) {
+    return this._otps().find(o => o.email === email && o.purpose === purpose) || null;
+  }
+  bumpOtpAttempts(email, purpose) {
+    const rec = this.getOtp(email, purpose);
+    if (rec) { rec.attempts = (rec.attempts || 0) + 1; return this.save().then(() => rec); }
+    return Promise.resolve(null);
+  }
+  clearOtp(email, purpose) {
+    const before = this._otps().length;
+    this.data.otps = this._otps().filter(o => !(o.email === email && o.purpose === purpose));
+    if (this.data.otps.length !== before) return this.save();
+    return Promise.resolve();
+  }
+
   // ---- messages ----
   addMessage(m) { this.data.messages.push(m); return this.save(); }
   historyFor(userId, limit) {
@@ -128,6 +185,15 @@ class Store {
     if (!key || !this.data.peerIds) return null;
     return this.data.peerIds[String(key).toLowerCase()] || null;
   }
+  /* When a username changes, the directory entry follows it. */
+  movePeerKey(oldKey, newKey) {
+    if (!oldKey || !newKey || !this.data.peerIds) return Promise.resolve();
+    const o = String(oldKey).toLowerCase(), n = String(newKey).toLowerCase();
+    if (o === n || !this.data.peerIds[o]) return Promise.resolve();
+    this.data.peerIds[n] = this.data.peerIds[o];
+    delete this.data.peerIds[o];
+    return this.save();
+  }
 
   // ---- sessions ----
   addSession(s) { this.data.sessions.push(s); return this.save(); }
@@ -147,3 +213,11 @@ class Store {
 }
 
 module.exports = Store;
+/* Storage backend factory (v6.7 adapter): DB_BACKEND selects the backend.
+ * Only 'json' is implemented; anything else logs a warning and falls back
+ * to json rather than crashing the boot. */
+module.exports.createStore = function createStore(dataDir) {
+  const backend = String(process.env.DB_BACKEND || 'json').toLowerCase();
+  if (backend !== 'json') console.error('[store] DB_BACKEND=' + backend + ' is not implemented yet - falling back to json');
+  return new Store(dataDir);
+};

@@ -17,6 +17,23 @@
  * Env: PORT (default 10000), DATA_DIR (default ./data),
  *      TOKEN_SECRET (reserved for future signed tokens; sessions are
  *      server-side, so it is accepted but not required in this version).
+ *
+ * v6.7 account system v2:
+ *  - Registration leads with email + password (username is set later from
+ *    the profile; the legacy identifier forms keep working). An email can
+ *    never be registered twice.
+ *  - Password reset lives on email OTP: POST /api/password/forgot sends a
+ *    6-digit code (10-min expiry, hashed, attempt-capped, rate-limited) and
+ *    POST /api/password/reset sets a new password and kills all sessions.
+ *    Whoever controls the inbox can reclaim the account - including legacy
+ *    username accounts that added an email. Email sending needs a transport
+ *    (see mailer.js: SMTP_USER/SMTP_PASS or RESEND_API_KEY); without one the
+ *    reset honestly reports itself unavailable - nothing is faked.
+ *  - Optional signup email-verification OTP exists but is OFF unless
+ *    SIGNUP_OTP=on AND a mail transport is configured.
+ *  - Google sign-in: POST /api/auth/google, active only when
+ *    GOOGLE_CLIENT_ID is set.
+ *  - DELETE /api/account removes the account after password confirmation.
  */
 const http = require('http');
 const fs = require('fs');
@@ -24,6 +41,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const Store = require('./store');
 const auth = require('./auth');
+const mailer = require('./mailer');
 
 const PORT = parseInt(process.env.PORT || '10000', 10);
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -31,7 +49,7 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000; // 30 days
 const MAX_BODY = 2 * 1024 * 1024;
 
-const store = new Store(DATA_DIR);
+const store = Store.createStore(DATA_DIR);
 
 /* ---------------- helpers ---------------- */
 class ApiError extends Error {
@@ -199,13 +217,64 @@ async function getIceServers() {
   }
 }
 
+/* ---------------- v6.7: email codes (reset + optional signup OTP) ---------------- */
+const OTP_TTL_MS = 10 * 60 * 1000;
+const OTP_MAX_ATTEMPTS = 5;
+function signupOtpActive() { return process.env.SIGNUP_OTP === 'on' && mailer.configured(); }
+function codeHash(email, purpose, code) {
+  return require('crypto').createHash('sha256').update(email + '|' + purpose + '|' + String(code)).digest('hex');
+}
+function codeMatches(a, b) {
+  try {
+    const ba = Buffer.from(String(a)), bb = Buffer.from(String(b));
+    return ba.length === bb.length && require('crypto').timingSafeEqual(ba, bb);
+  } catch (e) { return false; }
+}
+async function issueCode(email, purpose) {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  await store.setOtp({ email, purpose, codeHash: codeHash(email, purpose, code), expiresAt: Date.now() + OTP_TTL_MS, attempts: 0, createdAt: Date.now() });
+  const isReset = purpose === 'reset';
+  await mailer.sendMail({
+    to: email,
+    subject: isReset ? 'Call All — পাসওয়ার্ড রিসেট কোড' : 'Call All — যাচাই কোড',
+    text: (isReset
+      ? 'আপনার Call All পাসওয়ার্ড রিসেটের কোড: '
+      : 'আপনার Call All অ্যাকাউন্ট যাচাইয়ের কোড: ') + code +
+      '\nকোডটি ১০ মিনিটের মধ্যে ব্যবহার করুন। আপনি এই অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।'
+  });
+  return code;
+}
+/* Verify + consume a code. Throws ApiError with a generic bad_code so the
+ * caller never learns whether the email/code pair partially matched. */
+async function consumeCode(email, purpose, code) {
+  const rec = store.getOtp(email, purpose);
+  if (!rec) throw new ApiError(400, 'bad_code', 'কোডটি সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে');
+  if (rec.expiresAt < Date.now()) { await store.clearOtp(email, purpose); throw new ApiError(400, 'bad_code', 'কোডটি সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে'); }
+  if ((rec.attempts || 0) >= OTP_MAX_ATTEMPTS) { await store.clearOtp(email, purpose); throw new ApiError(429, 'too_many', 'অনেকবার ভুল কোড দেওয়া হয়েছে — নতুন কোড নিন'); }
+  if (!codeMatches(rec.codeHash, codeHash(email, purpose, code))) {
+    await store.bumpOtpAttempts(email, purpose);
+    throw new ApiError(400, 'bad_code', 'কোডটি সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে');
+  }
+  await store.clearOtp(email, purpose);
+}
+
+const RESERVED_USERNAMES = new Set(['admin', 'administrator', 'support', 'help', 'official', 'callall', 'call_all', 'system', 'root', 'moderator', 'staff', 'team', 'info', 'contact', 'null', 'undefined', 'me', 'you']);
+async function issueSession(user) {
+  const token = auth.newToken();
+  await store.addSession({ tokenHash: auth.tokenHash(token), userId: user.id, createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS });
+  return token;
+}
+
 /* ---------------- REST ---------------- */
 async function handleRegister(req, res) {
   const b = await readBody(req);
+  // v6.7: the v2 flow posts {email, password, name?} with no identifier.
+  if (!b.identifier && b.email) b.identifier = b.email;
   registerThrottle(req, b.identifier);
-  const name = String(b.name || '').trim();
+  let name = String(b.name || '').trim();
   const password = String(b.password || '');
   const cls = auth.classifyIdentifier(b.identifier);
+  if (!name && cls && cls.kind === 'email') name = cls.value.split('@')[0].slice(0, 60); // display name defaults to the email's local part
   if (!name || name.length > 60) throw new ApiError(400, 'bad_name', 'Name is required (max 60 chars)');
   if (!cls) throw new ApiError(400, 'bad_identifier', 'Identifier must be a username (4-20, a-z 0-9 _), an email, or a mobile number (10-15 digits)');
   if (password.length < 6 || password.length > 128) throw new ApiError(400, 'bad_password', 'Password must be 6-128 characters');
@@ -231,8 +300,14 @@ async function handleRegister(req, res) {
   }
   if (!username && !email && !phone) throw new ApiError(400, 'bad_identifier', 'At least one identifier is required');
   if (username && store.findUserByUsername(username)) throw new ApiError(409, 'username_taken', 'This username is already taken');
-  if (email && store.findUserByEmail(email)) throw new ApiError(409, 'email_taken', 'This email is already registered');
+  if (email && store.findUserByEmail(email)) throw new ApiError(409, 'email_taken', 'এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে — লগইন করুন বা পাসওয়ার্ড রিসেট করুন');
   if (phone && store.findUserByPhone(phone)) throw new ApiError(409, 'phone_taken', 'This number is already registered');
+  // v6.7 optional signup verification (OFF unless SIGNUP_OTP=on + mailer):
+  // an email registration must then carry a valid code from /api/otp/request.
+  if (signupOtpActive() && email) {
+    if (!b.otp) throw new ApiError(400, 'otp_required', 'ইমেইলে পাঠানো ৬-সংখ্যার কোডটি দিন');
+    await consumeCode(email, 'signup', String(b.otp).trim());
+  }
   const user = {
     id: auth.newId('usr_'), ccid: auth.newCcid(store), name,
     username, email, phone,
@@ -261,6 +336,136 @@ async function handleLogin(req, res) {
   sendJson(res, 200, { token, user: publicUser(user, clients) });
 }
 
+/* v6.7: request a signup-verification code (only when that feature is on). */
+async function handleOtpRequest(req, res) {
+  if (!signupOtpActive()) throw new ApiError(503, 'otp_unavailable', 'ইমেইল যাচাইকরণ এখন চালু নেই');
+  const b = await readBody(req);
+  const email = String(b.email || '').trim().toLowerCase();
+  if (!auth.EMAIL_RE.test(email)) throw new ApiError(400, 'bad_email', 'সঠিক ইমেইল দিন');
+  registerThrottle(req, email);
+  if (store.findUserByEmail(email)) throw new ApiError(409, 'email_taken', 'এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে — লগইন করুন বা পাসওয়ার্ড রিসেট করুন');
+  await issueCode(email, 'signup');
+  sendJson(res, 200, { ok: true });
+}
+
+/* v6.7: forgot password. Generic success whenever the service is active -
+ * the response never reveals whether the email has an account. When no
+ * email transport is configured the endpoint honestly says so (that state
+ * is global, so it leaks nothing about any account). */
+async function handleForgot(req, res) {
+  if (!mailer.configured()) throw new ApiError(503, 'reset_unavailable', 'ইমেইল সেবা যুক্ত হলেই এই সুবিধা চালু হবে');
+  const b = await readBody(req);
+  const email = String(b.email || '').trim().toLowerCase();
+  registerThrottle(req, email);
+  if (auth.EMAIL_RE.test(email)) {
+    const user = store.findUserByEmail(email);
+    if (user) {
+      try { await issueCode(email, 'reset'); }
+      catch (e) { console.error('[forgot] send failed:', e.message); }
+    }
+  }
+  sendJson(res, 200, { ok: true });
+}
+
+/* v6.7: complete a password reset. On success ALL existing sessions of the
+ * user are invalidated - whoever controls the inbox reclaims the account. */
+async function handleReset(req, res) {
+  if (!mailer.configured()) throw new ApiError(503, 'reset_unavailable', 'ইমেইল সেবা যুক্ত হলেই এই সুবিধা চালু হবে');
+  const b = await readBody(req);
+  const email = String(b.email || '').trim().toLowerCase();
+  const code = String(b.code || '').trim();
+  const newPassword = String(b.newPassword || '');
+  if (newPassword.length < 6 || newPassword.length > 128) throw new ApiError(400, 'bad_password', 'Password must be 6-128 characters');
+  const user = store.findUserByEmail(email);
+  if (!user) throw new ApiError(400, 'bad_code', 'কোডটি সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে'); // same generic error
+  await consumeCode(email, 'reset', code);
+  user.passHash = await auth.hashPassword(newPassword);
+  user.lastSeen = Date.now();
+  await store.touchUser(user);
+  await store.removeSessionsForUser(user.id);
+  const set = clients.get(user.id);
+  if (set) for (const ws of set) { try { ws.close(4003, 'password-reset'); } catch (e) {} }
+  sendJson(res, 200, { ok: true });
+}
+
+/* v6.7: set/change the account username from inside the profile. */
+async function handleSetUsername(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const u = String(b.username || '').trim().replace(/^@/, '').toLowerCase();
+  if (!auth.USERNAME_RE.test(u)) throw new ApiError(400, 'bad_username', 'ইউজারনেম ৪–২০ অক্ষর হতে হবে (a-z, 0-9, _)');
+  if (RESERVED_USERNAMES.has(u)) throw new ApiError(400, 'reserved_username', 'এই ইউজারনেমটি সংরক্ষিত — অন্য নাম বেছে নিন');
+  const taken = store.findUserByUsername(u);
+  if (taken && taken.id !== user.id) throw new ApiError(409, 'username_taken', 'এই ইউজারনেমটি অন্য কেউ নিয়েছে — অন্য নাম বেছে নিন');
+  const oldKey = store.peerKeyFor(user);
+  user.username = u;
+  await store.touchUser(user);
+  await store.movePeerKey(oldKey, store.peerKeyFor(user));
+  sendJson(res, 200, { user: publicUser(user, clients) });
+}
+
+/* v6.7: add/change the account email (lets legacy username accounts gain
+ * the email reset path). Uniqueness is a hard rule. */
+async function handleSetEmail(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const e = String(b.email || '').trim().toLowerCase();
+  if (!auth.EMAIL_RE.test(e)) throw new ApiError(400, 'bad_email', 'সঠিক ইমেইল দিন');
+  const taken = store.findUserByEmail(e);
+  if (taken && taken.id !== user.id) throw new ApiError(409, 'email_taken', 'এই ইমেইলে ইতিমধ্যে অ্যাকাউন্ট আছে — লগইন করুন বা পাসওয়ার্ড রিসেট করুন');
+  user.email = e;
+  await store.touchUser(user);
+  sendJson(res, 200, { user: publicUser(user, clients) });
+}
+
+/* v6.7: delete the account (password confirmation required). */
+async function handleDeleteAccount(req, res) {
+  const { user } = await requireAuth(req);
+  const b = await readBody(req);
+  const ok = await auth.verifyPassword(String(b.password || ''), user.passHash);
+  if (!ok) throw new ApiError(401, 'bad_credentials', 'পাসওয়ার্ড মেলেনি — অ্যাকাউন্ট মোছা হয়নি');
+  const set = clients.get(user.id);
+  if (set) for (const ws of set) { try { ws.close(4004, 'account-deleted'); } catch (e) {} }
+  await store.removeUser(user.id);
+  sendJson(res, 200, { ok: true });
+}
+
+/* v6.7: Google sign-in. Active only when GOOGLE_CLIENT_ID is configured.
+ * The ID token is verified against Google's tokeninfo endpoint and its
+ * audience must equal our client id. Finds the account by verified email
+ * or creates one (no username yet - set later from the profile, exactly
+ * like email registrations). */
+async function handleGoogle(req, res) {
+  const clientId = process.env.GOOGLE_CLIENT_ID || '';
+  if (!clientId) throw new ApiError(503, 'google_not_configured', 'Google সাইন-ইন এখনো চালু করা হয়নি');
+  const b = await readBody(req);
+  const idToken = String(b.idToken || '');
+  if (!idToken) throw new ApiError(400, 'bad_token', 'idToken required');
+  let info;
+  try {
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
+    if (!r.ok) throw new Error('tokeninfo ' + r.status);
+    info = await r.json();
+  } catch (e) { throw new ApiError(401, 'bad_token', 'Google টোকেন যাচাই করা যায়নি'); }
+  if (info.aud !== clientId) throw new ApiError(401, 'bad_token', 'Google টোকেন এই অ্যাপের জন্য নয়');
+  const email = String(info.email || '').toLowerCase();
+  if (!email || !(info.email_verified === true || info.email_verified === 'true')) throw new ApiError(401, 'bad_token', 'Google ইমেইল যাচাইকৃত নয়');
+  let user = store.findUserByEmail(email);
+  if (!user) {
+    user = {
+      id: auth.newId('usr_'), ccid: auth.newCcid(store),
+      name: String(info.name || email.split('@')[0]).slice(0, 60),
+      username: '', email, phone: '',
+      passHash: await auth.hashPassword(auth.newToken()), // unusable random password; reset-by-email can set a real one
+      createdAt: Date.now(), lastSeen: Date.now()
+    };
+    await store.addUser(user);
+  }
+  user.lastSeen = Date.now(); await store.touchUser(user);
+  const token = await issueSession(user);
+  sendJson(res, 200, { token, user: publicUser(user, clients) });
+}
+
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.apk': 'application/vnd.android.package-archive' };
 function serveStatic(req, res, urlPath) {
   let p = decodeURIComponent(urlPath.split('?')[0]);
@@ -276,10 +481,24 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()) });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '6.7' });
+    if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
+      emailService: mailer.configured(),                       // any email transport configured
+      resetActive: mailer.configured(),                        // forgot-password reset can actually send
+      otpActive: signupOtpActive(),                            // signup verification OTP (built, OFF by default)
+      googleClientId: process.env.GOOGLE_CLIENT_ID || '',      // '' -> client hides the Google button
+      version: '6.7'
+    });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
     if (req.method === 'POST' && url.pathname === '/api/login') return await handleLogin(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/otp/request') return await handleOtpRequest(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/password/forgot') return await handleForgot(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/password/reset') return await handleReset(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/profile/username') return await handleSetUsername(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/profile/email') return await handleSetEmail(req, res);
+    if (req.method === 'DELETE' && url.pathname === '/api/account') return await handleDeleteAccount(req, res);
+    if (req.method === 'POST' && url.pathname === '/api/auth/google') return await handleGoogle(req, res);
     if (req.method === 'POST' && url.pathname === '/api/logout') {
       const t = bearer(req); if (t) await store.removeSession(auth.tokenHash(t));
       return sendJson(res, 200, { ok: true });
@@ -393,7 +612,7 @@ wss.on('connection', async (ws, req) => {
       // sdp (offer/answer) -> ice -> call-end / call-reject. Legacy generic
       // types (offer/answer/candidate/hangup) stay accepted for older clients.
       if (d.type === 'signal') {
-        const SIGNAL_TYPES = ['call-invite', 'call-accept', 'call-reject', 'call-end', 'call-offline', 'sdp', 'ice', 'offer', 'answer', 'candidate', 'hangup'];
+        const SIGNAL_TYPES = ['call-invite', 'call-accept', 'call-reject', 'call-end', 'call-offline', 'sdp', 'ice', 'offer', 'answer', 'candidate', 'hangup', 'rec66'];
         const signalType = String(d.signalType || '');
         if (!SIGNAL_TYPES.includes(signalType)) { ws.send(JSON.stringify({ type: 'signal-error', code: 'bad_signal_type', for: signalType })); return; }
         const target = store.findByIdentifier(d.to) || store.findUserById(d.toUserId || '');

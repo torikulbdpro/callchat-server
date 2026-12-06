@@ -7926,6 +7926,7 @@ function wsOnInvite65(d){
 }
 function wsOnMsg65(d){
   if(!d||d.type!=='signal') return;
+  if(d.signalType==='rec66'&&d.data){ var fk=(d.from&&d.from.key)||''; try{ handleData(fk,d.data); }catch(e){} return; } /* v6.7: recording consent over WS */
   var wc=window.__wsCall65;
   if(d.signalType==='call-invite'){ wsOnInvite65(d); return; }
   if(!wc) return;
@@ -8412,7 +8413,7 @@ setTimeout(function(){ try{ buildXt65(); }catch(e){} },1500);
 try{ if(S.settings&&S.settings.wsBeta&&wsToken65()) wsConnect65(); }catch(e){}
 
 window.__v65={
-  applyIce65:applyIce65, wsConnect65:wsConnect65, wsOpen65:wsOpen65, wsBetaActive65:wsBetaActive65,
+  applyIce65:applyIce65, wsConnect65:wsConnect65, wsOpen65:wsOpen65, wsBetaActive65:wsBetaActive65, wsSend65:wsSend65, wsTargetFor65:wsTargetFor65,
   WsCall65:WsCall65, wsOnMsg65:wsOnMsg65, wsOnInvite65:wsOnInvite65,
   CINEMA65:CINEMA65, openCinema65:openCinema65, closeCinema65:closeCinema65, cinLoad65:cinLoad65,
   startParty65:startParty65, onWpSync65:onWpSync65, onWpEnd65:onWpEnd65, cin65:cin65,
@@ -12145,7 +12146,7 @@ function openBgSheet64(){
   ov.querySelector('#bgPick64').onclick=function(){ ov.querySelector('#bgFile64').click(); };
   ov.querySelector('#bgFile64').addEventListener('change',function(){
     var f=this.files&&this.files[0]; if(!f) return;
-    processBgFile64(f,function(du){
+    processImg67(f,function(du){
       if(!du){ toast('⚠️ '+L('ছবিটা পড়া যায়নি — অন্য ছবি দিন','Could not read that image — try another')); return; }
       var ok=setBg64({data:du,live:''});
       if(!ok){ toast('⚠️ '+L('জায়গা শেষ — ছোট ছবি বাছুন','Storage full — pick a smaller image')); return; }
@@ -13387,5 +13388,850 @@ window.__bk67={
 };
 })();
 </script>
-</body>
+<script>
+/* ================= v6.7 (suffix 67) =================
+   A) অডিট-ফিক্স: WS-বেটা কলে রেকর্ডিং সিগন্যাল • প্রতি-চ্যাটে আলাদা ছবির ওয়ালপেপার
+      • ফিচার সার্চে নতুন ফিচার
+   B) অ্যাকাউন্ট v2 UI: ইমেইল রেজিস্টার • পাসওয়ার্ড ভুলে গেছি (ইমেইল কোড) •
+      প্রোফাইলে ইউজারনেম/ইমেইল • অ্যাকাউন্ট মোছা • Google (কনফিগ থাকলে)
+   C) আইডিয়া ব্যাংক: IB-02 দ্রুত উত্তর • IB-03 SOS • IB-04 কল নোট • IB-06 DND •
+      IB-07 কলব্যাক রিমাইন্ডার • IB-08 মিডিয়া ট্যাপ-লোড • IB-10 কল চেক •
+      IB-11 ডেটাসহ কল-সারাংশ • IB-12 চ্যাট পিন • IB-13 লো-ব্যাটারি •
+      IB-14 জন্মদিন • IB-15 ব্যাকআপ রিমাইন্ডার */
+function L67(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+var ovSheet64=window.__ovSheet64;
+function $67(id){ return document.getElementById(id); }
+function cfg67def(){ return {emailService:false,resetActive:false,otpActive:false,googleClientId:''}; }
+var cfg67=cfg67def();
+function srvToken67(){ try{ return localStorage.getItem('ca_srv_token65')||''; }catch(e){ return ''; } }
+function srvStore67(j){
+  try{ localStorage.setItem('ca_srv_token65',j.token); }catch(e){}
+  S.settings.wsAcct={username:(j.user&&j.user.username)||'',ccid:(j.user&&j.user.ccid)||'',userId:(j.user&&j.user.id)||'',name:(j.user&&j.user.name)||'',email:(j.user&&j.user.email)||''};
+  save(); try{ if(window.__v65&&__v65.wsConnect65) __v65.wsConnect65(); }catch(e){}
+  try{ var ae=$67('wsAcct65'); if(ae) ae.textContent='👤 '+((j.user&&j.user.username)?('@'+j.user.username):(j.user&&j.user.ccid)||'')+' • '+L67('সার্ভার অ্যাকাউন্টে লগইন আছে','Logged in to server account'); }catch(e){}
+}
+function srvClear67(){
+  try{ localStorage.removeItem('ca_srv_token65'); }catch(e){}
+  try{ delete S.settings.wsAcct; }catch(e){}
+  save(); try{ var ae2=$67('wsAcct65'); if(ae2) ae2.textContent=L67('সার্ভার অ্যাকাউন্টে লগইন নেই','Not logged in to a server account'); }catch(e){}
+}
+async function srvFetch67(path,opts){
+  opts=opts||{}; opts.headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
+  if(opts.auth!==false&&srvToken67()) opts.headers['Authorization']='Bearer '+srvToken67();
+  try{
+    var r=await fetch(path,opts); var j={}; try{ j=await r.json(); }catch(e){}
+    return {status:r.status,j:j};
+  }catch(e){ return {status:0,j:{}}; }
+}
+
+/* ---------- B1: অ্যাকাউন্ট কার্ড (সেটিংস) — ইমেইল-প্রথম রেজিস্টার + ভুলে-গেছি ---------- */
+function regSheet67(){
+  var ov=ovSheet64('regOv67','📝 '+L67('ইমেইল দিয়ে রেজিস্টার','Register with email'),
+    '<p style="font-size:12.5px;color:var(--mut);margin:0 0 10px">'+L67('রেজিস্টার হবে ইমেইল + পাসওয়ার্ড দিয়ে। ইউজারনেম পরে প্রোফাইল থেকে সেট করবেন। একই ইমেইলে দুবার অ্যাকাউন্ট হবে না।','Register with email + password. You will set a username later from your profile. One account per email.')+'</p>'
+    +'<label style="font-size:13px;font-weight:700">'+L67('আপনার নাম (ঐচ্ছিক)','Your name (optional)')+'</label><input id="rgName67" style="width:100%;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px;margin:4px 0 10px">'
+    +'<label style="font-size:13px;font-weight:700">'+L67('ইমেইল','Email')+'</label><input id="rgEmail67" type="email" style="width:100%;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px;margin:4px 0 10px">'
+    +'<label style="font-size:13px;font-weight:700">'+L67('পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)','Password (min 6 chars)')+'</label><input id="rgPw67" type="password" style="width:100%;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px;margin:4px 0 10px">'
+    +(cfg67.otpActive?'<label style="font-size:13px;font-weight:700">'+L67('ইমেইলের কোড','Email code')+'</label><div style="display:flex;gap:8px;margin:4px 0 10px"><input id="rgOtp67" inputmode="numeric" style="flex:1;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px"><button class="btn-sm" id="rgSend67">'+L67('কোড পাঠান','Send code')+'</button></div>':'')
+    +'<div id="rgErr67" style="color:#c0392b;font-size:13px;min-height:18px"></div>'
+    +'<button class="btn-main" id="rgGo67" style="width:100%;margin-top:6px">✅ '+L67('অ্যাকাউন্ট বানান','Create account')+'</button>');
+  var err=ov.querySelector('#rgErr67');
+  if(cfg67.otpActive){
+    ov.querySelector('#rgSend67').onclick=async function(){
+      var em=(ov.querySelector('#rgEmail67').value||'').trim();
+      if(!em){ err.textContent=L67('আগে ইমেইল দিন','Enter the email first'); return; }
+      var r=await srvFetch67('/api/otp/request',{method:'POST',auth:false,body:JSON.stringify({email:em})});
+      err.style.color=r.status===200?'#1e7d32':'#c0392b';
+      err.textContent=r.status===200?L67('কোড পাঠানো হয়েছে — ইমেইল দেখুন','Code sent — check your email'):('❌ '+(r.j.message||r.status));
+    };
+  }
+  ov.querySelector('#rgGo67').onclick=async function(){
+    var body={name:(ov.querySelector('#rgName67').value||'').trim(),email:(ov.querySelector('#rgEmail67').value||'').trim(),password:ov.querySelector('#rgPw67').value||''};
+    if(cfg67.otpActive) body.otp=(ov.querySelector('#rgOtp67').value||'').trim();
+    if(!body.email||!body.password){ err.textContent=L67('ইমেইল ও পাসওয়ার্ড দিন','Enter email and password'); return; }
+    var r=await srvFetch67('/api/register',{method:'POST',auth:false,body:JSON.stringify(body)});
+    if(r.j&&r.j.token){ srvStore67(r.j); ov.remove(); toast('✅ '+L67('অ্যাকাউন্ট তৈরি ও লগইন হয়েছে','Account created & logged in')); }
+    else err.textContent='❌ '+((r.j&&r.j.message)||('HTTP '+r.status));
+  };
+}
+function forgotSheet67(){
+  if(!cfg67.resetActive){
+    ovSheet64('fgOv67','🔑 '+L67('পাসওয়ার্ড ভুলে গেছি','Forgot password'),
+      '<p style="font-size:14px;line-height:1.7">'+L67('ইমেইল সেবা যুক্ত হলেই এই সুবিধা চালু হবে — এখন পাসওয়ার্ড রিসেটের কোড পাঠানোর ব্যবস্থা সার্ভারে চালু হয়নি। সার্ভারে ইমেইল পাঠানোর সেবা (SMTP/Resend) যুক্ত হলেই এখানে কোড দিয়ে পাসওয়ার্ড বদলানো যাবে।','This works as soon as the email service is connected — the server cannot send reset codes yet. Once an email service (SMTP/Resend) is configured on the server, you will be able to reset your password here with a code.')+'</p>');
+    return;
+  }
+  var ov=ovSheet64('fgOv67','🔑 '+L67('পাসওয়ার্ড ভুলে গেছি','Forgot password'),
+    '<p style="font-size:12.5px;color:var(--mut);margin:0 0 10px">'+L67('আপনার অ্যাকাউন্টের ইমেইলে ৬-সংখ্যার কোড যাবে। কোডের মেয়াদ ১০ মিনিট।','A 6-digit code will be sent to your account email. It expires in 10 minutes.')+'</p>'
+    +'<label style="font-size:13px;font-weight:700">'+L67('ইমেইল','Email')+'</label><div style="display:flex;gap:8px;margin:4px 0 10px"><input id="fgEmail67" type="email" style="flex:1;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px"><button class="btn-sm" id="fgSend67">'+L67('কোড পাঠান','Send code')+'</button></div>'
+    +'<label style="font-size:13px;font-weight:700">'+L67('কোড','Code')+'</label><input id="fgCode67" inputmode="numeric" style="width:100%;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px;margin:4px 0 10px">'
+    +'<label style="font-size:13px;font-weight:700">'+L67('নতুন পাসওয়ার্ড','New password')+'</label><input id="fgPw67" type="password" style="width:100%;padding:11px;border:1.5px solid rgba(0,0,0,.15);border-radius:10px;margin:4px 0 10px">'
+    +'<div id="fgErr67" style="color:#c0392b;font-size:13px;min-height:18px"></div>'
+    +'<button class="btn-main" id="fgGo67" style="width:100%;margin-top:6px">🔑 '+L67('পাসওয়ার্ড বদলান','Reset password')+'</button>');
+  var err=ov.querySelector('#fgErr67');
+  ov.querySelector('#fgSend67').onclick=async function(){
+    var em=(ov.querySelector('#fgEmail67').value||'').trim();
+    if(!em){ err.textContent=L67('আগে ইমেইল দিন','Enter the email first'); return; }
+    var r=await srvFetch67('/api/password/forgot',{method:'POST',auth:false,body:JSON.stringify({email:em})});
+    err.style.color=r.status===200?'#1e7d32':'#c0392b';
+    err.textContent=r.status===200?L67('যদি এই ইমেইলে অ্যাকাউন্ট থাকে, কোড পাঠানো হয়েছে','If an account exists for this email, a code has been sent'):('❌ '+(r.j.message||r.status));
+  };
+  ov.querySelector('#fgGo67').onclick=async function(){
+    var body={email:(ov.querySelector('#fgEmail67').value||'').trim(),code:(ov.querySelector('#fgCode67').value||'').trim(),newPassword:ov.querySelector('#fgPw67').value||''};
+    if(!body.email||!body.code||!body.newPassword){ err.textContent=L67('ইমেইল, কোড ও নতুন পাসওয়ার্ড দিন','Enter email, code and the new password'); return; }
+    var r=await srvFetch67('/api/password/reset',{method:'POST',auth:false,body:JSON.stringify(body)});
+    if(r.status===200){ srvClear67(); ov.remove(); toast('✅ '+L67('পাসওয়ার্ড বদলানো হয়েছে — নতুন পাসওয়ার্ড দিয়ে লগইন করুন (আগের সব লগইন বন্ধ হয়ে গেছে)','Password changed — log in with the new password (all old sessions were closed)')); }
+    else err.textContent='❌ '+((r.j&&r.j.message)||('HTTP '+r.status));
+  };
+}
+function maybeGoogle67(card){
+  if(!cfg67.googleClientId||!card||$67('gBtn67')) return;
+  var wrap=document.createElement('div'); wrap.id='gWrap67'; wrap.style.cssText='margin-top:10px';
+  wrap.innerHTML='<div id="gBtn67"></div><p style="font-size:11.5px;color:var(--mut);margin:4px 0 0">'+L67('Google দিয়ে লগইন করলে অ্যাকাউন্ট আপনার Google ইমেইলেই তৈরি হবে।','Signing in with Google creates your account on your Google email.')+'</p>';
+  card.appendChild(wrap);
+  function init(){
+    try{
+      if(!window.google||!google.accounts||!google.accounts.id) return;
+      google.accounts.id.initialize({client_id:cfg67.googleClientId,callback:async function(resp){
+        var r=await srvFetch67('/api/auth/google',{method:'POST',auth:false,body:JSON.stringify({idToken:resp.credential})});
+        if(r.j&&r.j.token){ srvStore67(r.j); toast('✅ '+L67('Google দিয়ে লগইন হয়েছে','Signed in with Google')); }
+        else toast('❌ '+((r.j&&r.j.message)||'Google'));
+      }});
+      google.accounts.id.renderButton($67('gBtn67'),{theme:'outline',size:'large',width:260});
+    }catch(e){}
+  }
+  if(window.google&&google.accounts) init();
+  else { var sc=document.createElement('script'); sc.src='https://accounts.google.com/gsi/client'; sc.async=true; sc.onload=init; document.head.appendChild(sc); }
+}
+function enhanceAcct67(){
+  var card=$67('wsCard65'); if(!card||card.dataset.acct67) return; card.dataset.acct67='1';
+  var idEl=card.querySelector('#wsId65'); if(idEl) idEl.placeholder=L67('ইমেইল বা ইউজারনেম','Email or username');
+  var regBtn=card.querySelector('#wsRegBtn65');
+  if(regBtn){ regBtn.textContent='📝 '+L67('ইমেইল দিয়ে রেজিস্টার','Register with email'); regBtn.onclick=function(){ regSheet67(); }; }
+  var row=document.createElement('div'); row.style.cssText='margin-top:8px;text-align:right';
+  row.innerHTML='<button class="btn-sm ghost" id="forgotBtn67" style="font-size:12.5px">🔑 '+L67('পাসওয়ার্ড ভুলে গেছি','Forgot password')+'</button>';
+  var acctDiv=card.querySelector('#wsAcct65'); if(acctDiv) card.insertBefore(row,acctDiv); else card.appendChild(row);
+  row.querySelector('#forgotBtn67').onclick=function(){ forgotSheet67(); };
+  var note=document.createElement('p'); note.id='acctNote67'; note.style.cssText='font-size:12px;color:var(--mut);margin-top:6px';
+  note.textContent=L67('রেজিস্টার হবে ইমেইল + পাসওয়ার্ড দিয়ে। ইউজারনেম পরে প্রোফাইল থেকে সেট করবেন।','Register with email + password. Set your username later from your profile.');
+  card.appendChild(note);
+  maybeGoogle67(card);
+}
+try{
+  var __bwc67=buildWsCard65;
+  buildWsCard65=function(){ var r=__bwc67.apply(this,arguments); try{ enhanceAcct67(); }catch(e){} return r; };
+}catch(e){}
+setInterval(function(){ try{ enhanceAcct67(); }catch(e){} },2500);
+fetch('/api/config').then(function(r){ return r.json(); }).then(function(j){ cfg67=Object.assign(cfg67def(),j||{}); try{ enhanceAcct67(); }catch(e){} }).catch(function(){});
+
+/* ---------- B2: প্রোফাইলে সার্ভার-অ্যাকাউন্ট (ইউজারনেম/ইমেইল/মোছা) ---------- */
+var meCache67={at:0,user:null};
+async function meFetch67(){
+  if(!srvToken67()) return null;
+  if(Date.now()-meCache67.at<30000&&meCache67.user) return meCache67.user;
+  var r=await srvFetch67('/api/me',{method:'GET'});
+  if(r.status===200&&r.j.user){ meCache67={at:Date.now(),user:r.j.user}; return r.j.user; }
+  return null;
+}
+function buildProfAcct67(){
+  var pg=$67('page-profile'); if(!pg) return;
+  var card=$67('profAcct67');
+  if(!card){ card=document.createElement('div'); card.className='card'; card.id='profAcct67'; pg.appendChild(card); }
+  if(!srvToken67()){
+    card.innerHTML='<h4>☁️ '+L67('সার্ভার অ্যাকাউন্ট','Server account')+'</h4><p style="font-size:13px;color:var(--mut)">'+L67('সার্ভার অ্যাকাউন্টে লগইন নেই। ইমেইল দিয়ে রেজিস্টার/লগইন করলে অ্যাকাউন্ট সার্ভারে থাকবে — ইউজারনেম এখান থেকেই সেট করতে পারবেন।','Not logged in to a server account. Register/log in with email to keep your account on the server — you can set your username right here.')+'</p><button class="btn-sm" id="paGo67">⚙️ '+L67('সেটিংসে যান','Go to Settings')+'</button>';
+    var g=card.querySelector('#paGo67'); if(g) g.onclick=function(){ showPage('settings'); };
+    return;
+  }
+  card.innerHTML='<h4>☁️ '+L67('সার্ভার অ্যাকাউন্ট','Server account')+'</h4><div id="paBody67" style="font-size:13.5px;line-height:1.8;color:var(--mut)">'+L67('লোড হচ্ছে…','Loading…')+'</div>';
+  meFetch67().then(function(u){
+    var body=$67('paBody67'); if(!body) return;
+    if(!u){ body.textContent=L67('তথ্য আনা যায়নি — সার্ভার অ্যাকাউন্টের লগইন মেয়াদ শেষ হতে পারে।','Could not load — the server session may have expired.'); return; }
+    body.innerHTML='<div>📧 '+L67('ইমেইল','Email')+': <b style="color:var(--txt)">'+esc(u.email||L67('দেওয়া হয়নি','not set'))+'</b></div>'
+      +'<div>👤 '+L67('ইউজারনেম','Username')+': <b style="color:var(--txt)">'+(u.username?('@'+esc(u.username)):L67('সেট করা হয়নি','not set yet'))+'</b></div>'
+      +'<div>🆔 '+esc(u.ccid||'')+'</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn-sm" id="paUser67">👤 '+L67('ইউজারনেম সেট/বদলান','Set / change username')+'</button><button class="btn-sm" id="paEmail67">📧 '+L67('ইমেইল যোগ/বদলান','Add / change email')+'</button><button class="btn-sm ghost" id="paDel67" style="color:#c0392b">🗑️ '+L67('অ্যাকাউন্ট মুছুন','Delete account')+'</button></div>'
+      +'<p style="font-size:11.5px;margin-top:8px">'+L67('এটি সার্ভার অ্যাকাউন্টের তথ্য — লোকাল প্রোফাইলের ইউজারনেম এর সঙ্গে বদলায় না। ইমেইল থাকলে পাসওয়ার্ড ভুলে গেলে কোড দিয়ে ফেরত পাওয়া যাবে।','This is your server account — your local profile username is separate. With an email set, a forgotten password can be recovered by code.')+'</p>';
+    body.querySelector('#paUser67').onclick=async function(){
+      var vals=await sheetInput62({title:'👤 '+L67('ইউজারনেম সেট করুন','Set username'),fields:[{label:L67('ইউজারনেম (৪–২০ অক্ষর, a-z 0-9 _)','Username (4-20 chars, a-z 0-9 _)'),value:u.username||''}],ok:L67('সেভ করুন','Save')});
+      if(!vals) return;
+      var r=await srvFetch67('/api/profile/username',{method:'POST',body:JSON.stringify({username:vals[0]})});
+      if(r.status===200){ meCache67={at:0,user:null}; if(S.settings.wsAcct) S.settings.wsAcct.username=r.j.user.username; save(); toast('✅ '+L67('ইউজারনেম সেট হয়েছে: @','Username set: @')+r.j.user.username); buildProfAcct67(); }
+      else toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status)));
+    };
+    body.querySelector('#paEmail67').onclick=async function(){
+      var vals=await sheetInput62({title:'📧 '+L67('ইমেইল সেট করুন','Set email'),fields:[{label:L67('ইমেইল','Email'),value:u.email||''}],ok:L67('সেভ করুন','Save')});
+      if(!vals) return;
+      var r=await srvFetch67('/api/profile/email',{method:'POST',body:JSON.stringify({email:vals[0]})});
+      if(r.status===200){ meCache67={at:0,user:null}; if(S.settings.wsAcct) S.settings.wsAcct.email=r.j.user.email; save(); toast('✅ '+L67('ইমেইল সেট হয়েছে','Email set')); buildProfAcct67(); }
+      else toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status)));
+    };
+    body.querySelector('#paDel67').onclick=async function(){
+      var ch=await sheetChoice62({title:'🗑️ '+L67('অ্যাকাউন্ট মুছবেন?','Delete account?'),options:[{label:L67('না, থাক','No, keep it'),value:'no'},{label:L67('হ্যাঁ, মুছুন','Yes, delete'),value:'yes'}]});
+      if(ch!=='yes') return;
+      var vals=await sheetInput62({title:'🗑️ '+L67('নিশ্চিত করতে পাসওয়ার্ড দিন','Enter your password to confirm'),fields:[{label:L67('পাসওয়ার্ড','Password')}],ok:L67('মুছে ফেলুন','Delete')});
+      if(!vals) return;
+      var r=await srvFetch67('/api/account',{method:'DELETE',body:JSON.stringify({password:vals[0]})});
+      if(r.status===200){ srvClear67(); meCache67={at:0,user:null}; toast('🗑️ '+L67('সার্ভার অ্যাকাউন্ট মোছা হয়েছে','Server account deleted')); buildProfAcct67(); }
+      else toast('❌ '+((r.j&&r.j.message)||('HTTP '+r.status)));
+    };
+  });
+}
+try{
+  var __rp67=renderProfile;
+  renderProfile=function(){ var r=__rp67.apply(this,arguments); try{ buildProfAcct67(); }catch(e){} return r; };
+}catch(e){}
+setTimeout(function(){ try{ buildProfAcct67(); }catch(e){} },1800);
+
+/* ---------- A1: WS-বেটা কলে রেকর্ডিং সিগন্যাল (সম্মতি পতাকা + শুরু/থামা) ---------- */
+try{
+  var __st67orig=__st66;
+  __st66=function(key,payload){
+    try{
+      var recTypes={'rec-flags66':1,'rec-req66':1,'rec-start66':1,'rec-stop66':1};
+      var wc=window.__wsCall65, v65=window.__v65;
+      if(wc&&!wc.closed&&payload&&recTypes[payload.type]&&v65&&typeof v65.wsSend65==='function'&&v65.wsOpen65()){
+        var c=contactByKey(key); var to='';
+        try{ to=(typeof v65.wsTargetFor65==='function'&&c)?v65.wsTargetFor65(c):''; }catch(e){}
+        if(!to&&c) to=c.username||c.ccid||'';
+        if(to){ v65.wsSend65({type:'signal',signalType:'rec66',to:to,data:payload}); return true; }
+      }
+    }catch(e){}
+    return __st67orig(key,payload);
+  };
+}catch(e){}
+
+/* ---------- A2: প্রতি-চ্যাটে আলাদা ছবির ওয়ালপেপার (গ্রুপসহ) ---------- */
+function processImg67(file,cb){
+  var url=URL.createObjectURL(file); var img=new Image();
+  img.onload=function(){
+    try{
+      var m=Math.max(img.width,img.height); var s=m>1080?1080/m:1;
+      var cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(img.width*s)); cv.height=Math.max(1,Math.round(img.height*s));
+      var ctx=cv.getContext('2d'); URL.revokeObjectURL(url);
+      if(!ctx){ cb(null); return; }
+      ctx.drawImage(img,0,0,cv.width,cv.height);
+      cb(cv.toDataURL('image/jpeg',0.82));
+    }catch(e){ cb(null); }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+  img.src=url;
+}
+function pickChatImg67(cid,ov){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0]; if(!f) return;
+    processBgFile64(f,function(du){
+      if(!du){ toast('⚠️ '+L67('ছবিটা পড়া যায়নি — অন্য ছবি দিন','Could not read that image — try another')); return; }
+      if(!S.chatBgImg67) S.chatBgImg67={};
+      S.chatBgImg67[cid]=du; save();
+      var raw=null; try{ raw=localStorage.getItem('callchat_v2'); }catch(e){}
+      if(!raw||raw.indexOf(du.slice(0,80))<0){ delete S.chatBgImg67[cid]; save(); toast('⚠️ '+L67('জায়গা শেষ — ছোট ছবি বাছুন','Storage full — pick a smaller image')); return; }
+      try{ applyChatBg43(); }catch(e){}
+      if(ov) ov.remove();
+      toast('🖼️ '+L67('এই চ্যাটের ব্যাকগ্রাউন্ড সেট হয়েছে','Background set for this chat'));
+    });
+  };
+  inp.click();
+}
+try{
+  var __abg67=applyChatBg43;
+  applyChatBg43=function(){
+    __abg67();
+    try{
+      var box=$67('msgs'); if(!box) return;
+      var cid=(typeof currentChatId==='function')?currentChatId():null;
+      if(cid&&S.chatBgImg67&&S.chatBgImg67[cid]){
+        box.style.backgroundImage='url("'+S.chatBgImg67[cid]+'")';
+        box.style.backgroundSize='cover'; box.style.backgroundPosition='center';
+      }
+    }catch(e){}
+  };
+  var __obp67=openBgPicker43;
+  openBgPicker43=function(){
+    __obp67();
+    setTimeout(function(){
+      var ov=$67('bg43'); if(!ov) return;
+      var sheet=ov.querySelector('.sheet'); if(!sheet||$67('bgImgBtn67')) return;
+      var cid=(typeof currentChatId==='function')?currentChatId():null; if(!cid) return;
+      var b=document.createElement('button'); b.className='btn-main'; b.id='bgImgBtn67'; b.style.cssText='width:100%;margin-top:10px';
+      b.textContent='🖼️ '+L67('এই চ্যাটের জন্য আলাদা ছবি','Separate image for this chat');
+      b.onclick=function(){ pickChatImg67(cid,ov); };
+      sheet.appendChild(b);
+      if(S.chatBgImg67&&S.chatBgImg67[cid]){
+        var r=document.createElement('button'); r.className='btn-ghost'; r.style.cssText='width:100%;margin-top:8px';
+        r.textContent='🗑️ '+L67('এই চ্যাটের ছবি সরান','Remove this chat\u2019s image');
+        r.onclick=function(){ delete S.chatBgImg67[cid]; save(); try{ applyChatBg43(); }catch(e){} ov.remove(); toast('🗑️ '+L67('সরানো হয়েছে','Removed')); };
+        sheet.appendChild(r);
+      }
+    },80);
+  };
+}catch(e){}
+</script>
+
+<script>
+/* ================= v6.7 PART 2 — আইডিয়া ব্যাংক বাস্তবায়ন ================= */
+/* ---------- IB-11 + IB-04: endCallUI — ডেটাসহ সারাংশের তথ্য + কল নোট সেভ ---------- */
+var callNote67='';
+try{
+  var __ec67=endCallUI;
+  endCallUI=function(){
+    var had=null, secs=0;
+    try{
+      if(typeof callCtx!=='undefined'&&callCtx){
+        had={title:callCtx.title,kind:callCtx.kind,video:!!callCtx.video,
+          peerKey:(typeof callPeer64!=='undefined'&&callPeer64&&callPeer64.kind==='single')?callPeer64.key:(callCtx.peers?Object.keys(callCtx.peers)[0]:null)};
+        secs=(typeof callSecs!=='undefined')?callSecs:0;
+      }
+    }catch(e){}
+    var r=__ec67.apply(this,arguments);
+    try{
+      if(had&&secs>0){
+        var mb=+(secs*(had.video?0.05:0.0085)).toFixed(1); if(mb<0.1) mb=0.1;
+        for(var i=0;i<(S.callLog||[]).length;i++){ var e=S.callLog[i]; if(e.name===had.title&&!e.dur67){ e.dur67=secs; e.mb67=mb; break; } }
+        save(); try{ renderCallLog(); }catch(e2){}
+        var sb=$67('sumBody64');
+        if(sb&&!$67('sumData67')){ var d=document.createElement('div'); d.id='sumData67'; d.textContent='📊 '+L67('আনুমানিক ডেটা: ~','Approx. data: ~')+mb+' MB ('+L67('ডিভাইসের হিসাব','device estimate')+')'; sb.appendChild(d); }
+      }
+      if(callNote67&&had&&had.peerKey){
+        pushMsg(had.peerKey,{from:'me',kind:'text',text:'📝 '+L67('কলের নোট: ','Call note: ')+callNote67,ts:Date.now()});
+        callNote67='';
+        try{ if(typeof currentChatId==='function'&&currentChatId()===had.peerKey) renderMsgs(); }catch(e){}
+        toast('📝 '+L67('কলের নোট চ্যাটে সেভ হয়েছে (শুধু এই ডিভাইসে)','Call note saved to the chat (this device only)'));
+      }
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+function buildNoteBtn67(){
+  var bar=$67('callBtns'); if(!bar||$67('noteBtn67')) return;
+  var b=document.createElement('button'); b.className='cbtn2'; b.id='noteBtn67'; b.textContent='📝'; b.title=L67('কলের নোট','Call note');
+  b.onclick=async function(){
+    var vals=await sheetInput62({title:'📝 '+L67('কলের নোট','Call note'),fields:[{label:L67('নোট — কল শেষে এই চ্যাটে সেভ হবে, শুধু আপনার ডিভাইসে','Note — saved to this chat after the call, only on your device'),value:callNote67}],ok:L67('সেভ করুন','Save')});
+    if(vals){ callNote67=(vals[0]||'').trim(); toast(callNote67?'📝 '+L67('নোট রাখা হয়েছে','Note kept'):'📝 '+L67('নোট মোছা হয়েছে','Note cleared')); }
+  };
+  bar.appendChild(b);
+}
+setInterval(buildNoteBtn67,2000);
+
+/* ---------- IB-02 দ্রুত উত্তর + IB-07 কলব্যাক রিমাইন্ডার + IB-11 লগে সময়/ডেটা ---------- */
+async function quickReply67(c,g){
+  var opts=['পরে কল করছি','এখন একটু ব্যস্ত আছি, পরে কথা বলি','৫ মিনিট পর কল করছি','দুঃখিত, কলটা ধরতে পারিনি'];
+  var ch=await sheetChoice62({title:'💬 '+L67('দ্রুত উত্তর','Quick reply'),options:opts.map(function(x){ return {label:x,value:x}; })});
+  if(!ch) return;
+  if(c){ openChat(c.key); setTimeout(function(){ try{ sendMsg('text',ch); }catch(e){} },250); }
+  else if(g){ openGroup(g.id); setTimeout(function(){ try{ sendGroupMsg('text',ch); }catch(e){} },250); }
+}
+async function cbRemind67(c,g){
+  var ch=await sheetChoice62({title:'⏰ '+L67('কখন মনে করিয়ে দেব?','Remind me in…'),options:[{label:'৩০ '+L67('মিনিট পর','minutes'),value:'30'},{label:'১ '+L67('ঘণ্টা পর','hour'),value:'60'},{label:'৩ '+L67('ঘণ্টা পর','hours'),value:'180'}]});
+  if(!ch) return;
+  if(!S.cb67) S.cb67=[];
+  S.cb67.push({key:c?c.key:('grp:'+g.id),name:c?c.name:g.name,at:Date.now()+(+ch)*60000,grp:!c});
+  save(); toast('⏰ '+L67('রিমাইন্ডার সেট হয়েছে','Reminder set'));
+}
+function checkCb67(){
+  try{
+    if(!S.cb67||!S.cb67.length) return;
+    var now=Date.now();
+    var due=S.cb67.filter(function(x){ return x.at<=now; });
+    if(!due.length) return;
+    S.cb67=S.cb67.filter(function(x){ return x.at>now; }); save();
+    due.forEach(async function(x){
+      var ch=await sheetChoice62({title:'⏰ '+L67('কল করার সময় হয়েছে','Time to call back'),options:[{label:'📞 '+(x.name||'')+' — '+L67('এখন কল করুন','Call now'),value:'call'},{label:L67('বাদ দিন','Dismiss'),value:'no'}]});
+      if(ch==='call'){
+        if(x.grp){ var g=(S.groups||[]).find(function(y){ return 'grp:'+y.id===x.key; }); if(g) startGroupCall(g,false); }
+        else startCall(x.key,false);
+      }
+    });
+  }catch(e){}
+}
+setInterval(checkCb67,30000); setTimeout(checkCb67,5000);
+try{
+  var __rclog67=renderCallLog;
+  renderCallLog=function(){
+    var r=__rclog67.apply(this,arguments);
+    try{
+      var el=$67('callLogList'); if(!el) return r;
+      el.querySelectorAll('.row').forEach(function(row,i){
+        var l=(S.callLog||[])[i]; if(!l) return;
+        var sub=row.querySelector('.sub');
+        if(sub&&l.dur67&&!row.dataset.dur67){ row.dataset.dur67='1'; sub.textContent+=' • ⏱ '+Math.floor(l.dur67/60)+':'+String(l.dur67%60).padStart(2,'0')+(l.mb67?' • ~'+l.mb67+' MB':''); }
+        if(l.dir!=='missed'||row.querySelector('.qrAct67')) return;
+        var c=allContacts().find(function(x){ return x.name===l.name; });
+        var g=(S.groups||[]).find(function(x){ return x.name===l.name; });
+        if(!c&&!g) return;
+        var wrap=document.createElement('span'); wrap.className='qrAct67'; wrap.style.cssText='display:flex;gap:6px;margin-left:8px';
+        var b1=document.createElement('button'); b1.className='btn-sm'; b1.textContent='💬 '+L67('দ্রুত উত্তর','Quick reply');
+        var b2=document.createElement('button'); b2.className='btn-sm'; b2.textContent='⏰'; b2.title=L67('পরে মনে করিয়ে দিন','Remind me later');
+        b1.onclick=function(ev){ ev.stopPropagation(); quickReply67(c,g); };
+        b2.onclick=function(ev){ ev.stopPropagation(); cbRemind67(c,g); };
+        wrap.appendChild(b1); wrap.appendChild(b2); row.appendChild(wrap);
+      });
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+
+/* ---------- IB-03 SOS + IB-10 কল চেক (কল পেজের টুলবার) ---------- */
+function sos67(){
+  var key=S.settings&&S.settings.sos67;
+  if(!key){ toast('🆘 '+L67('আগে সেটিংস → স্মার্ট সুবিধা থেকে জরুরি কন্ট্যাক্ট বেছে নিন','Pick an emergency contact first: Settings → Smart features')); try{ showPage('settings'); }catch(e){} return; }
+  var c=contactByKey(key); if(!c){ toast('🆘 '+L67('কন্ট্যাক্ট পাওয়া যায়নি','Contact not found')); return; }
+  var sendSos=function(locUrl){
+    openChat(key);
+    setTimeout(function(){
+      try{ sendMsg('text','🆘 '+L67('জরুরি! আমাকে এখনই কল করুন।','Emergency! Please call me right now.')+(locUrl?('\n📍 '+locUrl):'')); }catch(e){}
+      setTimeout(function(){ try{ startCall(key,false); }catch(e){} },400);
+    },250);
+  };
+  if(S.settings.sosLoc67&&navigator.geolocation){
+    var done=false;
+    try{ navigator.geolocation.getCurrentPosition(function(p){ if(done) return; done=true; sendSos('https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude); },function(){ if(done) return; done=true; sendSos(''); },{timeout:3000}); }catch(e){ sendSos(''); return; }
+    setTimeout(function(){ if(!done){ done=true; sendSos(''); } },3600);
+  } else sendSos('');
+}
+async function callCheck67(){
+  var ov=ovSheet64('ccOv67','📶 '+L67('কল চেক — নেটের মান','Call check — network quality'),'<div id="ccBody67" style="font-size:14px;line-height:1.8">'+L67('পরীক্ষা চলছে…','Testing…')+'</div>');
+  var body=ov.querySelector('#ccBody67');
+  function ping(url){ var t0=performance.now(); return fetch(url,{cache:'no-store'}).then(function(r){ return r.ok?Math.round(performance.now()-t0):-1; }).catch(function(){ return -1; }); }
+  var r1=await ping('/api/health'); var r2=await ping('/api/ice');
+  var rtts=[r1,r2].filter(function(x){ return x>0; });
+  var avg=rtts.length?Math.round(rtts.reduce(function(a,b){ return a+b; },0)/rtts.length):-1;
+  var conn='';
+  try{ if(navigator.connection) conn=(navigator.connection.effectiveType||'')+(navigator.connection.downlink?(' • ~'+navigator.connection.downlink+' Mbps'):''); }catch(e){}
+  var verdict;
+  if(avg<0) verdict='❌ '+L67('সার্ভারে পৌঁছানো যাচ্ছে না — নেট সংযোগ দেখুন। ভয়েস মেসেজ পাঠানো ভালো হবে।','Cannot reach the server — check your connection. A voice message is the safer choice.');
+  else if(avg<180) verdict='✅ '+L67('নেট ভালো — ভিডিও কল চলবে।','Good network — video calls should work.');
+  else if(avg<450) verdict='🟡 '+L67('নেট মাঝারি — অডিও কল ভালো যাবে, ভিডিও মাঝে মাঝে আটকাতে পারে।','Fair network — audio calls will be fine; video may stutter.');
+  else verdict='🔴 '+L67('নেট দুর্বল — অডিও কল বা ভয়েস মেসেজ ভালো হবে।','Weak network — prefer an audio call or a voice message.');
+  body.innerHTML='<div>⏱️ '+L67('সার্ভার সাড়া (গড়)','Server response (avg)')+': <b>'+(avg>0?(avg+' ms'):L67('মাপা যায়নি','n/a'))+'</b></div>'
+    +(conn?'<div>📶 '+L67('সংযোগ','Connection')+': <b>'+esc(conn)+'</b></div>':'')
+    +'<div style="margin-top:8px">'+verdict+'</div>'
+    +'<p style="font-size:11.5px;color:var(--mut);margin-top:8px">'+L67('আনুমানিক মান — নেট বদলালে মানও বদলাবে।','Approximate — the result changes as your network changes.')+'</p>';
+}
+function buildCallsTools67(){
+  var list=$67('callLogList'); if(!list||$67('callsTools67')) return;
+  var bar=document.createElement('div'); bar.id='callsTools67'; bar.style.cssText='display:flex;gap:8px;padding:10px 14px 0';
+  bar.innerHTML='<button class="btn-sm" id="sosBtn67" style="flex:1;background:#c0392b;color:#fff;border:none">🆘 '+L67('জরুরি কল (SOS)','Emergency call (SOS)')+'</button><button class="btn-sm" id="callCheckBtn67" style="flex:1">📶 '+L67('কল চেক','Call check')+'</button>';
+  list.parentNode.insertBefore(bar,list);
+  bar.querySelector('#sosBtn67').onclick=function(){ sos67(); };
+  bar.querySelector('#callCheckBtn67').onclick=function(){ callCheck67(); };
+}
+setInterval(buildCallsTools67,2000);
+
+/* ---------- IB-06 DND ---------- */
+function dndActive67(){
+  try{
+    var d=S.settings&&S.settings.dnd67; if(!d||!d.on) return false;
+    function mins(s){ var p=String(s||'').split(':'); var h=+p[0],m=+p[1]; if(isNaN(h)||isNaN(m)) return -1; return h*60+m; }
+    var st=mins(d.start), en=mins(d.end); if(st<0||en<0||st===en) return false;
+    var n=new Date(); var cur=n.getHours()*60+n.getMinutes();
+    return st<en?(cur>=st&&cur<en):(cur>=st||cur<en);
+  }catch(e){ return false; }
+}
+function dndReply67(key,name){
+  try{
+    if(!key) return;
+    var txt=(S.settings.dnd67&&S.settings.dnd67.text)||'এখন ব্যস্ত আছি, পরে কল করছি';
+    logCall(name||key,'missed');
+    try{ sendTo(key,{type:'msg',kind:'text',text:txt,ts:Date.now(),from:myInfo()}); }catch(e){}
+    pushMsg(key,{from:'me',kind:'text',text:txt,ts:Date.now()});
+  }catch(e){}
+}
+try{
+  var __oic67=onIncomingCall;
+  onIncomingCall=function(call,info){
+    if(dndActive67()){
+      try{ if(call&&call.close) call.close(); }catch(e){}
+      dndReply67(info&&info.key,info&&info.name);
+      toast('🔕 '+L67('DND চালু — কল নীরবে বাদ দেওয়া হয়েছে, অটো-উত্তর গেছে','DND on — call silently declined, auto-reply sent'));
+      return;
+    }
+    return __oic67(call,info);
+  };
+  var __woi67=wsOnInvite65;
+  wsOnInvite65=function(d){
+    if(dndActive67()){
+      var from=(d&&d.from)||{}; var toId=from.username||from.ccid||'';
+      try{ wsSend65({type:'signal',signalType:'call-reject',to:toId,data:{kind:'single',dnd:true}}); }catch(e){}
+      dndReply67(from.key,from.name);
+      toast('🔕 '+L67('DND চালু — কল নীরবে বাদ দেওয়া হয়েছে, অটো-উত্তর গেছে','DND on — call silently declined, auto-reply sent'));
+      return;
+    }
+    return __woi67(d);
+  };
+}catch(e){}
+
+/* ---------- IB-08 মিডিয়া ট্যাপ-লোড (প্রদর্শন-ভিত্তিক, সৎ লেবেলসহ) ---------- */
+var revealed67=new Set();
+function deferMedia67(){
+  if(!(S.settings&&S.settings.mediaDefer67)) return;
+  var cid=(typeof currentChatId==='function')?currentChatId():null; if(!cid) return;
+  var arr=S.chats[cid]||[]; var box=$67('msgs'); if(!box) return;
+  box.querySelectorAll('.msg').forEach(function(elm,idx){
+    var m=arr[idx]; if(!m||m.from==='me'||elm.dataset.defer67) return;
+    var media=elm.querySelector('img,video'); if(!media) return;
+    var idKey=cid+'|'+m.ts+'|'+idx;
+    if(revealed67.has(idKey)) return;
+    elm.dataset.defer67='1';
+    var sizeTxt='';
+    try{
+      var bytes=(m.file&&m.file.size)||Math.floor(((m.text||'').length)*3/4);
+      if(bytes>0) sizeTxt=' • ~'+((typeof fmtBytes66==='function')?fmtBytes66(bytes):Math.max(1,Math.round(bytes/1024))+' KB');
+    }catch(e){}
+    media.style.display='none';
+    var chip=document.createElement('button'); chip.className='btn-sm'; chip.style.cssText='margin:4px 0';
+    chip.textContent='🖼️ '+L67('মিডিয়া — দেখতে ট্যাপ করুন','Media — tap to view')+sizeTxt;
+    chip.onclick=function(){ revealed67.add(idKey); media.style.display=''; chip.remove(); };
+    media.parentNode.insertBefore(chip,media);
+  });
+}
+try{
+  var __rm67=renderMsgs;
+  renderMsgs=function(){ var r=__rm67.apply(this,arguments); try{ deferMedia67(); }catch(e){} return r; };
+}catch(e){}
+
+/* ---------- IB-12 চ্যাট পিন (তালিকায় লং-প্রেস) ---------- */
+function pinChats67(){ return S.pinChats67||[]; }
+try{
+  var __rcl67=renderChatList;
+  renderChatList=function(){
+    var r=__rcl67.apply(this,arguments);
+    try{
+      var list=$67('chatList'); if(!list) return r;
+      var pins=pinChats67();
+      var rows=[].slice.call(list.querySelectorAll('.row'));
+      var pinnedRows=[];
+      rows.forEach(function(row){
+        var id=row.getAttribute('data-open')||(row.getAttribute('data-group')?('grp:'+row.getAttribute('data-group')):null);
+        if(!id) return;
+        row.dataset.cid67=id;
+        if(pins.indexOf(id)>=0){
+          pinnedRows.push(row);
+          var nm=row.querySelector('.nm');
+          if(nm&&!row.dataset.pinMark67){ row.dataset.pinMark67='1'; nm.innerHTML='📌 '+nm.innerHTML; }
+        }
+      });
+      pinnedRows.sort(function(a,b){ return pins.indexOf(a.dataset.cid67)-pins.indexOf(b.dataset.cid67); });
+      for(var i=pinnedRows.length-1;i>=0;i--) list.insertBefore(pinnedRows[i],list.firstChild);
+    }catch(e){}
+    return r;
+  };
+}catch(e){}
+async function rowPinMenu67(row){
+  var id=row.dataset.cid67||row.getAttribute('data-open')||(row.getAttribute('data-group')?('grp:'+row.getAttribute('data-group')):null);
+  if(!id) return;
+  if(!S.pinChats67) S.pinChats67=[];
+  var pinned=S.pinChats67.indexOf(id)>=0;
+  var ch=await sheetChoice62({title:'💬 '+L67('চ্যাট','Chat'),options:[pinned?{label:'📌 '+L67('পিন খুলুন','Unpin chat'),value:'unpin'}:{label:'📌 '+L67('চ্যাট পিন করুন (ওপরে থাকবে)','Pin chat (stays on top)'),value:'pin'}]});
+  if(ch==='pin'){
+    if(S.pinChats67.length>=5){ toast('📌 '+L67('সর্বোচ্চ ৫টি চ্যাট পিন করা যায়','Up to 5 chats can be pinned')); return; }
+    S.pinChats67.push(id);
+  } else if(ch==='unpin'){ S.pinChats67=S.pinChats67.filter(function(x){ return x!==id; }); }
+  else return;
+  save(); renderChatList();
+}
+(function(){
+  var timer=null, sx=0, sy=0, fired=false;
+  document.addEventListener('pointerdown',function(e){
+    var row=e.target&&e.target.closest?e.target.closest('#chatList .row'):null; if(!row) return;
+    sx=e.clientX; sy=e.clientY; fired=false;
+    timer=setTimeout(function(){ fired=true; rowPinMenu67(row); },600);
+  },true);
+  ['pointerup','pointermove','pointercancel'].forEach(function(ev){
+    document.addEventListener(ev,function(e){
+      if(timer&&(ev!=='pointermove'||Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)){ clearTimeout(timer); timer=null; }
+      if(ev==='pointerup'&&fired){
+        fired=false;
+        var kill=function(ev2){ ev2.stopPropagation(); ev2.preventDefault(); document.removeEventListener('click',kill,true); };
+        document.addEventListener('click',kill,true);
+        setTimeout(function(){ document.removeEventListener('click',kill,true); },500);
+      }
+    },true);
+  });
+})();
+
+/* ---------- IB-13 লো-ব্যাটারি সাজেশন ---------- */
+try{
+  var __sc67=startCall;
+  startCall=async function(key,video){
+    if(video&&navigator.getBattery){
+      try{
+        var b=await navigator.getBattery();
+        if(b&&b.level<=0.20&&!b.charging){
+          var ch=await sheetChoice62({title:'🔋 '+L67('ব্যাটারি কম (','Low battery (')+Math.round(b.level*100)+'%)',options:[{label:'🔊 '+L67('অডিও কল করুন (ব্যাটারি ও ডেটা বাঁচবে)','Audio call (saves battery & data)'),value:'audio'},{label:'📹 '+L67('ভিডিও কলই করুন','Video call anyway'),value:'video'}]});
+          if(ch==='audio') video=false;
+        }
+      }catch(e){}
+    }
+    return __sc67(key,video);
+  };
+}catch(e){}
+
+/* ---------- IB-14 জন্মদিন মনে-করিয়ে ---------- */
+async function bdayMgr67(){
+  if(!S.bdays67) S.bdays67={};
+  var keys=Object.keys(S.bdays67);
+  var opts=keys.map(function(k){ return {label:'🎂 '+S.bdays67[k].name+' — '+S.bdays67[k].md+' ('+L67('মুছতে চাপুন','tap to remove')+')',value:'del:'+k}; });
+  opts.push({label:'➕ '+L67('নতুন জন্মদিন যোগ করুন','Add a birthday'),value:'add'});
+  var ch=await sheetChoice62({title:'🎂 '+L67('জন্মদিন মনে-করিয়ে','Birthday reminders'),options:opts});
+  if(!ch) return;
+  if(ch.indexOf('del:')===0){ delete S.bdays67[ch.slice(4)]; save(); toast('🗑️ '+L67('সরানো হয়েছে','Removed')); return; }
+  var cs=allContacts().filter(function(c){ return !c.demo; });
+  if(!cs.length){ toast(L67('আগে কন্ট্যাক্ট যোগ করুন','Add contacts first')); return; }
+  var pick=await sheetChoice62({title:L67('কার জন্মদিন?','Whose birthday?'),options:cs.slice(0,30).map(function(c){ return {label:c.name,value:c.key}; })});
+  if(!pick) return;
+  var vals=await sheetInput62({title:'🎂 '+L67('জন্মদিনের তারিখ','Birthday date'),fields:[{label:L67('তারিখ — যেমন 1998-12-25 অথবা 12-25 (মাস-দিন)','Date — e.g. 1998-12-25 or 12-25 (month-day)'),ph:'12-25'}],ok:L67('সেভ করুন','Save')});
+  if(!vals) return;
+  var v=(vals[0]||'').trim(); var m=v.match(/^(\d{4}-)?(\d{2})-(\d{2})$/);
+  if(!m){ toast('❌ '+L67('তারিখটা বুঝতে পারিনি','Could not parse the date')); return; }
+  var c=contactByKey(pick);
+  S.bdays67[pick]={name:c?c.name:pick,md:m[2]+'-'+m[3]};
+  save(); toast('🎂 '+L67('সেভ হয়েছে — আগের দিন ও জন্মদিনে মনে করিয়ে দেওয়া হবে','Saved — you will be reminded the day before and on the day'));
+}
+function showBdayBar67(name){
+  if($67('bdayBar67')) return;
+  var list=$67('chatList'); if(!list||!list.parentNode) return;
+  var bar=document.createElement('div'); bar.id='bdayBar67';
+  bar.style.cssText='margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:#fff3cd;color:#664d03;font-size:13.5px;display:flex;gap:8px;align-items:center';
+  bar.innerHTML='<span style="flex:1">🎂 '+L67('আজ ','Today: ')+esc(name)+L67('-এর জন্মদিন! শুভেচ্ছা পাঠান।','\u2019s birthday! Send your wishes.')+'</span><button class="btn-sm" id="bdayX67">✕</button>';
+  list.parentNode.insertBefore(bar,list);
+  bar.querySelector('#bdayX67').onclick=function(){ bar.remove(); };
+}
+function bdayCheck67(){
+  try{
+    if(!S.bdays67) return;
+    var now=new Date(); var pad=function(n){ return String(n).padStart(2,'0'); };
+    var today=pad(now.getMonth()+1)+'-'+pad(now.getDate());
+    var tm=new Date(now.getTime()+86400000); var tom=pad(tm.getMonth()+1)+'-'+pad(tm.getDate());
+    var stamp=now.getFullYear()+'-'+today;
+    Object.keys(S.bdays67).forEach(function(k){
+      var b=S.bdays67[k];
+      if(b.md===today){ toast('🎂 '+L67('আজ ','Today: ')+b.name+L67('-এর জন্মদিন!','\u2019s birthday!')); showBdayBar67(b.name); }
+      else if(b.md===tom&&S.settings.bdayNotified67!==stamp+':'+k){ S.settings.bdayNotified67=stamp+':'+k; save(); toast('🎂 '+L67('আগামীকাল ','Tomorrow: ')+b.name+L67('-এর জন্মদিন','\u2019s birthday')); }
+    });
+  }catch(e){}
+}
+setTimeout(bdayCheck67,3500);
+
+/* ---------- IB-15 ব্যাকআপ অনুস্মারক ---------- */
+try{
+  var __dl67=dl66;
+  dl66=function(name,content,type){
+    var r=__dl67.apply(this,arguments);
+    try{ if(name&&String(name).indexOf('backup')>=0){ S.settings.lastBackup67=Date.now(); save(); } }catch(e){}
+    return r;
+  };
+}catch(e){}
+document.addEventListener('click',function(e){ if(e.target&&e.target.id==='bkExport40'){ try{ S.settings.lastBackup67=Date.now(); save(); }catch(err){} } },true);
+function showBkBar67(){
+  if($67('bkBar67')) return;
+  var list=$67('chatList'); if(!list||!list.parentNode) return;
+  var bar=document.createElement('div'); bar.id='bkBar67';
+  bar.style.cssText='margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:#e8f0fe;color:#17457c;font-size:13.5px;display:flex;gap:8px;align-items:center';
+  bar.innerHTML='<span style="flex:1">💾 '+L67('এই সপ্তাহের চ্যাট ব্যাকআপ নিন — ব্যাকআপ শুধু আপনার ডিভাইসেই থাকে।','Take this week’s chat backup — backups stay only on your device.')+'</span><button class="btn-sm" id="bkGo67">🔐 '+L67('ব্যাকআপ','Backup')+'</button><button class="btn-sm" id="bkX67">✕</button>';
+  list.parentNode.insertBefore(bar,list);
+  bar.querySelector('#bkGo67').onclick=function(){ bar.remove(); if(window.__v66p3&&__v66p3.encBackupMenu66) __v66p3.encBackupMenu66(); };
+  bar.querySelector('#bkX67').onclick=function(){ bar.remove(); };
+}
+setTimeout(function(){
+  try{
+    if(S.settings.bkRemind67===false) return;
+    var now=Date.now();
+    if(S.settings.lastBackup67&&now-S.settings.lastBackup67<7*86400000) return;
+    if(S.settings.lastBkRemind67&&now-S.settings.lastBkRemind67<86400000) return;
+    S.settings.lastBkRemind67=now; save();
+    showBkBar67();
+  }catch(e){}
+},7000);
+
+/* ---------- স্মার্ট সুবিধা কার্ড (সেটিংস) ---------- */
+function buildSmart67(){
+  var pg=$67('page-settings'); if(!pg||$67('smartCard67')) return;
+  var card=document.createElement('div'); card.className='card'; card.id='smartCard67';
+  card.innerHTML='<h4>🌟 '+L67('স্মার্ট সুবিধা','Smart features')+'</h4>'
+    +'<div class="switch" id="swDnd67"><span>🔕 '+L67('বিরক্ত করবেন না (DND)','Do Not Disturb')+'</span><span class="tg"></span></div>'
+    +'<button class="btn-sm ghost" id="dndCfg67" style="width:100%;margin-top:6px">⏰ '+L67('DND-র সময় ও অটো-উত্তর','DND time & auto-reply')+'</button>'
+    +'<div class="switch" id="swDefer67" style="margin-top:10px"><span>🖼️ '+L67('মিডিয়া ট্যাপ করে খুলুন','Tap to open media')+'</span><span class="tg"></span></div>'
+    +'<p style="font-size:11.5px;color:var(--mut);margin:4px 0 0">'+L67('চালু থাকলে আসা ছবি/ভিডিও নিজে থেকে খুলবে না — সাইজ দেখে ট্যাপ করে খুলবেন। (P2P-তে মিডিয়া আগেই ডিভাইসে পৌঁছে যায়; এটি প্রদর্শন ও ব্যাটারি বাঁচায়।)','When on, incoming photos/videos do not open automatically — see the size and tap to view. (With P2P the media already reaches your device; this saves display and battery.)')+'</p>'
+    +'<div class="switch" id="swBkRem67" style="margin-top:10px"><span>💾 '+L67('সাপ্তাহিক ব্যাকআপ অনুস্মারক','Weekly backup reminder')+'</span><span class="tg"></span></div>'
+    +'<div class="switch" id="swSosLoc67" style="margin-top:10px"><span>📍 '+L67('SOS-এ লোকেশন পাঠান','Send location with SOS')+'</span><span class="tg"></span></div>'
+    +'<button class="btn-sm ghost" id="sosCfg67" style="width:100%;margin-top:6px">🆘 '+L67('জরুরি কন্ট্যাক্ট বেছে নিন','Choose emergency contact')+'</button>'
+    +'<button class="btn-sm ghost" id="bdayCfg67" style="width:100%;margin-top:6px">🎂 '+L67('জন্মদিন মনে-করিয়ে','Birthday reminders')+'</button>'
+    +'<button class="btn-sm ghost" id="ccCfg67" style="width:100%;margin-top:6px">📶 '+L67('কল চেক (নেটের মান)','Call check (network quality)')+'</button>';
+  pg.appendChild(card);
+  if(typeof bindSwitch==='function'){
+    bindSwitch('swDnd67',function(){ return !!(S.settings.dnd67&&S.settings.dnd67.on); },function(v){ S.settings.dnd67=Object.assign({start:'22:00',end:'07:00',text:'এখন ব্যস্ত আছি, পরে কল করছি'},S.settings.dnd67||{},{on:!!v}); });
+    bindSwitch('swDefer67',function(){ return !!S.settings.mediaDefer67; },function(v){ S.settings.mediaDefer67=!!v; });
+    bindSwitch('swBkRem67',function(){ return S.settings.bkRemind67!==false; },function(v){ S.settings.bkRemind67=!!v; });
+    bindSwitch('swSosLoc67',function(){ return !!S.settings.sosLoc67; },function(v){ S.settings.sosLoc67=!!v; });
+  }
+  card.querySelector('#dndCfg67').onclick=async function(){
+    var d=S.settings.dnd67||{start:'22:00',end:'07:00',text:'এখন ব্যস্ত আছি, পরে কল করছি'};
+    var vals=await sheetInput62({title:'🔕 '+L67('DND সেটিংস','DND settings'),fields:[{label:L67('শুরুর সময় (HH:MM)','Start time (HH:MM)'),value:d.start},{label:L67('শেষের সময় (HH:MM)','End time (HH:MM)'),value:d.end},{label:L67('অটো-উত্তর বার্তা','Auto-reply message'),value:d.text}],ok:L67('সেভ করুন','Save')});
+    if(!vals) return;
+    S.settings.dnd67=Object.assign({},d,{start:(vals[0]||'22:00').trim(),end:(vals[1]||'07:00').trim(),text:(vals[2]||'').trim()||d.text});
+    save(); toast('🔕 '+L67('DND সেটিংস সেভ হয়েছে','DND settings saved'));
+  };
+  card.querySelector('#sosCfg67').onclick=async function(){
+    var cs=allContacts().filter(function(c){ return !c.demo; });
+    if(!cs.length){ toast(L67('আগে কন্ট্যাক্ট যোগ করুন','Add contacts first')); return; }
+    var pick=await sheetChoice62({title:'🆘 '+L67('জরুরি কন্ট্যাক্ট','Emergency contact'),options:cs.slice(0,30).map(function(c){ return {label:c.name,value:c.key}; })});
+    if(!pick) return;
+    S.settings.sos67=pick; save(); toast('🆘 '+L67('জরুরি কন্ট্যাক্ট সেট হয়েছে — কল পেজে 🆘 বোতাম পাবেন','Emergency contact set — find the 🆘 button on the Calls page'));
+  };
+  card.querySelector('#bdayCfg67').onclick=function(){ bdayMgr67(); };
+  card.querySelector('#ccCfg67').onclick=function(){ callCheck67(); };
+}
+setInterval(buildSmart67,2000);
+
+/* ---------- A3: ফিচার সার্চে নতুন ফিচার ---------- */
+try{
+  if(window.__fs64index){
+    window.__fs64index.push(
+      {id:'acct67',ic:'☁️',bn:'সার্ভার অ্যাকাউন্ট (ইমেইল লগইন)',en:'Server account (email login)',kw:['account','অ্যাকাউন্ট','email','ইমেইল','login','লগইন','register','রেজিস্টার','password','পাসওয়ার্ড','reset'],go:function(){ showPage('settings'); setTimeout(function(){ var c=$67('wsCard65'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); },250); }},
+      {id:'kwfx67',ic:'🎉',bn:'বিশেষ মেসেজ অ্যানিমেশন',en:'Keyword celebration animations',el:'swKw65k',kw:['animation','অ্যানিমেশন','শুভ সকাল','good morning','birthday fx','celebration'],go:function(){ if(typeof goEl64==='function') goEl64('swKw65k'); else showPage('settings'); }},
+      {id:'dnd67',ic:'🔕',bn:'বিরক্ত করবেন না (DND)',en:'Do Not Disturb',el:'swDnd67',kw:['dnd','বিরক্ত','do not disturb','নামাজ','ঘুম','silent'],go:function(){ if(typeof goEl64==='function') goEl64('swDnd67'); else showPage('settings'); }},
+      {id:'callcheck67',ic:'📶',bn:'কল চেক (নেটের মান)',en:'Call check (network quality)',kw:['call check','কল চেক','নেট','network','speed','গতি'],go:function(){ callCheck67(); }},
+      {id:'sos67',ic:'🆘',bn:'জরুরি কল (SOS)',en:'Emergency call (SOS)',kw:['sos','জরুরি','emergency','বিপদ'],go:function(){ showPage('calls'); setTimeout(function(){ var b=$67('sosBtn67'); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); },250); }},
+      {id:'pinchat67',ic:'📌',bn:'চ্যাট পিন',en:'Pin chats',kw:['pin chat','চ্যাট পিন','পিন','pin'],go:function(){ showPage('chats'); toast(L67('চ্যাট তালিকায় যেকোনো চ্যাটে লং-প্রেস করলে পিন করা যায়','Long-press any chat in the list to pin it')); }}
+    );
+  }
+}catch(e){}
+window.__v67={cfg:function(){ return cfg67; },dndActive:dndActive67,callCheck:callCheck67,sos:sos67,bdayMgr:bdayMgr67,bdayCheck:bdayCheck67,regSheet:regSheet67,forgotSheet:forgotSheet67,checkCb:checkCb67,deferMedia:deferMedia67,pickChatImg:pickChatImg67,quickReply:quickReply67,pinMenu:rowPinMenu67,buildSmart:buildSmart67,buildProfAcct:buildProfAcct67};
+</script>
+
+<script>
+/* ================= v6.7 FIX — sticker picker scroll + multi-image select (owner report 2026-12-06 08:23) ================= */
+function $67f(id){ return document.getElementById(id); }
+function L67f(bn,en){ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }
+
+/* ---- FIX 1: the sticker panel (#stickerPanel38) is a flex child of #chatWin with NO
+   height bound and NO overflow — as rows accumulate (search, favourites, packs,
+   text-sticker, custom-sticker) it grows past the viewport and the lower sections
+   become unreachable. Bound it into its own scroll area. The long-press context
+   handlers are scroll-safe (touchmove cancels the timer), so they keep working. ---- */
+(function(){
+  var st=document.createElement('style'); st.id='stkScrollFix67';
+  st.textContent='#stickerPanel38{max-height:46vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:none;scrollbar-width:thin}'
+    +'#stickerPanel38::-webkit-scrollbar{width:5px}#stickerPanel38::-webkit-scrollbar-thumb{background:rgba(0,0,0,.25);border-radius:99px}';
+  document.head.appendChild(st);
+  var p=$67f('stickerPanel38');
+  if(p){ p.style.maxHeight='46vh'; p.style.overflowY='auto'; p.style.flex='none'; }
+  window.__stkScrollFix67=true;
+})();
+
+/* ---- FIX 2: true multi-select photo sending --------------------------------
+   The existing flow (#imgBtn -> quality modal -> #imgFile change) reads files[0]
+   only. We (a) put `multiple` on the input, (b) intercept multi-file changes in
+   the CAPTURE phase before the legacy single-file handler, (c) process every
+   file with the chosen quality (pendingQ), (d) show a preview strip with
+   per-item remove + "x/12" count, and (e) send all in order via the existing
+   deliverImage() path (per-file size rules + offline outbox unchanged).
+   Single-file picks fall through to the legacy handler untouched. ---- */
+var MS67_MAX=12;
+var ms67items=[]; /* processed dataURLs, in pick order */
+
+function ms67enable(){
+  var inp=$67f('imgFile'); if(inp&&!inp.hasAttribute('multiple')) inp.setAttribute('multiple','multiple');
+  var cf=$67f('cstFile44'); if(cf&&!cf.hasAttribute('multiple')) cf.setAttribute('multiple','multiple');
+}
+ms67enable();
+setInterval(ms67enable,2500);
+/* keep the sticker-file input multi-capable across panel re-renders */
+try{
+  var __rsp67f=renderStickerPanel38;
+  renderStickerPanel38=function(){ var r=__rsp67f(); try{ ms67enable(); }catch(e){} return r; };
+}catch(e){}
+
+function ms67process(file,done){
+  var q='std'; try{ q=pendingQ||'std'; }catch(e){}
+  if(q==='orig'){ var r=new FileReader(); r.onload=function(){ done(r.result); }; r.onerror=function(){ done(null); }; r.readAsDataURL(file); return; }
+  var img=new Image(); var url=URL.createObjectURL(file);
+  img.onload=function(){
+    try{
+      var max=(q==='hd')?2048:(q==='std'?1024:640);
+      var qual=(q==='hd')?0.92:(q==='std'?0.82:0.7);
+      var sc=Math.min(1,max/Math.max(img.width,img.height));
+      var cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(img.width*sc)); cv.height=Math.max(1,Math.round(img.height*sc));
+      var ctx=cv.getContext('2d'); URL.revokeObjectURL(url);
+      if(!ctx){ done(null); return; }
+      ctx.drawImage(img,0,0,cv.width,cv.height);
+      done(cv.toDataURL('image/jpeg',qual));
+    }catch(e){ done(null); }
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); var r2=new FileReader(); r2.onload=function(){ done(r2.result); }; r2.onerror=function(){ done(null); }; r2.readAsDataURL(file); };
+  img.src=url;
+}
+
+function ms67bar(){
+  var bar=$67f('imgPrev67');
+  if(!bar){
+    var cw=$67f('chatWin'), comp=$67f('composer'); if(!cw||!comp) return null;
+    bar=document.createElement('div'); bar.id='imgPrev67';
+    bar.style.cssText='display:none;padding:8px 10px;background:var(--card,#fff);border-top:1px solid rgba(0,0,0,.08);flex:none';
+    bar.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:13.5px;flex:1">🖼️ '+L67f('বাছাই করা ছবি','Selected photos')+' <span id="msCount67"></span></b>'
+      +'<button class="btn-ghost" id="msCancel67" style="padding:6px 12px">'+L67f('বাতিল','Cancel')+'</button>'
+      +'<button class="btn-main" id="msSend67" style="padding:7px 16px;width:auto">📤 '+L67f('পাঠান','Send')+'</button></div>'
+      +'<div id="msThumbs67" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px"></div>';
+    cw.insertBefore(bar,comp);
+    bar.querySelector('#msCancel67').onclick=function(){ ms67items=[]; ms67render(); };
+    bar.querySelector('#msSend67').onclick=function(){ ms67sendAll(); };
+  }
+  return bar;
+}
+function ms67render(){
+  var bar=ms67bar(); if(!bar) return;
+  if(!ms67items.length){ bar.style.display='none'; return; }
+  bar.style.display='block';
+  var cnt=$67f('msCount67'); if(cnt) cnt.textContent=ms67items.length+'/'+MS67_MAX;
+  var th=$67f('msThumbs67'); th.innerHTML='';
+  ms67items.forEach(function(du,i){
+    var w=document.createElement('span'); w.style.cssText='position:relative;flex:none';
+    w.innerHTML='<img src="'+du+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid rgba(0,0,0,.15)">'
+      +'<button data-rm="'+i+'" aria-label="remove" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.3);font-size:11px;line-height:1;padding:0;cursor:pointer">✕</button>';
+    th.appendChild(w);
+  });
+  th.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ ms67items.splice(+b.dataset.rm,1); ms67render(); }; });
+}
+function ms67sendAll(){
+  var items=ms67items.slice(); ms67items=[]; ms67render();
+  items.forEach(function(du){ try{ deliverImage(du); }catch(e){} });
+  if(items.length>1) toast('🖼️ '+items.length+' '+L67f('টি ছবি পাঠানো হয়েছে','photos sent'));
+}
+function ms67handle(files){
+  var list=Array.prototype.slice.call(files||[]);
+  if(list.length>MS67_MAX){ toast('⚠️ '+L67f('একবারে সর্বোচ্চ ১২টি ছবি বাছা যাবে — প্রথম ১২টি নেওয়া হলো','At most 12 photos at once — the first 12 were taken')); list=list.slice(0,MS67_MAX); }
+  var room=MS67_MAX-ms67items.length;
+  if(list.length>room){ toast('⚠️ '+L67f('আর মাত্র '+room+'টি ছবি যোগ করা যাবে (সর্বোচ্চ ১২টি)','Only '+room+' more photos fit (max 12)')); list=list.slice(0,Math.max(0,room)); }
+  if(!list.length){ ms67render(); return; }
+  var out=new Array(list.length); var left=list.length;
+  list.forEach(function(f,i){
+    ms67process(f,function(du){ out[i]=du; if(--left===0){ out.forEach(function(d){ if(d) ms67items.push(d); }); ms67render(); } });
+  });
+}
+
+document.addEventListener('change',function(e){
+  var t=e.target; if(!t||!t.id) return;
+  if(t.id==='imgFile'){
+    var n=(t.files&&t.files.length)||0;
+    if(n>1){
+      e.stopPropagation(); e.stopImmediatePropagation();
+      var files=t.files; t.value='';
+      ms67handle(files);
+    }
+    return;
+  }
+  if(t.id==='cstFile44'){
+    var m=(t.files&&t.files.length)||0;
+    if(m>1){
+      e.stopPropagation(); e.stopImmediatePropagation();
+      var cfiles=Array.prototype.slice.call(t.files); t.value='';
+      var slots=12-((typeof S!=='undefined'&&S.customStickers)?S.customStickers.length:0);
+      if(cfiles.length>slots) toast('⚠️ '+L67f('স্টিকার সর্বোচ্চ ১২টি — প্রথম '+Math.max(0,slots)+'টি নেওয়া হলো','Stickers are capped at 12 — the first '+Math.max(0,slots)+' were taken'));
+      cfiles.slice(0,Math.max(0,slots)).forEach(function(f){ try{ makeCustomSticker44(f); }catch(err){} });
+    }
+  }
+},true);
+window.__ms67={handle:ms67handle,items:function(){ return ms67items; },sendAll:ms67sendAll,render:ms67render,MAX:MS67_MAX};
+</script>
+
+
 </html>
