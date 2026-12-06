@@ -1000,6 +1000,18 @@ async function handleDeleteAccount(req, res) {
   sendJson(res, 200, { ok: true });
 }
 
+/* v7.13 (IB-44): log out from ALL devices — kills every session of the
+ * account and closes all its live sockets, so other devices are signed
+ * out immediately (their next request gets 401). The caller's own token
+ * is included, so the caller is logged out too and must sign in again. */
+async function handleLogoutAll(req, res) {
+  const { user } = await requireAuth(req);
+  const set = clients.get(user.id);
+  if (set) for (const ws of set) { try { ws.close(4004, 'logout-all'); } catch (e) {} }
+  await store.removeSessionsForUser(user.id);
+  sendJson(res, 200, { ok: true });
+}
+
 /* v6.7: Google sign-in. Active only when GOOGLE_CLIENT_ID is configured.
  * The ID token is verified against Google's tokeninfo endpoint and its
  * audience must equal our client id. Finds the account by verified email
@@ -1297,7 +1309,7 @@ function serveStatic(req, res, urlPath) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.12' });
+    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true, users: store.data.users.length, uptime: Math.round(process.uptime()), emailService: mailer.configured(), version: '7.13' });
     if (req.method === 'GET' && url.pathname === '/api/config') return sendJson(res, 200, {
       emailService: mailer.configured(),                       // any email transport configured
       resetActive: mailer.configured(),                        // forgot-password reset can actually send
@@ -1308,7 +1320,7 @@ const server = http.createServer(async (req, res) => {
       numbersEnabled: process.env.NUMBERS_ENABLED !== '0',     // v7.5: phone-number features (default ON; SIM entry paths)
       apkLatest: process.env.APK_LATEST || '1.9',              // v7.4: newest published APK — single source for the update banner
       serviceOff: store.serviceOff(),                          // v7.8.2: admin master switch — clients show the "service off" screen
-      version: '7.12'
+      version: '7.13'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
     if (req.method === 'GET' && url.pathname === '/api/websearch') return await handleWebSearch(req, res, url);
@@ -1349,6 +1361,7 @@ const server = http.createServer(async (req, res) => {
       const t = bearer(req); if (t) await store.removeSession(auth.tokenHash(t));
       return sendJson(res, 200, { ok: true });
     }
+    if (req.method === 'POST' && url.pathname === '/api/logout-all') return await handleLogoutAll(req, res);
     if (req.method === 'GET' && url.pathname === '/api/me') {
       const { user } = await requireAuth(req);
       // Self view additionally carries the account's own full phone (v7.1
