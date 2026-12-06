@@ -235,6 +235,130 @@ async function getIceServers() {
   }
 }
 
+/* ---------------- v7.8.3: ওয়েব সার্চ (অ্যাপের ভেতরে গুগল-স্টাইল রেজাল্ট) ----------------
+ * GET /api/websearch?q=... — কোনো API key লাগে না। প্রথমে DuckDuckGo
+ * (html + lite) চেষ্টা, না পেলে Bing HTML ফলব্যাক। দুটোই ব্যর্থ হলে
+ * সৎ এরর — ভুয়া রেজাল্ট কখনো নয়। একই কোয়েরি ৫ মিনিট ক্যাশে থাকে। */
+const WS_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+const wsCache = new Map(); // q -> { at, data }
+function wsStripTags(s) { return String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+function wsDecEnt(s) {
+  return String(s || '')
+    .replace(/&#x([0-9a-fA-F]+);/g, (m, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(parseInt(n, 10)))
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');
+}
+function wsRealUrl(href) {
+  try {
+    const u = new URL(href.startsWith('//') ? 'https:' + href : href);
+    const ud = u.searchParams.get('uddg');
+    if (ud && /^https?:\/\//.test(ud)) return ud;
+  } catch (e) {}
+  return href;
+}
+function wsBingReal(u) {
+  try {
+    const x = new URL(u);
+    if (/bing\.com$/.test(x.hostname) && x.pathname.indexOf('/ck/a') === 0) {
+      const p = x.searchParams.get('u');
+      if (p) {
+        const dec = Buffer.from(p.replace(/^a1/, '').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+        if (/^https?:\/\//.test(dec)) return dec;
+      }
+    }
+  } catch (e) {}
+  return u;
+}
+function wsParseDDG(html) {
+  const out = [];
+  const snips = [];
+  let m;
+  const sre = /class=["']result__snippet["'][^>]*>([\s\S]*?)<\/a>/g;
+  while ((m = sre.exec(html))) snips.push(wsDecEnt(wsStripTags(m[1])));
+  const re = /<a[^>]*class=["']result__a["'][^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+  let i = 0;
+  while ((m = re.exec(html)) && out.length < 10) {
+    out.push({ title: wsDecEnt(wsStripTags(m[2])), url: wsRealUrl(wsDecEnt(m[1])), snippet: snips[i] || '' });
+    i++;
+  }
+  if (out.length) return out;
+  // lite.duckduckgo.com ফরম্যাট
+  const snips2 = [];
+  const sre2 = /class=["']result-snippet["'][^>]*>([\s\S]*?)<\/td>/g;
+  while ((m = sre2.exec(html))) snips2.push(wsDecEnt(wsStripTags(m[1])));
+  const re2 = /<a[^>]*class=["']result-link["'][^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+  i = 0;
+  while ((m = re2.exec(html)) && out.length < 10) {
+    out.push({ title: wsDecEnt(wsStripTags(m[2])), url: wsRealUrl(wsDecEnt(m[1])), snippet: snips2[i] || '' });
+    i++;
+  }
+  return out;
+}
+function wsParseBing(html) {
+  const out = [];
+  const blocks = String(html || '').split('class="b_algo"');
+  for (let i = 1; i < blocks.length && out.length < 10; i++) {
+    const b = blocks[i].slice(0, 6000);
+    const am = b.match(/<h2[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+    if (!am) continue;
+    const pm = b.match(/<p[^>]*>([\s\S]*?)<\/p>/);
+    out.push({ title: wsDecEnt(wsStripTags(am[2])), url: wsBingReal(wsDecEnt(am[1])), snippet: pm ? wsDecEnt(wsStripTags(pm[1])) : '' });
+  }
+  return out;
+}
+async function wsFetch(url) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), 9000);
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': WS_UA, 'Accept': 'text/html', 'Accept-Language': 'en-US,en;q=0.9,bn;q=0.8' }, signal: ac.signal, redirect: 'follow' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return await r.text();
+  } finally { clearTimeout(t); }
+}
+async function handleWebSearch(req, res, url) {
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 200);
+  if (!q) throw new ApiError(400, 'bad_query', 'সার্চের লেখা (q) লাগবে');
+  const key = q.toLowerCase();
+  const hit = wsCache.get(key);
+  if (hit && Date.now() - hit.at < 5 * 60 * 1000) return sendJson(res, 200, hit.data);
+  const enc = encodeURIComponent(q);
+  // DDG মাঝে মাঝে বট-চ্যালেঞ্জ পেজ দেয় (202/ফাঁকা) — তাই DDG-তে রিট্রাই রাখা হয়েছে।
+  const tries = [
+    ['duckduckgo', 'https://duckduckgo.com/html/?q=' + enc, wsParseDDG, 2],
+    ['duckduckgo-html', 'https://html.duckduckgo.com/html/?q=' + enc, wsParseDDG, 1],
+    ['duckduckgo-lite', 'https://lite.duckduckgo.com/lite/?q=' + enc, wsParseDDG, 1],
+    ['bing', 'https://www.bing.com/search?q=' + enc + '&count=10', wsParseBing, 1]
+  ];
+  // Bing কখনো কখনো সম্পূর্ণ অপ্রাসঙ্গিক "ডিকয়" রেজাল্ট দেয় — কোয়েরির
+  // উল্লেখযোগ্য শব্দের কোনোটাই কোনো রেজাল্টে না থাকলে সেটা ব্যর্থ ধরা হবে।
+  const tokens = q.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+  let lastErr = '';
+  for (const [name, u, parse, attempts] of tries) {
+    for (let a = 0; a < attempts; a++) {
+      try {
+        const html = await wsFetch(u);
+        let results = parse(html).filter(r => r.title && /^https?:\/\//.test(r.url));
+        if (results.length && name === 'bing' && tokens.length) {
+          const rel = results.filter(r => tokens.some(t => (r.title + ' ' + r.snippet + ' ' + r.url).toLowerCase().includes(t)));
+          if (!rel.length) { lastErr = 'bing: irrelevant results'; results = []; }
+          else results = rel;
+        }
+        if (results.length) {
+          const data = { ok: true, q, source: name, results };
+          wsCache.set(key, { at: Date.now(), data });
+          if (wsCache.size > 200) wsCache.clear();
+          return sendJson(res, 200, data);
+        }
+        lastErr = name + ': 0 results';
+      } catch (e) { lastErr = name + ': ' + e.message; }
+      if (a + 1 < attempts) await new Promise(r => setTimeout(r, 700));
+    }
+  }
+  console.error('[websearch] all providers failed for', JSON.stringify(q), lastErr);
+  return sendJson(res, 502, { ok: false, error: 'search_failed', message: 'এখন ওয়েব সার্চ পাওয়া যাচ্ছে না — একটু পরে আবার চেষ্টা করুন', results: [] });
+}
+
 /* ---------------- v6.7: email codes (reset + optional signup OTP) ---------------- */
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
@@ -1187,6 +1311,7 @@ const server = http.createServer(async (req, res) => {
       version: '7.8'
     });
     if (req.method === 'GET' && url.pathname === '/api/ice') { const ice = await getIceServers(); return sendJson(res, 200, ice); }
+    if (req.method === 'GET' && url.pathname === '/api/websearch') return await handleWebSearch(req, res, url);
     if (req.method === 'POST' && url.pathname === '/api/register') return await handleRegister(req, res);
     if (req.method === 'POST' && url.pathname === '/api/login') return await handleLogin(req, res);
     if (req.method === 'POST' && url.pathname === '/api/otp/request') return await handleOtpRequest(req, res);
