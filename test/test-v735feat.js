@@ -1,4 +1,4 @@
-/* v7.36 checks (NEXT_VERSION_SCOPE IB-133 + IB-134 — লুপ লাইন):
+/* v7.37 checks (NEXT_VERSION_SCOPE IB-133 + IB-134 — লুপ লাইন):
  *  IB-133: চ্যাটের ছবি বড় করে দেখা — kind 'image' মেসেজের ছবিতে
  *         চাপ দিলে ফুল-স্ক্রিন ভিউয়ার (বন্ধ + ডাউনলোড বোতাম,
  *         ব্যাকড্রপ/Esc-এ বন্ধ); টেক্সট মেসেজে বা একবারের ছবিতে
@@ -43,7 +43,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.36', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.37', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -92,10 +92,10 @@ function makeDom() {
   ck('v732 hooks still intact', !!w.__v732 && w.__v732.version === '7.32');
   ck('v731 hooks still intact', !!w.__v731 && w.__v731.version === '7.31');
   ck('v730 hooks still intact', !!w.__v730 && w.__v730.version === '7.30');
-  ck('fallback web version bumped to 7.36', w.__v76 && w.__v76.WEB_VER === '7.36', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.36', w.__v77feat && w.__v77feat.WEB_VER === '7.36', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.36', !!(w.__v78reels && w.__v78reels.version === '7.36'));
-  ck('WHATS_NEW77 mentions v7.36 features (source)', html.indexOf('ছবিতে চাপ দিলে বড় করে দেখা যাবে') >= 0 && html.indexOf('স্ট্যাটাসের নিচে আর কতক্ষণ থাকবে') >= 0);
+  ck('fallback web version bumped to 7.37', w.__v76 && w.__v76.WEB_VER === '7.37', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.37', w.__v77feat && w.__v77feat.WEB_VER === '7.37', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.37', !!(w.__v78reels && w.__v78reels.version === '7.37'));
+  ck('WHATS_NEW77 mentions v7.37 features (source)', html.indexOf('ছবিতে চাপ দিলে বড় করে দেখা যাবে') >= 0 && html.indexOf('স্ট্যাটাসের নিচে আর কতক্ষণ থাকবে') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
   w.eval("upsertContact({key:'u:peerB',name:'বন্ধু বি',username:'peerB',phone:'01722222222',real:true},true);");
