@@ -68,7 +68,7 @@ async function api(method, p, body, token) {
 
     modelsMode = 'forbidden';
     const r1 = await api('POST', '/api/transcribe', { audio: tinyAudio, mime: 'audio/webm' }, tok);
-    ck('models 403 -> 502 upstream_config', r1.status === 502 && r1.body.error === 'upstream_config', JSON.stringify(r1.body));
+    ck('models 403 -> static allowlist fallback transcribes (v7.6 Addition A: discovery failure is never fatal — the live key\'s project fails the models-list call with FAILED_PRECONDITION while generateContent works)', r1.status === 200 && r1.body.text === 'fallback works', JSON.stringify(r1.body));
 
     modelsMode = 'error500';
     const r2 = await api('POST', '/api/transcribe', { audio: tinyAudio, mime: 'audio/webm' }, tok);

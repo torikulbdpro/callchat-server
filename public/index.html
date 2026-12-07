@@ -617,6 +617,7 @@ nav button,.hbtn,.row,.btn-main,.btn-sm{transition:background .16s ease,color .1
       <div style="flex:1;min-width:0"><div class="nm" id="chName"></div><div class="stt" id="chStatus"></div></div>
       <button class="icobtn" id="voiceBtn">📞</button>
       <button class="icobtn vid" id="videoBtn">📹</button>
+      <button class="icobtn" id="mediaBtn720" title="শেয়ার করা মিডিয়া">🖼️</button>
     </div>
     <div id="msgs"></div>
     <div id="typingRow"></div>
@@ -18895,7 +18896,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে; শেয়ার করা মিডিয়া গ্যালারি — চ্যাটের সব ছবি এক জায়গায় দেখা ও ডাউনলোড; কল লগে শুধু মিসড কল — সংখ্যাসহ ফিল্টার, পছন্দ মনে থাকবে, মিসড মুছুন; ভিডিও স্ট্যাটাস — ২৪ ঘণ্টার ছোট ভিডিও স্ট্যাটাস (এই ডিভাইসে, সর্বোচ্চ ২MB)';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -19081,7 +19082,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.19';
+var WEB_VER76='7.20';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19673,7 +19674,7 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.19', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.20', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
@@ -20033,7 +20034,7 @@ try{
 }catch(e){}
 try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
 try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
-window.__v78reels={ integrated:true, version:'7.19' };
+window.__v78reels={ integrated:true, version:'7.20' };
 })();
 </script>
 <script>
@@ -23404,6 +23405,255 @@ window.__v719={version:'7.19',
   metaCache:function(){ return metaCache719; },
   addPhotoStatus:addPhotoStatus719, downscale:downscale719,
   saveDraft:saveDraft719, draftFor:draftFor719, storeCurrentDraft:storeCurrentDraft719, restoreDraft:restoreDraft719};
+})();
+
+/* ================= v7.20 — NEXT_VERSION_SCOPE (IB-64 + IB-65 + IB-66) =================
+   IB-64: শেয়ার করা মিডিয়া গ্যালারি — চ্যাট হেডের 🖼️ বোতামে ওই চ্যাটের সব ছবি
+          এক জায়গায় (নতুন আগে)। থাম্বনেইলে চাপ দিলে বড় করে দেখা যাবে, সেখান
+          থেকে ডাউনলোডও করা যাবে। ডিলিট করা ছবি গ্যালারিতে আসে না। শুধু এই
+          ডিভাইসের চ্যাটের ছবি — সার্ভারে কিছু যায় না।
+   IB-65: কল লগে "শুধু মিসড কল" — IB-23-এর মিসড ফিল্টার চিপ আগেই ছিল; এই
+          সংস্করণে বাকি ফাঁকগুলো: (ক) ফিল্টার পছন্দ মনে থাকে (অ্যাপ বন্ধ করে
+          খুললেও আগের ফিল্টারই থাকবে), (খ) মিসড চিপে মিসড কলের সংখ্যা দেখায়,
+          (গ) মিসড ফিল্টার চালু থাকলে "মিসড মুছুন" বোতামে শুধু মিসড রেকর্ড
+          মোছা যায় (অন্য কল থাকে)।
+   IB-66: ভিডিও স্ট্যাটাস — IB-62-এর ছবি স্ট্যাটাসের জোড়া। স্ট্যাটাস মোডালে 🎥
+          বোতামে ছোট ভিডিও (সর্বোচ্চ ২MB) ২৪ ঘণ্টার স্ট্যাটাস দেওয়া যাবে (এই
+          ডিভাইসেই থাকে, সার্ভারে যায় না)। ভিডিও বড় হলে নেওয়া হয় না —
+          লোকাল স্টোরেজ বাঁচাতে (সৎ সীমা: লম্বা/বড় ভিডিও স্ট্যাটাস হবে না)।
+   সার্ভার বদল নেই (ক্লায়েন্ট-মাত্র ফিচার) — শুধু ভার্সন নম্বর 7.20। */
+(function(){
+'use strict';
+
+/* ---------- IB-64: শেয়ার করা মিডিয়া গ্যালারি ---------- */
+function mediaItems720(cid){
+  if(!cid) return [];
+  var a=[];
+  try{ a=S.chats[cid]||[]; }catch(e){ return []; }
+  return a.filter(function(m){
+    return m&&m.kind==='image'&&!m.deleted&&typeof m.text==='string'&&m.text.indexOf('data:image/')===0;
+  }).slice().reverse();
+}
+function mediaGalleryModal720(){
+  var m=document.getElementById('mediaGallery720');
+  if(m) return m;
+  m=document.createElement('div');
+  m.className='modal'; m.id='mediaGallery720';
+  m.innerHTML='<div class="sheet" style="max-width:520px">'
+    +'<div style="display:flex;align-items:center;gap:8px"><b id="mgTitle720" style="flex:1;font-size:16px">🖼️ শেয়ার করা মিডিয়া</b>'
+    +'<button class="icobtn" id="mgClose720" title="বন্ধ করুন">✖️</button></div>'
+    +'<div id="mgBody720" style="margin-top:10px"></div></div>';
+  document.body.appendChild(m);
+  var x=m.querySelector('#mgClose720');
+  if(x) x.onclick=function(){ m.classList.remove('open'); };
+  m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('open'); });
+  return m;
+}
+function openMediaGallery720(){
+  var cid=null; try{ cid=currentChatId(); }catch(e){}
+  if(!cid){ toast('আগে একটা চ্যাট খুলুন'); return false; }
+  var items=mediaItems720(cid);
+  var m=mediaGalleryModal720();
+  var title=m.querySelector('#mgTitle720');
+  var name='';
+  try{
+    if(activeGroup&&activeGroup.name) name=activeGroup.name;
+    else{ var c=contactByKey(cid); if(c) name=c.name; }
+  }catch(e){}
+  if(title) title.textContent='🖼️ '+(name?name+' — ':'')+'শেয়ার করা মিডিয়া ('+items.length+'টি ছবি)';
+  var body=m.querySelector('#mgBody720');
+  function renderGrid(){
+    if(!items.length){
+      body.innerHTML='<div class="empty"><span class="big">🖼️</span>এই চ্যাটে এখনো কোনো ছবি শেয়ার হয়নি</div>'
+        +'<p style="font-size:12px;color:var(--mut)">ছবি পাঠালে এখানে জমা হবে — এই ডিভাইসেই থাকবে।</p>';
+      return;
+    }
+    body.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'
+      +items.map(function(it,i){
+        return '<button class="mgThumb720" data-i720="'+i+'" style="padding:0;border:0;background:none;cursor:pointer">'
+          +'<img src="'+esc(it.text)+'" alt="শেয়ার করা ছবি" style="width:100%;height:96px;object-fit:cover;border-radius:8px;display:block"></button>';
+      }).join('')+'</div>'
+      +'<p style="font-size:12px;color:var(--mut)">মোট '+items.length+'টি ছবি • চাপ দিলে বড় করে দেখা যাবে</p>';
+    body.querySelectorAll('[data-i720]').forEach(function(b){
+      b.onclick=function(){
+        var it=items[+b.dataset.i720]; if(!it) return;
+        body.innerHTML='<div style="text-align:center">'
+          +'<img src="'+esc(it.text)+'" alt="শেয়ার করা ছবি" style="max-width:100%;max-height:55vh;border-radius:11px">'
+          +'<div style="font-size:12px;color:var(--mut);margin-top:6px">'+esc(fmtDay(it.ts))+(it.from==='me'?' • আপনি পাঠিয়েছেন':'')+'</div>'
+          +'<div style="display:flex;gap:8px;justify-content:center;margin-top:10px">'
+          +'<a class="btn-main" href="'+esc(it.text)+'" download="callall-photo.jpg" style="text-decoration:none">⬇️ ডাউনলোড</a>'
+          +'<button class="btn-main" id="mgBack720" style="background:#5b6b7a">← সব ছবি</button>'
+          +'</div></div>';
+        var bk=body.querySelector('#mgBack720');
+        if(bk) bk.onclick=renderGrid;
+      };
+    });
+  }
+  renderGrid();
+  m.classList.add('open');
+  return true;
+}
+function bindMediaBtn720(){
+  var b=document.getElementById('mediaBtn720');
+  if(!b||b._m720) return;
+  b._m720=true;
+  b.onclick=function(){ openMediaGallery720(); };
+}
+
+/* ---------- IB-65: মিসড ফিল্টারের বাকি ফাঁক ---------- */
+var MISSED_FILTER_KEY720='callFilter720';
+var VIDEO_MAX_LEN720=2800000; /* ~২MB ভিডিও ফাইলের data URL */
+function missedCount720(){
+  try{ return (S.callLog||[]).filter(function(l){ return l&&l.dir==='missed'; }).length; }catch(e){ return 0; }
+}
+function clearMissed720(){
+  try{
+    var before=(S.callLog||[]).length;
+    S.callLog=(S.callLog||[]).filter(function(l){ return !l||l.dir!=='missed'; });
+    var removed=before-S.callLog.length;
+    save(); renderCallLog();
+    return removed;
+  }catch(e){ return 0; }
+}
+function persistedCallFilter720(){
+  try{
+    var v=localStorage.getItem(MISSED_FILTER_KEY720);
+    if(v==='all'||v==='missed'||v==='voice'||v==='video') return v;
+  }catch(e){}
+  return 'all';
+}
+function callFilterGet720(){
+  try{ if(window.__v79&&typeof window.__v79.getFilter==='function') return window.__v79.getFilter(); }catch(e){}
+  return persistedCallFilter720();
+}
+function callFilterSet720(f){
+  try{ if(window.__v79&&typeof window.__v79.setFilter==='function'){ window.__v79.setFilter(f); return true; } }catch(e){}
+  return false;
+}
+function setCallFilter720(f){
+  if(f!=='all'&&f!=='missed'&&f!=='voice'&&f!=='video') return false;
+  callFilterSet720(f);
+  try{ localStorage.setItem(MISSED_FILTER_KEY720,f); }catch(e){}
+  try{ syncMissedFilter720(); }catch(e){}
+  return true;
+}
+function syncMissedFilter720(){
+  try{
+    /* পছন্দ ফিরিয়ে আনা (রিলোডের পরেও) */
+    var stored=persistedCallFilter720();
+    if(callFilterGet720()!==stored) callFilterSet720(stored);
+    var bar=document.getElementById('callFilter79');
+    if(!bar) return;
+    /* চিপে ক্লিক করলে পছন্দ সেভ হবে (একবারই বাঁধা) */
+    if(!bar._mf720){
+      bar._mf720=true;
+      bar.querySelectorAll('[data-f79]').forEach(function(ch){
+        ch.addEventListener('click',function(){
+          try{ localStorage.setItem(MISSED_FILTER_KEY720,ch.dataset.f79); }catch(e){}
+          setTimeout(syncMissedFilter720,0);
+        });
+      });
+    }
+    /* মিসড চিপে সংখ্যা */
+    var mc=missedCount720();
+    var chip=bar.querySelector('[data-f79="missed"]');
+    if(chip) chip.textContent=mc>0?('মিসড ('+mc+')'):'মিসড';
+    /* মিসড মোডে "মিসড মুছুন" বোতাম */
+    var clr=document.getElementById('clearMissed720');
+    var inMissed=(callFilterGet720()==='missed');
+    if(inMissed&&mc>0){
+      if(!clr){
+        clr=document.createElement('button');
+        clr.className='btn-sm'; clr.id='clearMissed720';
+        clr.textContent='🧹 মিসড মুছুন';
+        clr.onclick=function(){
+          var ok=true;
+          try{
+            if(typeof confirm==='function'){ var r=confirm('সব মিসড কল ('+missedCount720()+'টি) মুছে যাবে। নিশ্চিত?'); if(r===false) ok=false; }
+          }catch(e){}
+          if(!ok) return;
+          var n=clearMissed720();
+          toast('🧹 '+n+'টি মিসড কল মোছা হয়েছে');
+        };
+        bar.appendChild(clr);
+      }
+      clr.style.display='';
+      clr.textContent='🧹 মিসড মুছুন ('+mc+')';
+    } else if(clr){ clr.style.display='none'; }
+  }catch(e){}
+}
+
+/* ---------- IB-66: ভিডিও স্ট্যাটাস ---------- */
+function addVideoStatus720(dataUrl){
+  if(!dataUrl||String(dataUrl).indexOf('data:video/')!==0) return false;
+  if(String(dataUrl).length>VIDEO_MAX_LEN720){ toast('ভিডিওটা বড় হয়ে গেছে — ছোট ভিডিও দিন (সর্বোচ্চ ২MB)'); return false; }
+  (S.statuses=S.statuses||[]).unshift({kind:'video',video:dataUrl,text:'🎥 ভিডিও স্ট্যাটাস',ts:Date.now()});
+  save(); renderStatus(); return true;
+}
+function buildVideoStatusBtn720(){
+  var anchor=document.getElementById('photoStatusBtn719')||document.getElementById('statusSave');
+  if(!anchor||document.getElementById('videoStatusBtn720')) return;
+  var inp=document.createElement('input');
+  inp.type='file'; inp.id='statusVidFile720'; inp.accept='video/*'; inp.style.display='none';
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0]; inp.value='';
+    if(!f) return;
+    if(!/^video\//.test(f.type||'')){ toast('শুধু ভিডিও দেওয়া যাবে'); return; }
+    if(f.size&&f.size>2097152){ toast('ভিডিওটা বড় হয়ে গেছে — ছোট ভিডিও দিন (সর্বোচ্চ ২MB)'); return; }
+    var r=new FileReader();
+    r.onload=function(){
+      if(addVideoStatus720(String(r.result))){
+        toast(t('statusPosted'));
+        var sm=document.getElementById('statusModal'); if(sm) sm.classList.remove('open');
+      }
+    };
+    r.readAsDataURL(f);
+  };
+  anchor.parentNode.insertBefore(inp,anchor.nextSibling);
+  var b=document.createElement('button');
+  b.className='btn-main'; b.id='videoStatusBtn720';
+  b.style.cssText='width:100%;margin-top:8px;background:#0e7490';
+  b.textContent='🎥 ভিডিও স্ট্যাটাস (২৪ ঘণ্টা, সর্বোচ্চ ২MB)';
+  b.onclick=function(){ var fi=document.getElementById('statusVidFile720'); if(fi) fi.click(); };
+  anchor.parentNode.insertBefore(b,inp.nextSibling);
+}
+function renderStatusView720(){
+  try{
+    var view=document.getElementById('statusView'); if(!view) return;
+    var mine=(S.statuses||[]).filter(function(s){ return Date.now()-s.ts<86400000; });
+    if(!mine.some(function(s){ return s.kind==='video'&&s.video; })) return;
+    view.innerHTML=mine.map(function(s){
+      if(s.kind==='video'&&s.video)
+        return '<div style="margin-bottom:10px"><video src="'+esc(s.video)+'" controls muted loop playsinline preload="metadata" style="width:100%;border-radius:11px;display:block"></video><div style="font-size:11px;color:var(--mut);margin-top:3px">🎥 ভিডিও স্ট্যাটাস <span>• '+esc(fmtDay(s.ts))+'</span></div></div>';
+      if(s.kind==='image'&&s.img)
+        return '<div style="margin-bottom:10px"><img src="'+esc(s.img)+'" alt="ছবি স্ট্যাটাস" style="width:100%;border-radius:11px;display:block"><div style="font-size:11px;color:var(--mut);margin-top:3px">📷 ছবি স্ট্যাটাস <span>• '+esc(fmtDay(s.ts))+'</span></div></div>';
+      return '<div style="background:#e7f4fc;border-radius:11px;padding:10px 13px;margin-bottom:7px">🌿 '+esc(s.text)+' <span style="color:var(--mut);font-size:11px">• '+esc(fmtDay(s.ts))+'</span></div>';
+    }).join('');
+  }catch(e){}
+}
+
+/* ---------- wrappers ---------- */
+try{
+  var __rcl720=renderCallLog;
+  renderCallLog=function(){ var r=__rcl720.apply(this,arguments); try{ syncMissedFilter720(); }catch(e){} return r; };
+}catch(e){}
+try{
+  var __os720=openStatus;
+  openStatus=function(){
+    __os720.apply(this,arguments);
+    try{ buildVideoStatusBtn720(); renderStatusView720(); }catch(e){}
+  };
+}catch(e){}
+
+/* ---------- init ---------- */
+try{ bindMediaBtn720(); }catch(e){}
+try{ buildVideoStatusBtn720(); }catch(e){}
+try{ syncMissedFilter720(); }catch(e){}
+
+window.__v720={version:'7.20',
+  mediaItems:mediaItems720, openMediaGallery:openMediaGallery720,
+  missedCount:missedCount720, clearMissed:clearMissed720, setCallFilter:setCallFilter720, callFilter:callFilterGet720,
+  addVideoStatus:addVideoStatus720, renderStatusView:renderStatusView720};
 })();
 </script>
 
