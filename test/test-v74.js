@@ -51,7 +51,7 @@ function connect(token, sid) {
   await new Promise((r) => server.listen(PORT, r));
   try {
     const cfg = await api('GET', '/api/config');
-    ck('config: version 7.26', cfg.body.version === '7.26');
+    ck('config: version 7.27', cfg.body.version === '7.27');
     ck('config: apkLatest present', typeof cfg.body.apkLatest === 'string' && cfg.body.apkLatest.length > 0, cfg.body.apkLatest);
 
     const regA = await api('POST', '/api/register', { email: 'a74@x.com', password: 'secret123', name: 'A74' });
