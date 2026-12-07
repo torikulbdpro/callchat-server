@@ -1,4 +1,4 @@
-/* v7.33 checks (NEXT_VERSION_SCOPE IB-123 + IB-124 — লুপ লাইন):
+/* v7.34 checks (NEXT_VERSION_SCOPE IB-123 + IB-124 — লুপ লাইন):
  *  IB-123: কলে থাকা অবস্থায় মেসেজ পাঠানো — কল স্ক্রিনে 💬 বোতাম;
  *         শিটে মেসেজ লিখে পাঠানো যাবে, কল চলতেই থাকবে, মেসেজ চ্যাটে
  *         জমা হবে। কলের সময় পাঠানো/আসা মেসেজ শিটের তালিকায় দেখাবে।
@@ -43,7 +43,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.33', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.34', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -88,10 +88,10 @@ function makeDom() {
   ck('v730 hooks still intact', !!w.__v730 && w.__v730.version === '7.30');
   ck('v729 hooks still intact', !!w.__v729 && w.__v729.version === '7.29');
   ck('v728 hooks still intact', !!w.__v728 && w.__v728.version === '7.28');
-  ck('fallback web version bumped to 7.33', w.__v76 && w.__v76.WEB_VER === '7.33', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.33', w.__v77feat && w.__v77feat.WEB_VER === '7.33', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.33', !!(w.__v78reels && w.__v78reels.version === '7.33'));
-  ck('WHATS_NEW77 mentions v7.33 features (source)', html.indexOf('কলে থাকা অবস্থায় মেসেজ পাঠানো যাবে') >= 0 && html.indexOf('গ্রুপে যোগ দিতে অ্যাডমিনের অনুমোদন') >= 0);
+  ck('fallback web version bumped to 7.34', w.__v76 && w.__v76.WEB_VER === '7.34', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.34', w.__v77feat && w.__v77feat.WEB_VER === '7.34', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.34', !!(w.__v78reels && w.__v78reels.version === '7.34'));
+  ck('WHATS_NEW77 mentions v7.34 features (source)', html.indexOf('কলে থাকা অবস্থায় মেসেজ পাঠানো যাবে') >= 0 && html.indexOf('গ্রুপে যোগ দিতে অ্যাডমিনের অনুমোদন') >= 0);
 
   // sendTo capture (IB-124 packet checks)
   w.eval("window.__sent731=[]; var __ost731=sendTo; sendTo=function(k,p){ window.__sent731.push({k:k,p:p}); return true; };");
