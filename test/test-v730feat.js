@@ -1,4 +1,4 @@
-/* v7.31 checks (NEXT_VERSION_SCOPE IB-121 + IB-122 — লুপ লাইন):
+/* v7.32 checks (NEXT_VERSION_SCOPE IB-121 + IB-122 — লুপ লাইন):
  *  IB-121: মিডিয়া অটো-ডাউনলোড সেটিং — ছবি কখন নিজে থেকে দেখাবে:
  *         সবসময় / শুধু Wi-Fi-তে / কখনো নয়। সেটিংসে কার্ড, পছন্দ
  *         S.settings.autoDownload730-এ সেভ (শুধু এই ডিভাইসে)।
@@ -45,7 +45,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.31', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.32', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -89,10 +89,10 @@ function makeDom() {
   ck('v730 hooks exposed', !!w.__v730 && w.__v730.version === '7.30');
   ck('v729 hooks still intact', !!w.__v729 && w.__v729.version === '7.29');
   ck('v728 hooks still intact', !!w.__v728 && w.__v728.version === '7.28');
-  ck('fallback web version bumped to 7.31', w.__v76 && w.__v76.WEB_VER === '7.31', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.31', w.__v77feat && w.__v77feat.WEB_VER === '7.31', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.31', !!(w.__v78reels && w.__v78reels.version === '7.31'));
-  ck('WHATS_NEW77 mentions v7.31 features (source)', html.indexOf('মিডিয়া অটো-ডাউনলোড') >= 0 && html.indexOf('মিসড কলের রিমাইন্ডার') >= 0);
+  ck('fallback web version bumped to 7.32', w.__v76 && w.__v76.WEB_VER === '7.32', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.32', w.__v77feat && w.__v77feat.WEB_VER === '7.32', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.32', !!(w.__v78reels && w.__v78reels.version === '7.32'));
+  ck('WHATS_NEW77 mentions v7.32 features (source)', html.indexOf('মিডিয়া অটো-ডাউনলোড') >= 0 && html.indexOf('মিসড কলের রিমাইন্ডার') >= 0);
 
   /* ================= IB-121: মিডিয়া অটো-ডাউনলোড ================= */
   ck('IB-121: default mode is always', w.__v730.getAutoDownload() === 'always');
