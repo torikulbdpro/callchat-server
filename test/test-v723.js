@@ -2,7 +2,7 @@
 /*
  * Call All server - v7.23 tests: version bump only (IB-73/74/75 are
  * client-side; no new server endpoint in this version). Verifies that
- * health/config report version 7.29 and that register/login still work
+ * health/config report version 7.30 and that register/login still work
  * on the bumped server.
  * Run: node test/test-v723.js
  */
@@ -38,10 +38,10 @@ async function api(method, p, body, token) {
   await new Promise(r => server.listen(PORT, r));
   try {
     const cfg = await api('GET', '/api/config');
-    ck('config: version 7.29', cfg.body.version === '7.29', JSON.stringify(cfg.body.version));
+    ck('config: version 7.30', cfg.body.version === '7.30', JSON.stringify(cfg.body.version));
     ck('config: apkLatest still 1.9', cfg.body.apkLatest === '1.9', JSON.stringify(cfg.body.apkLatest));
     const health = await api('GET', '/api/health');
-    ck('health: version 7.29', health.body.version === '7.29', JSON.stringify(health.body.version));
+    ck('health: version 7.30', health.body.version === '7.30', JSON.stringify(health.body.version));
     ck('health: ok', health.body.ok === true);
 
     const reg = await api('POST', '/api/register', { name: 'A Test', identifier: '@a722test', password: 'secret123' });
