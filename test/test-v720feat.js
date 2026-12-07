@@ -48,7 +48,7 @@ function makeDom(opts) {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.32', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.33', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         if (u === 'https://example.com/sundor') return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve('<html><head><title>সুন্দর পাতা</title></head><body>x</body></html>'), json: () => Promise.resolve(null) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
@@ -73,9 +73,9 @@ function makeDom(opts) {
   $('nameInput').value = 'টেস্ট'; $('userInput').value = '@Test_User1'; $('phoneInput').value = '01712345678'; $('startBtn').click(); await sleep(400);
   ck('onboard done', $('onboard').style.display === 'none');
   ck('v720 hooks exposed', !!w.__v720 && w.__v720.version === '7.20');
-  ck('fallback web version bumped to 7.32', w.__v76 && w.__v76.WEB_VER === '7.32', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.32', w.__v77feat && w.__v77feat.WEB_VER === '7.32', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.32', !!(w.__v78reels && w.__v78reels.version === '7.32'));
+  ck('fallback web version bumped to 7.33', w.__v76 && w.__v76.WEB_VER === '7.33', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.33', w.__v77feat && w.__v77feat.WEB_VER === '7.33', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.33', !!(w.__v78reels && w.__v78reels.version === '7.33'));
   ck('v719 hooks still intact', !!w.__v719 && w.__v719.version === '7.19');
   ck('v718 hooks still intact', !!w.__v718 && w.__v718.version === '7.18');
   ck('WHATS_NEW77 mentions v7.20 features (source)', /WHATS_NEW77='[^']*শেয়ার করা মিডিয়া[^']*মিসড[^']*ভিডিও স্ট্যাটাস/.test(html));

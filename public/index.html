@@ -13444,6 +13444,12 @@ function buildChatBtns64(){
     b.onclick=function(){ var cid=(typeof currentChatId==='function')?currentChatId():null; var isG=(typeof activeGroup!=='undefined'&&!!activeGroup); if(cid) openChatMenu64(cid,isG); };
     head.appendChild(b);
   }
+  /* v7.33 IB-127: খোলা চ্যাটের TXT রপ্তানি বোতাম (window.__v733-এর ফাংশন ডাকে) */
+  if(!el('expBtn733')){
+    var e=document.createElement('button'); e.className='hbtn'; e.id='expBtn733'; e.textContent='📤'; e.title=L('চ্যাট রপ্তানি (TXT)','Export chat (TXT)');
+    e.onclick=function(){ try{ if(window.__v733) window.__v733.exportOpenChatTxt(); }catch(err){} };
+    head.appendChild(e);
+  }
 }
 
 /* ================= ITEM S: voice speed, delete-for-everyone, self notes ================= */
@@ -18896,7 +18902,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে; শেয়ার করা মিডিয়া গ্যালারি — চ্যাটের সব ছবি এক জায়গায় দেখা ও ডাউনলোড; কল লগে শুধু মিসড কল — সংখ্যাসহ ফিল্টার, পছন্দ মনে থাকবে, মিসড মুছুন; ভিডিও স্ট্যাটাস — ২৪ ঘণ্টার ছোট ভিডিও স্ট্যাটাস (এই ডিভাইসে, সর্বোচ্চ ২MB); প্রতি চ্যাটে আলাদা নোটিফিকেশন শব্দ — ডিফল্ট/ঘণ্টা/পাখির ডাক/নরম (বিল্ট-ইন সুর, শুধু এই অ্যাপের ভেতরে); ছবিতে ক্যাপশন — ছবি পাঠানোর আগে লেখা যোগ করা যাবে (সর্বোচ্চ ২০০ অক্ষর, ছবির নিচে দেখাবে); চ্যাট নীরব — নীরব চ্যাটের মেসেজে শব্দ/ব্যাজ হবে না; একসাথে একাধিক ছবি — ক্যাপশনসহ পাঠানো যাবে (প্রথম ছবিতে ক্যাপশন), গ্রুপেও ছবি যাবে; প্রোফাইলে “আমার সম্পর্কে” বায়ো — প্রোফাইল পেজে দেখাবে ও বদলানো যাবে; অফলাইন কিউ এখন সব মেসেজের — ছবি ও ভয়েস মেসেজও অফলাইনে জমে নেট এলে অটো যাবে, ⏳ বোতামে কিউ দেখা ও হাতে পাঠানো যাবে; স্ট্যাটাসে লিংক — ২৪ ঘণ্টার লিংক স্ট্যাটাস, চাপ দিলে নতুন ট্যাবে খুলবে (এই ডিভাইসে); কন্ট্যাক্ট কার্ড এখন গ্রুপেও পাঠানো যাবে — পাওয়া কার্ডে চাপ দিলে চ্যাট খুলবে বা অ্যাড হবে; ভয়েস মেসেজে তরঙ্গরূপ — শোনা অংশ রঙিন হবে, তরঙ্গে চাপ দিলে সেখান থেকে শোনা যাবে, ভয়েস স্ট্যাটাসেও তরঙ্গরূপসহ শোনা যাবে; পড়ার রসিদ বন্ধের সুইচ — বন্ধ করলে নিজের পড়ার খবর যাবে না, নিজেও অন্যেরটা দেখবে না; চ্যাট PDF রপ্তানি — প্রিন্ট উইন্ডো থেকে Save as PDF বেছে নিলেই PDF হবে; মেসেজ রিমাইন্ডার — ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টা, অ্যাপ খোলা থাকলে আসবে, শুধু এই ডিভাইসে; চ্যাটে দ্রুত উত্তর — ⚡ চাপ দিলেই আগে-থেকে-লেখা জবাব পাঠানো যাবে, নিজের জবাবও যোগ করা যাবে; ইনকামিং কলের রিংটোন বদলানো যাবে — সেটিংসে বেছে নিন, শুধু এই অ্যাপের ভেতরে বাজবে, ফোনের রিংটোন বদলাবে না; চ্যাটে ডুডল আঁকা — অ্যাটাচ থেকে ✏️ ডুডল, এঁকে ছবি হিসেবে পাঠানো যাবে (সর্বোচ্চ ৬০০KB); চ্যাটে তারিখে জাম্প — 📅 চাপ দিলে যেকোনো তারিখের মেসেজে যাওয়া যাবে; ভয়েস শুনে পাঠানো — রেকর্ডের পর শুনে তারপর পাঠান; স্ট্যাটাসে লেখার রং ও স্টাইল — রং ও বড়/মোটা লেখা বেছে নেওয়া যাবে; নিজের স্ট্যাটাস মোছা যাবে (স্ট্যাটাস দেখার সময় 🗑️ মুছুন); কল লগ রপ্তানি — TXT/CSV ফাইলে নামানো যাবে (শুধু এই ডিভাইসের লগ); চ্যাটের লেখার আকার — ছোট/মাঝারি/বড়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে); স্ট্যাটাস সংরক্ষণ — নিজের স্ট্যাটাস (লেখা/ছবি/ভিডিও/ভয়েস/লিংক) ফোনে নামানো যাবে, বন্ধুর লেখা স্ট্যাটাসও; স্ট্যাটাসে উত্তর — বন্ধুর স্ট্যাটাস দেখে সরাসরি উত্তর পাঠানো যাবে (উদ্ধৃতিসহ); বন্ধু অনলাইনে এলে জানানো — সেটিংসে বেছে রাখলে অনলাইনে এলে জানিয়ে দেবে (শুধু অ্যাপ খোলা থাকলে); গ্রুপ কলে সদস্যকে ডাকা যাবে (শুধু অনলাইনে থাকা সদস্য, ৩০ সেকেন্ডে একবার — জোর করে যোগ করানো যায় না); কল লগে নাম/নম্বর লিখে খোঁজা যাবে (শুধু এই ডিভাইসের লগ); চ্যাট তালিকার ওপরে এখন অনলাইনে থাকা বন্ধুদের সারি (চাপ দিলে চ্যাট খুলবে, 📞 চাপ দিলে কল যাবে); মিডিয়া অটো-ডাউনলোড — চ্যাটে আসা ছবি সবসময় / শুধু Wi-Fi-তে / কখনো নয়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে; Wi-Fi শনাক্তকরণ সব ডিভাইসে নাও মিলতে পারে); মিসড কলের রিমাইন্ডার — মিসড কলের সারি থেকে ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টায় মনে করিয়ে দেওয়া যাবে, অ্যাপ খোলা থাকলে আসবে (শুধু এই ডিভাইসে); কলে থাকা অবস্থায় মেসেজ পাঠানো যাবে (কল চলবে, মেসেজ চ্যাটে জমা হবে); গ্রুপে যোগ দিতে অ্যাডমিনের অনুমোদন — চালু থাকলে লিংক দিয়ে সরাসরি ঢোকা যাবে না, অ্যাডমিন অনুমোদন দিলে তবেই যোগ হবে; চ্যাট খুললে প্রথম অপঠিত মেসেজে যাওয়া যাবে (\u201cআপনি এখানে ছিলেন\u201d চিহ্নসহ); নিজের \u201cটাইপ করছে\u2026\u201d লুকানো যাবে সেটিংস থেকে (বন্ধুর টাইপিং আগের মতোই দেখা যাবে)';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে; শেয়ার করা মিডিয়া গ্যালারি — চ্যাটের সব ছবি এক জায়গায় দেখা ও ডাউনলোড; কল লগে শুধু মিসড কল — সংখ্যাসহ ফিল্টার, পছন্দ মনে থাকবে, মিসড মুছুন; ভিডিও স্ট্যাটাস — ২৪ ঘণ্টার ছোট ভিডিও স্ট্যাটাস (এই ডিভাইসে, সর্বোচ্চ ২MB); প্রতি চ্যাটে আলাদা নোটিফিকেশন শব্দ — ডিফল্ট/ঘণ্টা/পাখির ডাক/নরম (বিল্ট-ইন সুর, শুধু এই অ্যাপের ভেতরে); ছবিতে ক্যাপশন — ছবি পাঠানোর আগে লেখা যোগ করা যাবে (সর্বোচ্চ ২০০ অক্ষর, ছবির নিচে দেখাবে); চ্যাট নীরব — নীরব চ্যাটের মেসেজে শব্দ/ব্যাজ হবে না; একসাথে একাধিক ছবি — ক্যাপশনসহ পাঠানো যাবে (প্রথম ছবিতে ক্যাপশন), গ্রুপেও ছবি যাবে; প্রোফাইলে “আমার সম্পর্কে” বায়ো — প্রোফাইল পেজে দেখাবে ও বদলানো যাবে; অফলাইন কিউ এখন সব মেসেজের — ছবি ও ভয়েস মেসেজও অফলাইনে জমে নেট এলে অটো যাবে, ⏳ বোতামে কিউ দেখা ও হাতে পাঠানো যাবে; স্ট্যাটাসে লিংক — ২৪ ঘণ্টার লিংক স্ট্যাটাস, চাপ দিলে নতুন ট্যাবে খুলবে (এই ডিভাইসে); কন্ট্যাক্ট কার্ড এখন গ্রুপেও পাঠানো যাবে — পাওয়া কার্ডে চাপ দিলে চ্যাট খুলবে বা অ্যাড হবে; ভয়েস মেসেজে তরঙ্গরূপ — শোনা অংশ রঙিন হবে, তরঙ্গে চাপ দিলে সেখান থেকে শোনা যাবে, ভয়েস স্ট্যাটাসেও তরঙ্গরূপসহ শোনা যাবে; পড়ার রসিদ বন্ধের সুইচ — বন্ধ করলে নিজের পড়ার খবর যাবে না, নিজেও অন্যেরটা দেখবে না; চ্যাট PDF রপ্তানি — প্রিন্ট উইন্ডো থেকে Save as PDF বেছে নিলেই PDF হবে; মেসেজ রিমাইন্ডার — ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টা, অ্যাপ খোলা থাকলে আসবে, শুধু এই ডিভাইসে; চ্যাটে দ্রুত উত্তর — ⚡ চাপ দিলেই আগে-থেকে-লেখা জবাব পাঠানো যাবে, নিজের জবাবও যোগ করা যাবে; ইনকামিং কলের রিংটোন বদলানো যাবে — সেটিংসে বেছে নিন, শুধু এই অ্যাপের ভেতরে বাজবে, ফোনের রিংটোন বদলাবে না; চ্যাটে ডুডল আঁকা — অ্যাটাচ থেকে ✏️ ডুডল, এঁকে ছবি হিসেবে পাঠানো যাবে (সর্বোচ্চ ৬০০KB); চ্যাটে তারিখে জাম্প — 📅 চাপ দিলে যেকোনো তারিখের মেসেজে যাওয়া যাবে; ভয়েস শুনে পাঠানো — রেকর্ডের পর শুনে তারপর পাঠান; স্ট্যাটাসে লেখার রং ও স্টাইল — রং ও বড়/মোটা লেখা বেছে নেওয়া যাবে; নিজের স্ট্যাটাস মোছা যাবে (স্ট্যাটাস দেখার সময় 🗑️ মুছুন); কল লগ রপ্তানি — TXT/CSV ফাইলে নামানো যাবে (শুধু এই ডিভাইসের লগ); চ্যাটের লেখার আকার — ছোট/মাঝারি/বড়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে); স্ট্যাটাস সংরক্ষণ — নিজের স্ট্যাটাস (লেখা/ছবি/ভিডিও/ভয়েস/লিংক) ফোনে নামানো যাবে, বন্ধুর লেখা স্ট্যাটাসও; স্ট্যাটাসে উত্তর — বন্ধুর স্ট্যাটাস দেখে সরাসরি উত্তর পাঠানো যাবে (উদ্ধৃতিসহ); বন্ধু অনলাইনে এলে জানানো — সেটিংসে বেছে রাখলে অনলাইনে এলে জানিয়ে দেবে (শুধু অ্যাপ খোলা থাকলে); গ্রুপ কলে সদস্যকে ডাকা যাবে (শুধু অনলাইনে থাকা সদস্য, ৩০ সেকেন্ডে একবার — জোর করে যোগ করানো যায় না); কল লগে নাম/নম্বর লিখে খোঁজা যাবে (শুধু এই ডিভাইসের লগ); চ্যাট তালিকার ওপরে এখন অনলাইনে থাকা বন্ধুদের সারি (চাপ দিলে চ্যাট খুলবে, 📞 চাপ দিলে কল যাবে); মিডিয়া অটো-ডাউনলোড — চ্যাটে আসা ছবি সবসময় / শুধু Wi-Fi-তে / কখনো নয়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে; Wi-Fi শনাক্তকরণ সব ডিভাইসে নাও মিলতে পারে); মিসড কলের রিমাইন্ডার — মিসড কলের সারি থেকে ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টায় মনে করিয়ে দেওয়া যাবে, অ্যাপ খোলা থাকলে আসবে (শুধু এই ডিভাইসে); কলে থাকা অবস্থায় মেসেজ পাঠানো যাবে (কল চলবে, মেসেজ চ্যাটে জমা হবে); গ্রুপে যোগ দিতে অ্যাডমিনের অনুমোদন — চালু থাকলে লিংক দিয়ে সরাসরি ঢোকা যাবে না, অ্যাডমিন অনুমোদন দিলে তবেই যোগ হবে; চ্যাট খুললে প্রথম অপঠিত মেসেজে যাওয়া যাবে (\u201cআপনি এখানে ছিলেন\u201d চিহ্নসহ); নিজের \u201cটাইপ করছে\u2026\u201d লুকানো যাবে সেটিংস থেকে (বন্ধুর টাইপিং আগের মতোই দেখা যাবে); খোলা চ্যাট থেকে সরাসরি TXT রপ্তানি — চ্যাটের 📤 বোতামে চাপ দিলেই TXT ফাইল নামবে (শুধু এই ডিভাইসের মেসেজ); অটো জবাব — ব্যস্ত থাকলে নিজে থেকে জবাব দেবে, সেটিংসে চালু করে নিজের বার্তা লেখা যাবে (শুধু ১–১ চ্যাটে, একই বন্ধুকে ৫ মিনিটে একবারের বেশি নয়)';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -19082,7 +19088,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.32';
+var WEB_VER76='7.33';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19674,7 +19680,7 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.32', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.33', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
@@ -20034,7 +20040,7 @@ try{
 }catch(e){}
 try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
 try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
-window.__v78reels={ integrated:true, version:'7.32' };
+window.__v78reels={ integrated:true, version:'7.33' };
 })();
 </script>
 <script>
@@ -27600,6 +27606,153 @@ try{ setTimeout(function(){ try{ buildTypingCard732(); }catch(e){} },1500); }cat
 window.__v732={version:'7.32',
   jumpToFirstUnread:jumpToFirstUnread732, lastJump:function(){ return lastJump732; },
   typingOff:typingOff732, setTypingOff:setTypingOff732, buildTypingCard:buildTypingCard732};
+})();
+
+/* ============ v7.33 — IB-127 + IB-128 (আপগ্রেড লুপ লাইন) ============
+ *  IB-127: খোলা চ্যাট থেকে সরাসরি TXT রপ্তানি — চ্যাট হেডারের 📤
+ *         বোতামে এক চাপে খোলা চ্যাটের সব মেসেজ TXT ফাইলে নামবে।
+ *         (মিডিয়া হাবের exportChatPick66-এ চ্যাট বেছে রপ্তানি আগেই
+ *         আছে — এটা সেই একই ফরম্যাটে, তবে চ্যাট না বদলে সরাসরি।)
+ *         শুধু এই ডিভাইসের মেসেজ; ছবি/ভয়েস [ছবি]/[ভয়েস মেসেজ]
+ *         লেখা হয়ে রপ্তানি হয়, আসল ফাইল নয়।
+ *  IB-128: অটো জবাব — সেটিংসে সুইচ + নিজের বার্তা (সর্বোচ্চ ২০০
+ *         অক্ষর)। চালু থাকলে ১-১ চ্যাটে আসা মেসেজে নিজে থেকে জবাব
+ *         যাবে — তবে শুধু তখনই, যখন ওই চ্যাট খোলা নেই (ব্যস্ততার
+ *         সময়); একই বন্ধুকে ৫ মিনিটে একবারের বেশি নয়; অটো জবাবের
+ *         উত্তরে আর অটো জবাব যাবে না (লুপ ঠেকাতে auto চিহ্ন);
+ *         গ্রুপে নয়, ডেমো বন্ধুর ক্ষেত্রে নয়, ব্লক করা চ্যাটে নয়।
+ *         বন্ধু অফলাইনে থাকলে জবাব পৌঁছাবে না (চ্যাটে জমা থাকবে)।
+ */
+(function(){
+'use strict';
+var AUTO_COOLDOWN733=5*60*1000;
+var AUTO_DEFAULT733='এখন ব্যস্ত আছি, একটু পরে জবাব দেবো।';
+/* ---------- IB-127: খোলা চ্যাটের TXT রপ্তানি ---------- */
+/* (নোট: buildChatBtns64/chatName65 v6.4/v6.5 IIFE-স্কোপে — বাইরে থেকে
+ *  মোড়া যায় না, তাই 📤 বোতামটি buildChatBtns64-এর ভেতরেই ইনলাইন
+ *  যোগ করা হয়েছে; নামের জন্য নিজস্ব হেলপার নিচে।) */
+function chatDisplayName733(cid){
+  try{
+    if(cid&&cid.indexOf('grp:')===0){ var g=groupById(cid.slice(4)); return g?g.name:cid; }
+    var c=contactByKey(cid); return c?c.name:cid;
+  }catch(e){ return cid; }
+}
+function chatTxtLine733(m,meName,otherName){
+  var who=m.from==='me'?meName:(m.who||otherName);
+  var body=m.kind==='image'?'[ছবি]':(m.kind==='audio'?'[ভয়েস মেসেজ]':(m.kind==='file'?('[ফাইল] '+((m.file&&m.file.name)||m.text||'')):(m.text||('['+m.kind+']'))));
+  var t=''; try{ t=new Date(m.ts).toLocaleString(); }catch(e){ t=''; }
+  return '['+t+'] '+who+': '+body;
+}
+function buildChatTxt733(cid){
+  try{
+    var a=(typeof S!=='undefined'&&S.chats)?(S.chats[cid]||[]):[];
+    if(!a.length) return null;
+    var nm=cid; try{ nm=chatDisplayName733(cid); }catch(e){}
+    var meName=(S.profile&&S.profile.name)||'আমি';
+    var lines=['Call All — '+nm,'Exported: '+new Date().toLocaleString(),'----------------------------------------'];
+    a.forEach(function(m){ lines.push(chatTxtLine733(m,meName,nm)); });
+    return {name:nm,count:a.length,text:lines.join('\n')};
+  }catch(e){ return null; }
+}
+function exportOpenChatTxt733(){
+  try{
+    var cid=(typeof currentChatId==='function')?currentChatId():null;
+    if(!cid){ try{ toast('আগে চ্যাট খুলুন, তারপর 📤 চাপুন'); }catch(e){} return false; }
+    var out=buildChatTxt733(cid);
+    if(!out){ try{ toast('এই চ্যাটে রপ্তানি করার মতো মেসেজ নেই'); }catch(e){} return false; }
+    var fn='chat-'+String(out.name).replace(/[^\w\u0980-\u09FF-]+/g,'_')+'.txt';
+    if(typeof dl66==='function'&&dl66(fn,out.text)){ try{ toast('📤 চ্যাট রপ্তানি হয়েছে ('+out.count+'টি মেসেজ)'); }catch(e){} return true; }
+    return false;
+  }catch(e){ return false; }
+}
+/* (📤 বোতাম buildChatBtns64-এর ভেতরে ইনলাইন যোগ করা — উপরের নোট দেখুন।) */
+
+/* ---------- IB-128: অটো জবাব ---------- */
+function autoReplyCfg733(){
+  try{
+    var c=(S.settings&&S.settings.autoReply733)||{};
+    return {on:!!c.on,msg:(typeof c.msg==='string'&&c.msg.trim())?c.msg.trim().slice(0,200):AUTO_DEFAULT733};
+  }catch(e){ return {on:false,msg:AUTO_DEFAULT733}; }
+}
+function setAutoReply733(on,msg){
+  try{
+    if(!S.settings) S.settings={};
+    var cur=S.settings.autoReply733||{};
+    var m=(typeof msg==='string')?msg.trim().slice(0,200):(cur.msg||'');
+    S.settings.autoReply733={on:!!on,msg:m||AUTO_DEFAULT733};
+    save();
+  }catch(e){}
+  try{ buildAutoReplyCard733(); }catch(e){}
+  return autoReplyCfg733();
+}
+function autoReplyLast733(cid){
+  try{ var s=(S.settings&&S.settings.autoReplySent733)||{}; return s[cid]||0; }catch(e){ return 0; }
+}
+function markAutoReplySent733(cid){
+  try{
+    if(!S.settings) S.settings={};
+    if(!S.settings.autoReplySent733) S.settings.autoReplySent733={};
+    S.settings.autoReplySent733[cid]=Date.now(); save();
+  }catch(e){}
+}
+function maybeAutoReply733(key,d){
+  try{
+    if(!key||!d||d.auto) return false;
+    var cfg=autoReplyCfg733(); if(!cfg.on) return false;
+    if(typeof activeChat!=='undefined'&&activeChat===key&&!activeGroup) return false;
+    if(typeof isBlocked==='function'&&isBlocked(key)) return false;
+    var c=null; try{ c=contactByKey(key); }catch(e){}
+    if(!c||c.demo) return false;
+    if(Date.now()-autoReplyLast733(key)<AUTO_COOLDOWN733) return false;
+    var text=cfg.msg;
+    var m={from:'me',kind:'text',text:text,ts:Date.now(),auto:true};
+    pushMsg(key,m);
+    try{ renderChatList(); }catch(e){}
+    try{ sendTo(key,{type:'msg',kind:'text',text:text,ts:m.ts,from:myInfo(),auto:true}); }catch(e){}
+    markAutoReplySent733(key);
+    return true;
+  }catch(e){ return false; }
+}
+function buildAutoReplyCard733(){
+  try{
+    var page=document.getElementById('page-settings'); if(!page) return false;
+    var old=document.getElementById('autoReplyCard733'); if(old) old.remove();
+    var anchor=document.getElementById('typingCard732')||document.getElementById('adCard730')||document.getElementById('oaCard728')||document.getElementById('fsCard727')||document.getElementById('rtCard725');
+    var cfg=autoReplyCfg733();
+    var card=document.createElement('div'); card.className='card'; card.id='autoReplyCard733';
+    card.innerHTML='<div style="font-weight:800;font-size:15px">🤖 অটো জবাব</div>'
+      +'<p style="font-size:12.5px;color:var(--mut);line-height:1.6;margin:6px 0 4px">চালু থাকলে ব্যস্ততার সময় ১–১ চ্যাটে আসা মেসেজে নিজে থেকে জবাব যাবে। শুধু তখনই জবাব যাবে, যখন ওই চ্যাট খোলা নেই; একই বন্ধুকে ৫ মিনিটে একবারের বেশি নয়; গ্রুপে নয়, ডেমো বন্ধুর ক্ষেত্রে নয়। বন্ধু অফলাইনে থাকলে জবাব পৌঁছাবে না (চ্যাটে জমা থাকবে)।</p>'
+      +'<input id="autoReplyMsg733" maxlength="200" style="width:100%;padding:8px 10px;border:1px solid #c4ccd6;border-radius:10px;font-size:13.5px;margin:4px 0 8px" value="">'
+      +'<button class="btn-ghost" id="autoReplyTgl733" style="min-width:150px">'+(cfg.on?'✅ অটো জবাব চালু আছে':'বন্ধ আছে — চালু করুন')+'</button>';
+    if(anchor&&anchor.parentNode===page) page.insertBefore(card,anchor.nextSibling);
+    else page.appendChild(card);
+    var inp=document.getElementById('autoReplyMsg733');
+    if(inp){
+      inp.value=cfg.msg;
+      inp.placeholder='অটো জবাবের বার্তা লিখুন…';
+      inp.oninput=function(){ try{ var v=inp.value; if(!S.settings) S.settings={}; var cur=S.settings.autoReply733||{}; S.settings.autoReply733={on:!!cur.on,msg:v.trim().slice(0,200)||AUTO_DEFAULT733}; save(); }catch(e){} };
+    }
+    var b=document.getElementById('autoReplyTgl733');
+    if(b) b.onclick=function(){ var v=setAutoReply733(!autoReplyCfg733().on); try{ toast(v.on?'🤖 অটো জবাব চালু হয়েছে':'🤖 অটো জবাব বন্ধ হয়েছে'); }catch(e){} };
+    return true;
+  }catch(e){ return false; }
+}
+try{
+  var __rm733=receiveMsg;
+  receiveMsg=function(key,d){ var r=__rm733.apply(this,arguments); try{ maybeAutoReply733(key,d); }catch(e){} return r; };
+}catch(e){}
+try{
+  var __sp733=showPage;
+  showPage=function(p){ var r=__sp733.apply(this,arguments); try{ if(p==='settings') buildAutoReplyCard733(); }catch(e){} return r; };
+}catch(e){}
+
+/* ---------- init ---------- */
+try{ buildAutoReplyCard733(); }catch(e){}
+try{ setTimeout(function(){ try{ buildAutoReplyCard733(); }catch(e){} },1500); }catch(e){}
+
+window.__v733={version:'7.33',
+  buildChatTxt:buildChatTxt733, exportOpenChatTxt:exportOpenChatTxt733,
+  autoReplyCfg:autoReplyCfg733, setAutoReply:setAutoReply733, maybeAutoReply:maybeAutoReply733, buildAutoReplyCard:buildAutoReplyCard733, autoDefault:function(){ return AUTO_DEFAULT733; }};
 })();
 
 
