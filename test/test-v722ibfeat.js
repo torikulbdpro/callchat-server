@@ -49,7 +49,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.35', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.36', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -78,9 +78,9 @@ function storedState(w) { try { return JSON.parse(w.localStorage.getItem('callch
   ck('v722 hooks still intact', !!w.__v722 && w.__v722.version === '7.22');
   ck('v721 hooks still intact', !!w.__v721 && w.__v721.version === '7.21');
   ck('v720 hooks still intact', !!w.__v720 && w.__v720.version === '7.20');
-  ck('fallback web version bumped to 7.35', w.__v76 && w.__v76.WEB_VER === '7.35', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.35', w.__v77feat && w.__v77feat.WEB_VER === '7.35', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.35', !!(w.__v78reels && w.__v78reels.version === '7.35'));
+  ck('fallback web version bumped to 7.36', w.__v76 && w.__v76.WEB_VER === '7.36', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.36', w.__v77feat && w.__v77feat.WEB_VER === '7.36', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.36', !!(w.__v78reels && w.__v78reels.version === '7.36'));
   ck('WHATS_NEW77 mentions v7.22 features (source)', /WHATS_NEW77='[^']*ক্যাপশনসহ[^']*আমার সম্পর্কে[^']*অফলাইন কিউ এখন সব মেসেজের/.test(html));
 
   /* ================= IB-71: প্রোফাইল বায়ো ================= */
