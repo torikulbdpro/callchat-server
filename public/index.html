@@ -1420,7 +1420,7 @@ window.__o={avHTML:avHTML,renderAll:renderAll,renderChatList:renderChatList,rend
 <script>
 /* ================= v3 state defaults ================= */
 I.bn.navDiscover='আবিষ্কার'; I.en.navDiscover='Discover'; I.bn.navMore='আরও'; I.en.navMore='More';
-S.settings=Object.assign({dark:false,theme:0,myLang:'bn',lock:false,privMedia:false,ss:false,e2ee:false,notif:false,lastSeen:'everyone'},S.settings||{});
+S.settings=Object.assign({dark:false,theme:0,myLang:'bn',lock:false,privMedia:false,ss:false,e2ee:false,notif:false,lastSeen:'everyone',readReceiptOff:false},S.settings||{});
 S.blocked=S.blocked||[]; S.reminders=S.reminders||[]; S.products=S.products||[]; S.pages=S.pages||[]; S.ads=S.ads||[];
 S.scores=S.scores||{}; S.biz=Object.assign({on:false,name:'',hours:'',addr:'',welcome:''},S.biz||{});
 S.quick=S.quick||[]; S.social=S.social||{}; S.welcomed=S.welcomed||[];
@@ -18896,7 +18896,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে; শেয়ার করা মিডিয়া গ্যালারি — চ্যাটের সব ছবি এক জায়গায় দেখা ও ডাউনলোড; কল লগে শুধু মিসড কল — সংখ্যাসহ ফিল্টার, পছন্দ মনে থাকবে, মিসড মুছুন; ভিডিও স্ট্যাটাস — ২৪ ঘণ্টার ছোট ভিডিও স্ট্যাটাস (এই ডিভাইসে, সর্বোচ্চ ২MB); প্রতি চ্যাটে আলাদা নোটিফিকেশন শব্দ — ডিফল্ট/ঘণ্টা/পাখির ডাক/নরম (বিল্ট-ইন সুর, শুধু এই অ্যাপের ভেতরে); ছবিতে ক্যাপশন — ছবি পাঠানোর আগে লেখা যোগ করা যাবে (সর্বোচ্চ ২০০ অক্ষর, ছবির নিচে দেখাবে); চ্যাট নীরব — নীরব চ্যাটের মেসেজে শব্দ/ব্যাজ হবে না; একসাথে একাধিক ছবি — ক্যাপশনসহ পাঠানো যাবে (প্রথম ছবিতে ক্যাপশন), গ্রুপেও ছবি যাবে; প্রোফাইলে “আমার সম্পর্কে” বায়ো — প্রোফাইল পেজে দেখাবে ও বদলানো যাবে; অফলাইন কিউ এখন সব মেসেজের — ছবি ও ভয়েস মেসেজও অফলাইনে জমে নেট এলে অটো যাবে, ⏳ বোতামে কিউ দেখা ও হাতে পাঠানো যাবে; স্ট্যাটাসে লিংক — ২৪ ঘণ্টার লিংক স্ট্যাটাস, চাপ দিলে নতুন ট্যাবে খুলবে (এই ডিভাইসে); কন্ট্যাক্ট কার্ড এখন গ্রুপেও পাঠানো যাবে — পাওয়া কার্ডে চাপ দিলে চ্যাট খুলবে বা অ্যাড হবে; ভয়েস মেসেজে তরঙ্গরূপ — শোনা অংশ রঙিন হবে, তরঙ্গে চাপ দিলে সেখান থেকে শোনা যাবে, ভয়েস স্ট্যাটাসেও তরঙ্গরূপসহ শোনা যাবে';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে; শেয়ার করা মিডিয়া গ্যালারি — চ্যাটের সব ছবি এক জায়গায় দেখা ও ডাউনলোড; কল লগে শুধু মিসড কল — সংখ্যাসহ ফিল্টার, পছন্দ মনে থাকবে, মিসড মুছুন; ভিডিও স্ট্যাটাস — ২৪ ঘণ্টার ছোট ভিডিও স্ট্যাটাস (এই ডিভাইসে, সর্বোচ্চ ২MB); প্রতি চ্যাটে আলাদা নোটিফিকেশন শব্দ — ডিফল্ট/ঘণ্টা/পাখির ডাক/নরম (বিল্ট-ইন সুর, শুধু এই অ্যাপের ভেতরে); ছবিতে ক্যাপশন — ছবি পাঠানোর আগে লেখা যোগ করা যাবে (সর্বোচ্চ ২০০ অক্ষর, ছবির নিচে দেখাবে); চ্যাট নীরব — নীরব চ্যাটের মেসেজে শব্দ/ব্যাজ হবে না; একসাথে একাধিক ছবি — ক্যাপশনসহ পাঠানো যাবে (প্রথম ছবিতে ক্যাপশন), গ্রুপেও ছবি যাবে; প্রোফাইলে “আমার সম্পর্কে” বায়ো — প্রোফাইল পেজে দেখাবে ও বদলানো যাবে; অফলাইন কিউ এখন সব মেসেজের — ছবি ও ভয়েস মেসেজও অফলাইনে জমে নেট এলে অটো যাবে, ⏳ বোতামে কিউ দেখা ও হাতে পাঠানো যাবে; স্ট্যাটাসে লিংক — ২৪ ঘণ্টার লিংক স্ট্যাটাস, চাপ দিলে নতুন ট্যাবে খুলবে (এই ডিভাইসে); কন্ট্যাক্ট কার্ড এখন গ্রুপেও পাঠানো যাবে — পাওয়া কার্ডে চাপ দিলে চ্যাট খুলবে বা অ্যাড হবে; ভয়েস মেসেজে তরঙ্গরূপ — শোনা অংশ রঙিন হবে, তরঙ্গে চাপ দিলে সেখান থেকে শোনা যাবে, ভয়েস স্ট্যাটাসেও তরঙ্গরূপসহ শোনা যাবে; পড়ার রসিদ বন্ধের সুইচ — বন্ধ করলে নিজের পড়ার খবর যাবে না, নিজেও অন্যেরটা দেখবে না; চ্যাট PDF রপ্তানি — প্রিন্ট উইন্ডো থেকে Save as PDF বেছে নিলেই PDF হবে; মেসেজ রিমাইন্ডার — ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টা, অ্যাপ খোলা থাকলে আসবে, শুধু এই ডিভাইসে';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -19082,7 +19082,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.23';
+var WEB_VER76='7.24';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19674,7 +19674,7 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.23', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.24', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
@@ -20034,7 +20034,7 @@ try{
 }catch(e){}
 try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
 try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
-window.__v78reels={ integrated:true, version:'7.23' };
+window.__v78reels={ integrated:true, version:'7.24' };
 })();
 </script>
 <script>
@@ -23075,6 +23075,7 @@ try{
 
 /* ---------- IB-60: আসল পড়ার রসিদ (P2P read-ack, ১–১ চ্যাট) ---------- */
 function sendReadAck718(key){
+  try{ if(S.settings&&S.settings.readReceiptOff) return; }catch(e){}
   if(!key||key.indexOf('grp:')===0) return;
   var a=[]; try{ a=S.chats[key]||[]; }catch(e){}
   var ids=[];
@@ -23084,6 +23085,7 @@ function sendReadAck718(key){
   try{ sendTo(key,{type:'read-ack',ids:ids,from:myInfo()}); }catch(e){}
 }
 function onReadAck718(key,d){
+  try{ if(S.settings&&S.settings.readReceiptOff) return; }catch(e){}
   if(!d||!Array.isArray(d.ids)) return;
   var a=[]; try{ a=S.chats[key]||[]; }catch(e){}
   var changed=false;
@@ -25059,6 +25061,289 @@ window.__v723={version:'7.23',
   attachCard:attachCard723, unblockContact:unblockContact723,
   waveSeed:waveSeed723, waveHeights:waveHeights723, drawWave:drawWave723,
   waveSeek:waveSeek723, attachWaveSeek:attachWaveSeek723, enhanceWaveProgress:enhanceWaveProgress723};
+})();
+</script>
+
+<script>
+/* ================= v7.24 — NEXT_VERSION_SCOPE (IB-76 + IB-79 + IB-80), লুপ লাইন =================
+   IB-76: পড়ার রসিদ বন্ধের সুইচ — v7.18-এর আসল পড়ার রসিদ (sendReadAck718 /
+          onReadAck718 / নীল ✓✓ + "পড়া হয়েছে" সময়) আগেই ছিল; এই সংস্করণে
+          শুধু বাকি ফাঁক: সেটিংসে (শেষ-দেখা কার্ডের পাশে) "👁️ পড়ার রসিদ বন্ধ"
+          সুইচ (S.settings.readReceiptOff, ডিফল্ট বন্ধ)। বন্ধ থাকলে (ক) sendReadAck718
+          কিছু পাঠায় না, ackSent718-ও মার্ক করে না (চালু করলে পরে যাবে);
+          (খ) আসা read-ack উপেক্ষা হয়; (গ) renderMsgs গেটে নীল ✓✓/পড়ার সময়
+          দেখায় না (ধূসর ✓✓ থাকে)। সৎ সীমা: v7.18-এর demoReply র‍্যাপের ভেতরে
+          হাত দেওয়া হয়নি — ডেমো-উত্তরে ডেটায় read718 বসে যেতে পারে, তবে বন্ধ
+          থাকলে দেখানো হয় না; সুইচ আবার চালু করলে আগের পড়া-চিহ্ন দেখাবে।
+          বন্ধুর অ্যাপ পুরনো সংস্করণের হলে সে এই সেটিং নাও মানতে পারে।
+   IB-79: চ্যাট PDF রপ্তানি — v6.6-এর .txt এক্সপোর্ট (exportChatPick66) আগেই
+          ছিল; এই সংস্করণে নতুন: একইভাবে চ্যাট বেছে প্রিন্ট-বান্ধব HTML খুলে
+          print() — প্রিন্ট উইন্ডোতে 'Save as PDF' বাছলেই PDF হবে (ব্রাউজারের
+          নিজের সুবিধা, কোনো সার্ভার নয়)। সর্বোচ্চ ২০০০ মেসেজ (বেশি হলে শেষ
+          ২০০০ + নোট)। পপআপ বন্ধ থাকলে টোস্টে জানাবে। হুক: সেটিংস হাবের
+          এক্সপোর্ট বোতামের পাশে 📄 PDF রপ্তানি বোতাম।
+   IB-80: মেসেজ রিমাইন্ডার — নির্ধারিত মেসেজ (v7.18, S.sched) আগেই ছিল, তবে
+          ওটা মেসেজ পাঠানোর জন্য; রিমাইন্ডার আলাদা — নিজের পড়ার/উত্তরের জন্য
+          মেসেজে সময় বেঁধে দেওয়া। মেসেজে লম্বা-চাপের শিটে "⏰ রিমাইন্ডার":
+          ১০ মিনিট পরে / ১ ঘণ্টা পরে / আগামীকাল সকাল ৯টা। ৩০ সে চেকার: সময়
+          হলে টোস্ট + notify, done করে সেভ। চ্যাটের এক্সট্রা টুলস বারে
+          "⏰ রিমাইন্ডার" বোতামে তালিকা: মেসেজ, চ্যাটের নাম, সময়, "চ্যাট খুলুন"
+          (ওই মেসেজে গিয়ে হাইলাইট) ও "মুছুন"। সৎ সীমা: অ্যাপ খোলা থাকলেই
+          রিমাইন্ডার আসবে; শুধু এই ডিভাইসে।
+   সার্ভার বদল নেই (ক্লায়েন্ট-মাত্র ফিচার) — শুধু ভার্সন নম্বর 7.24। */
+(function(){
+'use strict';
+/* ---------- IB-76: পড়ার রসিদ বন্ধের সুইচ ---------- */
+function readOff724(){ try{ return !!(S.settings&&S.settings.readReceiptOff); }catch(e){ return false; } }
+function setReadOff724(v){
+  try{ S.settings=S.settings||{}; S.settings.readReceiptOff=!!v; save(); }catch(e){}
+  try{ syncReadOffCard724(); }catch(e){}
+  try{ if(currentChatId()) renderMsgs(); }catch(e){}
+  return readOff724();
+}
+function syncReadOffCard724(){
+  try{ var el=document.getElementById('swRr724'); if(el&&el._sync) el._sync(); }catch(e){}
+}
+function buildReadOffCard724(){
+  try{
+    var page=document.getElementById('page-settings'); if(!page||document.getElementById('rrCard724')) return;
+    var ls=document.getElementById('lsCard712');
+    var card=document.createElement('div'); card.className='card'; card.id='rrCard724';
+    card.innerHTML='<div class="switch" id="swRr724"><span>👁️ পড়ার রসিদ বন্ধ</span><span class="tg"></span></div>'
+      +'<p style="font-size:12.5px;color:var(--mut);line-height:1.6;margin-top:8px">বন্ধ করলে আপনার পড়ার খবর বন্ধুর কাছে যাবে না; আপনিও বন্ধুর পড়ার খবর দেখবেন না — দুই দিকেই একই নিয়ম। বন্ধ থাকলে আপনার মেসেজে নীল ✓✓ আর "পড়া হয়েছে" সময় দেখাবে না (ধূসর ✓✓ থাকবে)। এই সেটিং শুধু এই ডিভাইসে সেভ হয়; বন্ধুর অ্যাপ পুরনো সংস্করণের হলে সে আপনার সেটিং নাও মানতে পারে।</p>';
+    if(ls&&ls.parentNode===page) page.insertBefore(card,ls.nextSibling);
+    else { var cards=page.querySelectorAll('.card'); if(cards.length>1) page.insertBefore(card,cards[1]); else page.appendChild(card); }
+    if(typeof bindSwitch==='function') bindSwitch('swRr724',function(){ return readOff724(); },function(v){ S.settings=S.settings||{}; S.settings.readReceiptOff=v; },function(){ try{ if(currentChatId()) renderMsgs(); }catch(e){} });
+    syncReadOffCard724();
+  }catch(e){}
+}
+/* renderMsgs গেট — বন্ধ থাকলে নীল ✓✓/পড়ার সময় দেখাবে না (v7.18 র‍্যাপের পরে চলে) */
+try{
+  var __rm724=renderMsgs;
+  renderMsgs=function(){
+    __rm724.apply(this,arguments);
+    try{
+      if(!readOff724()) return;
+      var box=document.getElementById('msgs'); if(!box) return;
+      var cid=currentChatId(); var a=S.chats[cid]||[];
+      var own=a.filter(function(m){ return m.from==='me'; });
+      var nodes=box.querySelectorAll('.msg.me');
+      nodes.forEach(function(node,i){
+        var m=own[i]; if(!m||!m.read718) return;
+        var mt=node.querySelector('.mt'); if(!mt) return;
+        if(mt.innerHTML.indexOf('পড়া হয়েছে')<0) return;
+        mt.innerHTML=esc(fmtTime(m.ts))+' ✓✓';
+      });
+    }catch(e){}
+  };
+}catch(e){}
+
+/* ---------- IB-79: চ্যাট PDF রপ্তানি ---------- */
+function msgBody724(m){
+  if(!m) return '';
+  if(m.kind==='image') return '[ছবি]';
+  if(m.kind==='audio') return '[ভয়েস মেসেজ]';
+  if(m.kind==='file') return '[ফাইল] '+((m.file&&m.file.name)||m.text||'');
+  if(m.kind==='contact') return '[কন্ট্যাক্ট] '+(m.text||'');
+  if(m.kind&&m.kind!=='text') return '['+m.kind+'] '+(m.text||'');
+  return m.text||'';
+}
+function chatName724(cid){
+  if(cid&&cid.indexOf('grp:')===0){ var g=null; try{ g=(typeof groupById==='function')?groupById(cid.slice(4)):null; }catch(e){} return g?g.name:cid; }
+  var c=null; try{ c=(typeof contactByKey==='function')?contactByKey(cid):null; }catch(e){}
+  return c?c.name:cid;
+}
+function buildChatPdfHtml724(cid){
+  var a=[]; try{ a=S.chats[cid]||[]; }catch(e){}
+  var nm=chatName724(cid);
+  var total=a.length, shown=a.slice(-2000);
+  var rows=shown.map(function(m){
+    var who=m.from==='me'?((S.profile&&S.profile.name)||'আমি'):(m.who||nm);
+    var when=''; try{ when=new Date(m.ts).toLocaleString(lang==='bn'?'bn-BD':'en-GB'); }catch(e){ when=''; }
+    return '<div style="margin:0 0 8px"><div style="font-size:12px;color:#555">'+esc(when)+' • '+esc(who)+'</div><div style="font-size:14px;white-space:pre-wrap;word-break:break-word">'+esc(msgBody724(m))+'</div></div>';
+  }).join('');
+  var note=total>2000?'<p style="font-size:12.5px;color:#555">এই চ্যাটে মোট '+total+'টি মেসেজ — শেষ ২০০০টি এখানে আছে।</p>':'';
+  return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>'+esc('Call All — '+nm)+'</title>'
+    +'<style>body{font-family:sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:19px;margin:0 0 4px}p{line-height:1.6}</style></head><body>'
+    +'<h1>Call All — '+esc(nm)+'</h1>'
+    +'<p style="font-size:12.5px;color:#555">রপ্তানি: '+esc(new Date().toLocaleString(lang==='bn'?'bn-BD':'en-GB'))+' • মোট মেসেজ: '+total+'</p>'
+    +'<p style="font-size:13px;background:#eef6ff;border:1px solid #bcd8f0;border-radius:8px;padding:8px 10px">PDF হিসেবে সংরক্ষণ করতে প্রিন্ট উইন্ডোতে গন্তব্য হিসেবে \u2018Save as PDF\u2019 বাছুন।</p>'
+    +note+rows+'</body></html>';
+}
+function exportChatPdf724(){
+  var opts=[];
+  Object.keys(S.chats||{}).forEach(function(cid){
+    var a=S.chats[cid]||[]; if(!a.length) return;
+    var nm=chatName724(cid);
+    opts.push({label:'💬 '+nm+' ('+a.length+')',value:cid});
+  });
+  if(!opts.length){ toast('এক্সপোর্ট করার মতো চ্যাট নেই'); return Promise.resolve(false); }
+  return sheetChoice62({title:'📄 কোন চ্যাট PDF করবেন?',options:opts}).then(function(pick){
+    if(!pick) return false;
+    var win=null;
+    try{ win=window.open('','_blank'); }catch(e){ win=null; }
+    if(!win||!win.document){ toast('❌ পপআপ বন্ধ আছে — ব্রাউজারে পপআপ চালু করে আবার চেষ্টা করুন'); return false; }
+    try{
+      win.document.write(buildChatPdfHtml724(pick));
+      win.document.close();
+      win.focus();
+      win.print();
+    }catch(e){ toast('❌ PDF খোলা যায়নি — আবার চেষ্টা করুন'); return false; }
+    return true;
+  });
+}
+function addHubPdfBtn724(){
+  try{
+    var card=document.getElementById('hubCard66'); if(!card) return;
+    if(document.getElementById('hubExportPdf724')) return;
+    var exp=document.getElementById('hubExport66'); if(!exp) return;
+    var b=document.createElement('button'); b.className='btn-sm'; b.id='hubExportPdf724';
+    b.textContent='📄 PDF রপ্তানি';
+    b.onclick=function(){ exportChatPdf724(); };
+    exp.parentNode.insertBefore(b,exp.nextSibling);
+  }catch(e){}
+}
+try{
+  var __bh724=buildHub66;
+  buildHub66=function(){ var r=__bh724.apply(this,arguments); try{ addHubPdfBtn724(); }catch(e){} return r; };
+}catch(e){}
+
+/* ---------- IB-80: মেসেজ রিমাইন্ডার ---------- */
+function remList724(){ try{ if(!Array.isArray(S.reminders724)) S.reminders724=[]; }catch(e){} return S.reminders724||[]; }
+function remTimeOptions724(){
+  var now=Date.now();
+  var t9=new Date(); t9.setDate(t9.getDate()+1); t9.setHours(9,0,0,0);
+  return [
+    {label:'⏰ ১০ মিনিট পরে', value:'10m', at:now+10*60*1000},
+    {label:'⏰ ১ ঘণ্টা পরে', value:'1h', at:now+60*60*1000},
+    {label:'⏰ আগামীকাল সকাল ৯টা', value:'9am', at:t9.getTime()}
+  ];
+}
+function addReminder724(cid,idx,choice){
+  var a=[]; try{ a=S.chats[cid]||[]; }catch(e){}
+  var m=a[idx]; if(!m) return null;
+  var sel=null; remTimeOptions724().forEach(function(o){ if(o.value===choice) sel=o; });
+  if(!sel) return null;
+  var r={id:'r'+Date.now()+Math.floor(Math.random()*1000), cid:cid, ts:m.ts, at:sel.at, text:String(msgBody724(m)).slice(0,200), done:false};
+  remList724().push(r);
+  try{ save(); }catch(e){}
+  return r;
+}
+function openRemindPick724(cid,idx){
+  var a=[]; try{ a=S.chats[cid]||[]; }catch(e){}
+  var m=a[idx]; if(!m){ toast('মেসেজটি পাওয়া যায়নি'); return; }
+  var opts=remTimeOptions724().map(function(o){ return {label:o.label, value:o.value}; });
+  sheetChoice62({title:'⏰ কখন মনে করিয়ে দেব?',options:opts}).then(function(pick){
+    if(!pick) return;
+    var r=addReminder724(cid,idx,pick);
+    if(r) toast('⏰ রিমাইন্ডার বসেছে — '+new Date(r.at).toLocaleString(lang==='bn'?'bn-BD':'en-GB'));
+  });
+}
+function checkReminders724(now){
+  var t=now||Date.now();
+  var changed=false;
+  remList724().forEach(function(r){
+    if(r.done||r.at>t) return;
+    r.done=true; changed=true;
+    var nm=chatName724(r.cid);
+    try{ toast('⏰ রিমাইন্ডার — '+nm+': '+(r.text||'').slice(0,80)); }catch(e){}
+    try{ notify('⏰ রিমাইন্ডার — '+nm, (r.text||'').slice(0,120)); }catch(e){}
+  });
+  if(changed){ try{ save(); }catch(e){} }
+  return changed;
+}
+function cancelReminder724(id){
+  var a=remList724();
+  for(var i=0;i<a.length;i++){ if(a[i].id===id){ a.splice(i,1); try{ save(); }catch(e){} return true; } }
+  return false;
+}
+function openRemList724(){
+  try{ var old=document.getElementById('remSheet724'); if(old) old.remove(); }catch(e){}
+  var items=remList724().filter(function(r){ return !r.done; });
+  var sh=document.createElement('div'); sh.id='remSheet724';
+  sh.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;justify-content:center';
+  var rows=items.length?items.map(function(r){
+    var nm=chatName724(r.cid);
+    return '<div style="display:flex;gap:8px;align-items:center;background:#f2f7fb;border-radius:10px;padding:10px 12px;margin-bottom:8px">'
+      +'<div style="flex:1;min-width:0"><div style="font-size:14.5px;word-break:break-word">'+esc(r.text||'')+'</div>'
+      +'<div style="font-size:12px;color:#456">💬 '+esc(nm)+' • ⏰ '+esc(new Date(r.at).toLocaleString(lang==='bn'?'bn-BD':'en-GB'))+'</div></div>'
+      +'<button data-remgo724="'+esc(r.id)+'" style="flex:0 0 auto;padding:8px 10px;border:1px solid #bcd8f0;border-radius:9px;background:#eef6ff;color:#0b5cad;font-weight:700;cursor:pointer">চ্যাট খুলুন</button>'
+      +'<button data-remdel724="'+esc(r.id)+'" style="flex:0 0 auto;padding:8px 10px;border:1px solid #e8b4b4;border-radius:9px;background:#fdeeee;color:#a33;font-weight:700;cursor:pointer">মুছুন</button></div>';
+  }).join(''):'<div style="font-size:14px;color:#456;padding:6px 2px">কোনো রিমাইন্ডার বসানো নেই। মেসেজে লম্বা চাপ দিয়ে ⏰ রিমাইন্ডার বসান।</div>';
+  sh.innerHTML='<div style="width:min(480px,94vw);margin:0 8px 12px;background:#fff;color:#123;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:16px">'
+    +'<div style="font-weight:800;font-size:15.5px">⏰ মেসেজ রিমাইন্ডার</div>'
+    +'<div style="font-size:12.5px;color:#456;margin:6px 0 12px">অ্যাপ খোলা থাকলেই রিমাইন্ডার আসবে; শুধু এই ডিভাইসে।</div>'
+    +rows
+    +'<button id="remClose724" style="margin-top:6px;width:100%;padding:10px;border:none;background:none;color:#005d8f;font-weight:700;cursor:pointer">বন্ধ করুন</button></div>';
+  document.body.appendChild(sh);
+  sh.querySelectorAll('[data-remdel724]').forEach(function(b){
+    b.onclick=function(){ cancelReminder724(b.dataset.remdel724); sh.remove(); openRemList724(); toast('⏰ রিমাইন্ডার মোছা হয়েছে'); };
+  });
+  sh.querySelectorAll('[data-remgo724]').forEach(function(b){
+    b.onclick=function(){ var r=null; remList724().forEach(function(x){ if(x.id===b.dataset.remgo724) r=x; }); sh.remove(); if(r) openReminderChat724(r); };
+  });
+  sh.querySelector('#remClose724').onclick=function(){ sh.remove(); };
+}
+function openReminderChat724(r){
+  try{ showPage('chats'); }catch(e){}
+  try{
+    if(r.cid.indexOf('grp:')===0) openGroup(r.cid.slice(4)); else openChat(r.cid);
+  }catch(e){ return; }
+  setTimeout(function(){
+    try{
+      var a=S.chats[r.cid]||[];
+      var ix=-1; a.forEach(function(m,i){ if(m.ts===r.ts) ix=i; });
+      if(ix<0) return;
+      var box=document.getElementById('msgs'); if(!box) return;
+      var nodes=box.querySelectorAll('.msg');
+      var el=nodes[ix]; if(!el) return;
+      if(el.scrollIntoView) el.scrollIntoView({block:'center'});
+      el.style.outline='2px solid #0b5cad'; el.style.outlineOffset='2px';
+      setTimeout(function(){ try{ el.style.outline=''; el.style.outlineOffset=''; }catch(e){} },2500);
+    }catch(e){}
+  },300);
+}
+function addRemListBtn724(){
+  try{
+    var bar=document.getElementById('extraTools'); if(!bar||document.getElementById('remListBtn724')) return;
+    var b=document.createElement('button'); b.className='mact'; b.id='remListBtn724'; b.textContent='⏰ রিমাইন্ডার';
+    b.onclick=function(){ openRemList724(); };
+    bar.appendChild(b);
+  }catch(e){}
+}
+function addRemindBtn724(cid,idx){
+  try{
+    var sh=document.getElementById('stkReactSheet51'); if(!sh) return;
+    if(document.getElementById('stkRRem724')) return;
+    var closeBtn=sh.querySelector('#stkRClose51'); if(!closeBtn) return;
+    var b=document.createElement('button'); b.className='btn-sm'; b.id='stkRRem724';
+    b.style.cssText='width:100%;margin-top:8px;text-align:left';
+    b.textContent='⏰ রিমাইন্ডার';
+    b.onclick=function(){ sh.remove(); openRemindPick724(cid,idx); };
+    closeBtn.parentNode.insertBefore(b,closeBtn);
+  }catch(e){}
+}
+try{
+  var __osrs724=openStkReactSheet51;
+  openStkReactSheet51=function(cid,idx){ __osrs724.apply(this,arguments); try{ addRemindBtn724(cid,idx); }catch(e){} };
+}catch(e){}
+try{
+  var __bet724=buildExtraTools;
+  buildExtraTools=function(){ var r=__bet724.apply(this,arguments); try{ addRemListBtn724(); }catch(e){} return r; };
+}catch(e){}
+
+/* ---------- init ---------- */
+try{ setInterval(checkReminders724,30000); }catch(e){}
+try{ buildReadOffCard724(); }catch(e){}
+try{ addHubPdfBtn724(); }catch(e){}
+try{ addRemListBtn724(); }catch(e){}
+try{ setTimeout(function(){ try{ buildReadOffCard724(); }catch(e){} try{ addHubPdfBtn724(); }catch(e){} try{ addRemListBtn724(); }catch(e){} },1500); }catch(e){}
+
+window.__v724={version:'7.24',
+  readOff:readOff724, setReadOff:setReadOff724, buildReadOffCard:buildReadOffCard724, syncReadOffCard:syncReadOffCard724,
+  msgBody:msgBody724, chatName:chatName724, buildChatPdfHtml:buildChatPdfHtml724, exportChatPdf:exportChatPdf724, addHubPdfBtn:addHubPdfBtn724,
+  remList:remList724, remTimeOptions:remTimeOptions724, addReminder:addReminder724, openRemindPick:openRemindPick724,
+  checkReminders:checkReminders724, cancelReminder:cancelReminder724, openRemList:openRemList724, openReminderChat:openReminderChat724, addRemListBtn:addRemListBtn724};
 })();
 </script>
 
