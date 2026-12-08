@@ -49,7 +49,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.50', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.51', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -76,9 +76,9 @@ function storedState(w) { try { return JSON.parse(w.localStorage.getItem('callch
   ck('onboard done', $('onboard').style.display === 'none');
   ck('v724 hooks exposed', !!w.__v724 && w.__v724.version === '7.24');
   ck('v723 hooks still intact', !!w.__v723 && w.__v723.version === '7.23');
-  ck('fallback web version bumped to 7.50', w.__v76 && w.__v76.WEB_VER === '7.50', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.50', w.__v77feat && w.__v77feat.WEB_VER === '7.50', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.50', !!(w.__v78reels && w.__v78reels.version === '7.50'));
+  ck('fallback web version bumped to 7.51', w.__v76 && w.__v76.WEB_VER === '7.51', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.51', w.__v77feat && w.__v77feat.WEB_VER === '7.51', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.51', !!(w.__v78reels && w.__v78reels.version === '7.51'));
   ck('WHATS_NEW77 mentions v7.24 features (source)', /WHATS_NEW77='[^']*পড়ার রসিদ বন্ধ[^']*PDF রপ্তানি[^']*মেসেজ রিমাইন্ডার/.test(html));
 
   // sheetChoice62 stub: resolves window.__sheetPick724 (set per test)

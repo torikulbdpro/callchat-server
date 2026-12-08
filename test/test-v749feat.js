@@ -1,4 +1,4 @@
-/* v7.50 checks (NEXT_VERSION_SCOPE IB-209 + IB-210 — লুপ লাইন):
+/* v7.51 checks (NEXT_VERSION_SCOPE IB-209 + IB-210 — লুপ লাইন):
  *  IB-209: স্ট্যাটাসের ছবিতে স্টিকার/ইমোজি — বিল্ট-ইন ১২টি ইমোজি
  *         স্টিকার, সর্বোচ্চ ৪টি, ক্যানভাসে ছবিতেই বসে যায় (পরে সরানো
  *         যায় না) — ছবি দেওয়ার সময় (v747-র লেখার শিটে স্টিকার সারি)
@@ -64,7 +64,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.50', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.51', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -139,9 +139,9 @@ function makeDom() {
   ck('v748 hooks still intact', !!w.__v748 && w.__v748.version === '7.48');
   ck('v747 hooks still intact', !!w.__v747 && w.__v747.version === '7.47');
   ck('v746 hooks still intact', !!w.__v746 && w.__v746.version === '7.46');
-  ck('fallback web version bumped to 7.50', w.__v76 && w.__v76.WEB_VER === '7.50', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.50', w.__v77feat && w.__v77feat.WEB_VER === '7.50', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.50', !!(w.__v78reels && w.__v78reels.version === '7.50'));
+  ck('fallback web version bumped to 7.51', w.__v76 && w.__v76.WEB_VER === '7.51', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.51', w.__v77feat && w.__v77feat.WEB_VER === '7.51', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.51', !!(w.__v78reels && w.__v78reels.version === '7.51'));
   ck('WHATS_NEW77 mentions stickers + hidden status', html.indexOf('স্টিকার/ইমোজি বসানো যাবে') >= 0 && html.indexOf('লুকানো স্ট্যাটাস') >= 0);
   ck('IB-209: sticker set is 12 built-in emoji', Array.isArray(w.__v749.stickers) && w.__v749.stickers.length === 12 && w.__v749.maxStickers === 4);
 
