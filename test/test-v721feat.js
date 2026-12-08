@@ -47,7 +47,7 @@ function makeDom(opts) {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.54', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.55', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -71,9 +71,9 @@ function makeDom(opts) {
   $('nameInput').value = 'টেস্ট'; $('userInput').value = '@Test_User1'; $('phoneInput').value = '01712345678'; $('startBtn').click(); await sleep(400);
   ck('onboard done', $('onboard').style.display === 'none');
   ck('v721 hooks exposed', !!w.__v721 && w.__v721.version === '7.21');
-  ck('fallback web version bumped to 7.54', w.__v76 && w.__v76.WEB_VER === '7.54', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.54', w.__v77feat && w.__v77feat.WEB_VER === '7.54', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.54', !!(w.__v78reels && w.__v78reels.version === '7.54'));
+  ck('fallback web version bumped to 7.55', w.__v76 && w.__v76.WEB_VER === '7.55', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.55', w.__v77feat && w.__v77feat.WEB_VER === '7.55', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.55', !!(w.__v78reels && w.__v78reels.version === '7.55'));
   ck('v720 hooks still intact', !!w.__v720 && w.__v720.version === '7.20');
   ck('v719 hooks still intact', !!w.__v719 && w.__v719.version === '7.19');
   ck('WHATS_NEW77 mentions v7.21 features (source)', /WHATS_NEW77='[^']*নোটিফিকেশন শব্দ[^']*ছবিতে ক্যাপশন[^']*চ্যাট নীরব/.test(html));

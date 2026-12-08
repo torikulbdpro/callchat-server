@@ -1,6 +1,6 @@
-/* v7.54 checks (NEXT_VERSION_SCOPE IB-195 + IB-196 — লুপ লাইন):
+/* v7.55 checks (NEXT_VERSION_SCOPE IB-195 + IB-196 — লুপ লাইন):
  *  IB-195: কল শেষে সারাংশে বাড়তি তথ্য — v64-র showSummary64-এ নাম +
- *         স্থায়িত্ব + মানের রেটিং আগেই ছিল; v7.54-এ: ধরন (ভয়েস/ভিডিও),
+ *         স্থায়িত্ব + মানের রেটিং আগেই ছিল; v7.55-এ: ধরন (ভয়েস/ভিডিও),
  *         দিক (আউটগোয়িং/ইনকামিং/মিসড), শুরুর + শেষের সময়, আনুমানিক
  *         ডেটা (v67-র sumData67 থাকলে ডুপ্লিকেট নয়) + মিসড কলের সারাংশ
  *         (declineIncoming-এ কোনো শিট আসত না)।
@@ -65,7 +65,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.54', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.55', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       /* Fake AudioContext: analyser data driven by w.__micVal748 so the
@@ -144,9 +144,9 @@ function makeDom() {
   ck('v745 hooks still intact', !!w.__v745 && w.__v745.version === '7.45');
   ck('v744 hooks still intact', !!w.__v744 && w.__v744.version === '7.44');
   ck('v743 hooks still intact', !!w.__v743 && w.__v743.version === '7.43');
-  ck('fallback web version bumped to 7.54', w.__v76 && w.__v76.WEB_VER === '7.54', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.54', w.__v77feat && w.__v77feat.WEB_VER === '7.54', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.54', !!(w.__v78reels && w.__v78reels.version === '7.54'));
+  ck('fallback web version bumped to 7.55', w.__v76 && w.__v76.WEB_VER === '7.55', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.55', w.__v77feat && w.__v77feat.WEB_VER === '7.55', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.55', !!(w.__v78reels && w.__v78reels.version === '7.55'));
   ck('WHATS_NEW77 mentions IB-195 + IB-196', html.indexOf('শুরুর/শেষের সময়') >= 0 && html.indexOf('মাইকের মাত্রা মিটার') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
@@ -204,7 +204,11 @@ function makeDom() {
   ck('IB-196: startMicMeter creates the meter', w.__v748.startMicMeter() === true && !!$('micMeter748') && w.__v748.getMicState().on === true);
   ck('IB-196: meter carries honest no-record text', $('micMeter748').textContent.indexOf('কিছু রেকর্ড বা পাঠানো হয় না') >= 0);
   /* demo call: no localStream -> honest label (call screen must be open —
-     micTick748 stops the meter when the call screen is closed) */
+     micTick748 stops the meter when the call screen is closed).
+     NOTE (v755 fix): the IB-38 supervisor (v7.9) ends the call screen
+     every 2s when callCtx is null, so a direct openCallScreen without a
+     callCtx is flaky — set a callCtx first (endCallUI clears it). */
+  w.eval("callCtx={kind:'single',title:'বন্ধু এ',video:false,peers:{}};");
   w.eval("openCallScreen('বন্ধু এ',false);"); await sleep(100);
   w.eval("localStream=null;");
   w.__v748.micTick();
