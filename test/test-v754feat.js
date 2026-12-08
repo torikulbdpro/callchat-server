@@ -1,9 +1,9 @@
-/* v7.56 checks (NEXT_VERSION_SCOPE IB-225 + IB-265 — লুপ লাইন):
+/* v7.57 checks (NEXT_VERSION_SCOPE IB-225 + IB-265 — লুপ লাইন):
  *  স্কোপ সংশোধন: IB-261 গ্রুপে ভোট/জরিপ আগেই আছে (v3.5/v56 পোল
  *         গ্রুপে চলে); IB-262 গ্রুপ কলে হাত তোলা আগেই আছে (v64
  *         ccHand64/toggleHand64 + 'hand' সিগন্যাল); IB-263 ডেটা
  *         রিপোর্টও আগেই আছে সারাংশে (data66/openDataUsage66)।
- *         তাই v7.56-এ IB-225 + IB-265।
+ *         তাই v7.57-এ IB-225 + IB-265।
  *  IB-225: স্প্যাম রিপোর্ট — চ্যাটের 🚩 বোতামে কারণ বেছে রিপোর্ট,
  *         চাইলে একই সাথে ব্লক; রিপোর্ট শুধু এই ডিভাইসের তালিকায়
  *         জমে (সার্ভারে যায় না); সেটিংসের কার্ড থেকে তালিকা দেখা,
@@ -71,7 +71,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.56', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.57', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -148,9 +148,9 @@ function makeDom() {
   ck('v748 hooks still intact', !!w.__v748 && w.__v748.version === '7.48');
   ck('v747 hooks still intact', !!w.__v747 && w.__v747.version === '7.47');
   ck('v752 hooks still intact', !!w.__v752 && w.__v752.version === '7.52');
-  ck('fallback web version bumped to 7.56', w.__v76 && w.__v76.WEB_VER === '7.56', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.56', w.__v77feat && w.__v77feat.WEB_VER === '7.56', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.56', !!(w.__v78reels && w.__v78reels.version === '7.56'));
+  ck('fallback web version bumped to 7.57', w.__v76 && w.__v76.WEB_VER === '7.57', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.57', w.__v77feat && w.__v77feat.WEB_VER === '7.57', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.57', !!(w.__v78reels && w.__v78reels.version === '7.57'));
   ck('v753 hooks still intact at load', !!w.__v753 && w.__v753.version === '7.53');
   ck('v754 hooks exposed at load', !!w.__v754 && w.__v754.version === '7.54');
   ck('WHATS_NEW77 mentions spam report + birthday countdown', html.indexOf('স্প্যাম রিপোর্ট') >= 0 && html.indexOf('জন্মদিনের কাউন্টডাউন') >= 0);

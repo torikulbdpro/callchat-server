@@ -1,11 +1,11 @@
-/* v7.56 checks (NEXT_VERSION_SCOPE IB-193 + IB-194 — লুপ লাইন):
+/* v7.57 checks (NEXT_VERSION_SCOPE IB-193 + IB-194 — লুপ লাইন):
  *  IB-193: কন্টাক্টে নিজের নোট — note43 (নিজের ২৪ ঘণ্টার নোট) ও
  *         selfnote (নিজেকে মেসেজ) আলাদা জিনিস; কন্টাক্ট-প্রতি নোট
- *         ছিল না। v7.56-এ: চ্যাট হেডের 📝 বোতাম বা কন্ট্যাক্ট
+ *         ছিল না। v7.57-এ: চ্যাট হেডের 📝 বোতাম বা কন্ট্যাক্ট
  *         তালিকার 📝 বোতামে নোট লেখা/দেখা/মোছা যায় (২০০ অক্ষর),
  *         S.contactNotes747-এ জমে — শুধু এই ডিভাইসে।
  *  IB-194: স্ট্যাটাসের ছবিতে লেখা — IB-62-এর ছবি স্ট্যাটাসে লেখা
- *         বসানো যেত না (ছবি মেসেজের ক্যাপশন আলাদা)। v7.56-এ:
+ *         বসানো যেত না (ছবি মেসেজের ক্যাপশন আলাদা)। v7.57-এ:
  *         ছবি বাছলে লেখার শিট আসে; লেখা ক্যানভাসে ছবিতেই জমে
  *         যায়, তারপর স্ট্যাটাস পোস্ট হয় (overlay747 মেটাডেটাসহ)।
  *  রিগ্রেশন: v746 ফন্ট/শেষ-দেখা + v745 কল অপেক্ষা + v744 + v743
@@ -65,7 +65,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.56', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.57', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -145,9 +145,9 @@ function makeDom() {
   ck('v745 hooks still intact', !!w.__v745 && w.__v745.version === '7.45');
   ck('v744 hooks still intact', !!w.__v744 && w.__v744.version === '7.44');
   ck('v743 hooks still intact', !!w.__v743 && w.__v743.version === '7.43');
-  ck('fallback web version bumped to 7.56', w.__v76 && w.__v76.WEB_VER === '7.56', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.56', w.__v77feat && w.__v77feat.WEB_VER === '7.56', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.56', !!(w.__v78reels && w.__v78reels.version === '7.56'));
+  ck('fallback web version bumped to 7.57', w.__v76 && w.__v76.WEB_VER === '7.57', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.57', w.__v77feat && w.__v77feat.WEB_VER === '7.57', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.57', !!(w.__v78reels && w.__v78reels.version === '7.57'));
   ck('WHATS_NEW77 mentions IB-193 + IB-194', html.indexOf('নিজের নোট লেখা যাবে') >= 0 && html.indexOf('ছবিতে লেখা বসানো যাবে') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
