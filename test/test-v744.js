@@ -1,8 +1,8 @@
 'use strict';
 /*
- * Call All server - v7.45 tests: version bump only (IB-187/190 are
+ * Call All server - v7.46 tests: version bump only (IB-187/190 are
  * client-side; no new server endpoint in this version). Verifies that
- * health/config report version 7.45 and that register/login still work
+ * health/config report version 7.46 and that register/login still work
  * on the bumped server.
  * Run: node test/test-v744.js
  */
@@ -38,10 +38,10 @@ async function api(method, p, body, token) {
   await new Promise(r => server.listen(PORT, r));
   try {
     const cfg = await api('GET', '/api/config');
-    ck('config: version 7.45', cfg.body.version === '7.45', JSON.stringify(cfg.body.version));
+    ck('config: version 7.46', cfg.body.version === '7.46', JSON.stringify(cfg.body.version));
     ck('config: apkLatest still 1.9', cfg.body.apkLatest === '1.9', JSON.stringify(cfg.body.apkLatest));
     const health = await api('GET', '/api/health');
-    ck('health: version 7.45', health.body.version === '7.45', JSON.stringify(health.body.version));
+    ck('health: version 7.46', health.body.version === '7.46', JSON.stringify(health.body.version));
     ck('health: ok', health.body.ok === true);
 
     const reg = await api('POST', '/api/register', { name: 'A Test', identifier: '@a744test', password: 'secret123' });
