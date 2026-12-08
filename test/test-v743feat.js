@@ -1,4 +1,4 @@
-/* v7.44 checks (NEXT_VERSION_SCOPE IB-168 + IB-184 + IB-186 — লুপ লাইন):
+/* v7.45 checks (NEXT_VERSION_SCOPE IB-168 + IB-184 + IB-186 — লুপ লাইন):
  *  IB-168: স্ট্যাটাসে গান/সুর — ৫টি বিল্ট-ইন WebAudio সুর; স্ট্যাটাস
  *         পোস্টে সুর বসে (S.statuses[0].music); স্ট্যাটাস দেখার সময়
  *         🎵 চিপ + ▶ শুনুন বোতাম; ভুল id-তে বাজে না।
@@ -45,7 +45,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.44', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.45', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -99,10 +99,10 @@ function makeDom() {
   ck('v735 hooks still intact', !!w.__v735 && w.__v735.version === '7.35');
   ck('v734 hooks still intact', !!w.__v734 && w.__v734.version === '7.34');
   ck('v733 hooks still intact', !!w.__v733 && w.__v733.version === '7.33');
-  ck('fallback web version bumped to 7.44', w.__v76 && w.__v76.WEB_VER === '7.44', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.44', w.__v77feat && w.__v77feat.WEB_VER === '7.44', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.44', !!(w.__v78reels && w.__v78reels.version === '7.44'));
-  ck('WHATS_NEW77 mentions v7.44 features (source)', html.indexOf('স্ট্যাটাসে সুর') >= 0 && html.indexOf('পেছন ঝাপসা') >= 0 && html.indexOf('মোটা অক্ষরে') >= 0 && html.indexOf('ফোকাস সময়সূচি') >= 0);
+  ck('fallback web version bumped to 7.45', w.__v76 && w.__v76.WEB_VER === '7.45', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.45', w.__v77feat && w.__v77feat.WEB_VER === '7.45', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.45', !!(w.__v78reels && w.__v78reels.version === '7.45'));
+  ck('WHATS_NEW77 mentions v7.45 features (source)', html.indexOf('স্ট্যাটাসে সুর') >= 0 && html.indexOf('পেছন ঝাপসা') >= 0 && html.indexOf('মোটা অক্ষরে') >= 0 && html.indexOf('ফোকাস সময়সূচি') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
   w.eval("upsertContact({key:'u:peerB',name:'বন্ধু বি',username:'peerB',phone:'01722222222',real:true});");
