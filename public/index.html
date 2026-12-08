@@ -1019,7 +1019,8 @@ async function startGroupCall(g,video){
 function onGroupInvite(d){
   if(callCtx){ return; }
   incomingCtx={kind:'group',room:d.room,gid:d.gid,gname:d.gname,video:!!d.video,members:d.members,from:d.from};
-  document.getElementById('incAv').outerHTML=`<div class="av" id="incAv" style="width:100px;height:100px;font-size:38px;background:${colorFor(d.gid)}">👨‍👩‍👧‍👦</div>`;
+  var _gp739=(window.__v739&&window.__v739.grpPhoto)?window.__v739.grpPhoto(d.gid):null;
+  document.getElementById('incAv').outerHTML=`<div class="av" id="incAv" style="width:100px;height:100px;font-size:38px;background:${colorFor(d.gid)}">${_gp739?`<img src="${_gp739}" alt="">`:'👨‍👩‍👧‍👦'}</div>`;
   document.getElementById('incName').textContent=d.gname;
   document.getElementById('incType').textContent=t('groupCall')+' • '+(d.video?t('videoCall'):t('voiceCall'))+' • '+t('incomingCall');
   document.getElementById('incoming').classList.add('open'); startRing();
@@ -1112,7 +1113,7 @@ function renderChatList(){
   let h='';
   if(!entries.length&&!demoExtra.length) h=`<div class="empty"><span class="big">💬</span>${t('noChats')}<br>${t('noChatsSub')}</div>`;
   h+=entries.map(e=>{ const lm=lastMsg(e.id); const un=S.unread[e.id]||0;
-    if(e.type==='group') return `<button class="row" data-group="${e.g.id}"><div class="av" style="width:52px;height:52px;font-size:21px;background:${colorFor(e.g.id)}">👨‍👩‍👧‍👦</div><div class="mid"><div class="nm">${esc(e.g.name)} <span class="tag grp">${t('grp')}</span></div><div class="sub">${esc(msgPreview(lm))||e.g.members.length+' '+t('members')}</div></div><div><div class="tm">${lm?fmtDay(lm.ts):''}</div>${un?`<span class="unread">${un}</span>`:''}</div></button>`;
+    if(e.type==='group') return `<button class="row" data-group="${e.g.id}">${(typeof grpAvCell739==='function'?grpAvCell739(e.g,52,21):'<div class="av" style="width:52px;height:52px;font-size:21px;background:'+colorFor(e.g.id)+'">👨‍👩‍👧‍👦</div>')}<div class="mid"><div class="nm">${esc(e.g.name)} <span class="tag grp">${t('grp')}</span></div><div class="sub">${esc(msgPreview(lm))||e.g.members.length+' '+t('members')}</div></div><div><div class="tm">${lm?fmtDay(lm.ts):''}</div>${un?`<span class="unread">${un}</span>`:''}</div></button>`;
     const c=e.c; return `<button class="row" data-open="${c.key}">${avHTML(c,52)}<div class="mid"><div class="nm">${esc(c.name)} <span class="tag ${c.demo?'':'real'}">${c.demo?t('demo'):t('real')}</span></div><div class="sub">${esc(msgPreview(lm))}</div></div><div><div class="tm">${lm?fmtDay(lm.ts):''}</div>${un?`<span class="unread">${un}</span>`:''}</div></button>`; }).join('');
   if(demoExtra.length&&!q) h+=`<div style="padding:12px 16px 2px;color:var(--mut);font-size:12.5px;font-weight:700">${lang==='bn'?'ডেমো বন্ধু — টেস্ট করতে কথা বলুন':'DEMO FRIENDS'}</div>`+demoExtra.map(c=>`<button class="row" data-open="${c.key}">${avHTML(c,52)}<div class="mid"><div class="nm">${esc(c.name)} <span class="tag">${t('demo')}</span></div><div class="sub">${c.online?t('online'):t('offline')}</div></div></button>`).join('');
   el.innerHTML=h;
@@ -1123,7 +1124,7 @@ function renderContacts(){
   const el=document.getElementById('contactList'); const all=allContacts();
   el.innerHTML=(S.contacts.length?'':`<div class="empty"><span class="big">👥</span>${t('noContacts')}</div>`)+
    all.map(c=>`<div class="row" style="cursor:default">${avHTML(c,50)}<div class="mid"><div class="nm">${esc(c.name)} <span class="tag ${c.demo?'':'real'}">${c.demo?t('demo'):t('real')}</span></div><div class="sub">${c.demo?'DEMO':esc(c.username?'@'+c.username:(c.phone?c.phone:c.ccid||c.key))} • ${c.online?t('online'):t('offline')}</div></div><button class="icobtn" data-chat="${c.key}">💬</button><button class="icobtn" data-vcall="${c.key}">📞</button><button class="icobtn vid" data-vidcall="${c.key}">📹</button></div>`).join('')+
-   (S.groups.length?`<div style="padding:14px 16px 2px;color:var(--mut);font-size:12.5px;font-weight:700">${t('grp')}</div>`+S.groups.map(g=>`<div class="row" data-group="${g.id}"><div class="av" style="width:50px;height:50px;font-size:20px;background:${colorFor(g.id)}">👨‍👩‍👧‍👦</div><div class="mid"><div class="nm">${esc(g.name)}</div><div class="sub">${g.members.length} ${t('members')}</div></div></div>`).join(''):'');
+   (S.groups.length?`<div style="padding:14px 16px 2px;color:var(--mut);font-size:12.5px;font-weight:700">${t('grp')}</div>`+S.groups.map(g=>`<div class="row" data-group="${g.id}">${(typeof grpAvCell739==='function'?grpAvCell739(g,50,20):'<div class="av" style="width:50px;height:50px;font-size:20px;background:'+colorFor(g.id)+'">👨‍👩‍👧‍👦</div>')}<div class="mid"><div class="nm">${esc(g.name)}</div><div class="sub">${g.members.length} ${t('members')}</div></div></div>`).join(''):'');
   el.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.chat));
   el.querySelectorAll('[data-vcall]').forEach(b=>b.onclick=()=>startCall(b.dataset.vcall,false));
   el.querySelectorAll('[data-vidcall]').forEach(b=>b.onclick=()=>startCall(b.dataset.vidcall,true));
@@ -1169,11 +1170,11 @@ function openChat(key){
 function openGroup(gidv){
   const g=groupById(gidv); if(!g) return;
   activeGroup=g; activeChat=null; const cid=groupChatId(g); S.unread[cid]=0; save(); renderBadge(); renderChatList();
-  setChatHead(g.name, g.members.length+' '+t('members')+' • '+g.members.map(m=>m.name).join(', '), colorFor(g.id), '👨‍👩‍👧‍👦', true);
+  setChatHead(g.name, g.members.length+' '+t('members')+' • '+g.members.map(m=>m.name).join(', '), colorFor(g.id), '👨‍👩‍👧‍👦', true, (window.__v739&&window.__v739.grpPhoto)?window.__v739.grpPhoto(g.id):null);
   document.getElementById('chatWin').classList.add('open'); renderMsgs();
 }
-function setChatHead(name, sub, color, ini, online){
-  document.getElementById('chAv').outerHTML=`<div class="av" id="chAv" style="width:43px;height:43px;font-size:16px;background:${color}">${esc(ini)}<span class="dot ${online?'on':''}"></span></div>`;
+function setChatHead(name, sub, color, ini, online, photo){
+  document.getElementById('chAv').outerHTML=`<div class="av" id="chAv" style="width:43px;height:43px;font-size:16px;background:${color}">${photo?`<img src="${photo}" alt="">`:esc(ini)}<span class="dot ${online?'on':''}"></span></div>`;
   document.getElementById('chName').textContent=name; document.getElementById('chStatus').textContent=sub;
 }
 function currentChatId(){ return activeGroup?groupChatId(activeGroup):activeChat; }
@@ -1892,7 +1893,7 @@ function bindSearchMore(){
   document.getElementById('globalQ').addEventListener('input',e=>{ const q=e.target.value.trim().toLowerCase(); const box=document.getElementById('searchResults'); if(!q){ box.innerHTML=''; return; }
     let h='';
     allContacts().filter(c=>c.name.toLowerCase().includes(q)).forEach(c=>{ h+=`<button class="row" data-schat="${c.key}">${avHTML(c,44)}<div class="mid"><div class="nm">${esc(c.name)}</div><div class="sub">মানুষ</div></div></button>`; });
-    S.groups.filter(g=>g.name.toLowerCase().includes(q)).forEach(g=>{ h+=`<button class="row" data-sgrp="${g.id}"><div class="av" style="width:44px;height:44px;background:${colorFor(g.id)}">👨‍👩‍👧‍👦</div><div class="mid"><div class="nm">${esc(g.name)}</div><div class="sub">গ্রুপ</div></div></button>`; });
+    S.groups.filter(g=>g.name.toLowerCase().includes(q)).forEach(g=>{ h+=`<button class="row" data-sgrp="${g.id}">${(typeof grpAvCell739==='function'?grpAvCell739(g,44,17):'<div class="av" style="width:44px;height:44px;background:'+colorFor(g.id)+'">👨‍👩‍👧‍👦</div>')}<div class="mid"><div class="nm">${esc(g.name)}</div><div class="sub">গ্রুপ</div></div></button>`; });
     let msgCount=0;
     Object.keys(S.chats).forEach(cid=>{ if(msgCount>=15) return; (S.chats[cid]||[]).forEach(m=>{ if(msgCount<15&&m.kind==='text'&&m.text.toLowerCase().includes(q)){ const isG=cid.startsWith('grp:'); const g=isG?groupById(cid.slice(4)):null; const c=isG?null:contactByKey(cid); h+=`<button class="row" data-smsg="${cid}"><div class="mid"><div class="nm" style="font-size:14px">${esc(isG?(g?g.name:'গ্রুপ'):(c?c.name:cid))}</div><div class="sub">${esc(m.text.slice(0,60))}</div></div></button>`; msgCount++; } }); });
     S.products.filter(p=>p.name.toLowerCase().includes(q)).forEach(p=>{ h+=`<button class="row" data-sprod="1"><div class="mid"><div class="nm" style="font-size:14px">🛍️ ${esc(p.name)}</div><div class="sub">প্রোডাক্ট • ৳${p.price||'—'}</div></div></button>`; });
@@ -6333,7 +6334,7 @@ function syncGrpInfoBtn59(){
   }catch(e){}
 }
 var __sch59=setChatHead;
-setChatHead=function(name,sub,color,ini,online){ __sch59(name,sub,color,ini,online); try{ syncGrpInfoBtn59(); }catch(e){} };
+setChatHead=function(name,sub,color,ini,online,photo){ __sch59(name,sub,color,ini,online,photo); try{ syncGrpInfoBtn59(); }catch(e){} };
 function buildGrpInfoModal59(){
   if(document.getElementById('grpInfoModal59')) return;
   var m=document.createElement('div'); m.className='modal'; m.id='grpInfoModal59';
@@ -18902,7 +18903,7 @@ window.addEventListener('beforeunload',hygiene77);
 window.addEventListener('pageshow',function(ev){ if(ev&&ev.persisted&&!sessionGate77){ try{ initPeers(true); }catch(e){} } });
 
 /* ================= update banner: config-driven latest, tuple compare ================= */
-var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে; শেয়ার করা মিডিয়া গ্যালারি — চ্যাটের সব ছবি এক জায়গায় দেখা ও ডাউনলোড; কল লগে শুধু মিসড কল — সংখ্যাসহ ফিল্টার, পছন্দ মনে থাকবে, মিসড মুছুন; ভিডিও স্ট্যাটাস — ২৪ ঘণ্টার ছোট ভিডিও স্ট্যাটাস (এই ডিভাইসে, সর্বোচ্চ ২MB); প্রতি চ্যাটে আলাদা নোটিফিকেশন শব্দ — ডিফল্ট/ঘণ্টা/পাখির ডাক/নরম (বিল্ট-ইন সুর, শুধু এই অ্যাপের ভেতরে); ছবিতে ক্যাপশন — ছবি পাঠানোর আগে লেখা যোগ করা যাবে (সর্বোচ্চ ২০০ অক্ষর, ছবির নিচে দেখাবে); চ্যাট নীরব — নীরব চ্যাটের মেসেজে শব্দ/ব্যাজ হবে না; একসাথে একাধিক ছবি — ক্যাপশনসহ পাঠানো যাবে (প্রথম ছবিতে ক্যাপশন), গ্রুপেও ছবি যাবে; প্রোফাইলে “আমার সম্পর্কে” বায়ো — প্রোফাইল পেজে দেখাবে ও বদলানো যাবে; অফলাইন কিউ এখন সব মেসেজের — ছবি ও ভয়েস মেসেজও অফলাইনে জমে নেট এলে অটো যাবে, ⏳ বোতামে কিউ দেখা ও হাতে পাঠানো যাবে; স্ট্যাটাসে লিংক — ২৪ ঘণ্টার লিংক স্ট্যাটাস, চাপ দিলে নতুন ট্যাবে খুলবে (এই ডিভাইসে); কন্ট্যাক্ট কার্ড এখন গ্রুপেও পাঠানো যাবে — পাওয়া কার্ডে চাপ দিলে চ্যাট খুলবে বা অ্যাড হবে; ভয়েস মেসেজে তরঙ্গরূপ — শোনা অংশ রঙিন হবে, তরঙ্গে চাপ দিলে সেখান থেকে শোনা যাবে, ভয়েস স্ট্যাটাসেও তরঙ্গরূপসহ শোনা যাবে; পড়ার রসিদ বন্ধের সুইচ — বন্ধ করলে নিজের পড়ার খবর যাবে না, নিজেও অন্যেরটা দেখবে না; চ্যাট PDF রপ্তানি — প্রিন্ট উইন্ডো থেকে Save as PDF বেছে নিলেই PDF হবে; মেসেজ রিমাইন্ডার — ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টা, অ্যাপ খোলা থাকলে আসবে, শুধু এই ডিভাইসে; চ্যাটে দ্রুত উত্তর — ⚡ চাপ দিলেই আগে-থেকে-লেখা জবাব পাঠানো যাবে, নিজের জবাবও যোগ করা যাবে; ইনকামিং কলের রিংটোন বদলানো যাবে — সেটিংসে বেছে নিন, শুধু এই অ্যাপের ভেতরে বাজবে, ফোনের রিংটোন বদলাবে না; চ্যাটে ডুডল আঁকা — অ্যাটাচ থেকে ✏️ ডুডল, এঁকে ছবি হিসেবে পাঠানো যাবে (সর্বোচ্চ ৬০০KB); চ্যাটে তারিখে জাম্প — 📅 চাপ দিলে যেকোনো তারিখের মেসেজে যাওয়া যাবে; ভয়েস শুনে পাঠানো — রেকর্ডের পর শুনে তারপর পাঠান; স্ট্যাটাসে লেখার রং ও স্টাইল — রং ও বড়/মোটা লেখা বেছে নেওয়া যাবে; নিজের স্ট্যাটাস মোছা যাবে (স্ট্যাটাস দেখার সময় 🗑️ মুছুন); কল লগ রপ্তানি — TXT/CSV ফাইলে নামানো যাবে (শুধু এই ডিভাইসের লগ); চ্যাটের লেখার আকার — ছোট/মাঝারি/বড়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে); স্ট্যাটাস সংরক্ষণ — নিজের স্ট্যাটাস (লেখা/ছবি/ভিডিও/ভয়েস/লিংক) ফোনে নামানো যাবে, বন্ধুর লেখা স্ট্যাটাসও; স্ট্যাটাসে উত্তর — বন্ধুর স্ট্যাটাস দেখে সরাসরি উত্তর পাঠানো যাবে (উদ্ধৃতিসহ); বন্ধু অনলাইনে এলে জানানো — সেটিংসে বেছে রাখলে অনলাইনে এলে জানিয়ে দেবে (শুধু অ্যাপ খোলা থাকলে); গ্রুপ কলে সদস্যকে ডাকা যাবে (শুধু অনলাইনে থাকা সদস্য, ৩০ সেকেন্ডে একবার — জোর করে যোগ করানো যায় না); কল লগে নাম/নম্বর লিখে খোঁজা যাবে (শুধু এই ডিভাইসের লগ); চ্যাট তালিকার ওপরে এখন অনলাইনে থাকা বন্ধুদের সারি (চাপ দিলে চ্যাট খুলবে, 📞 চাপ দিলে কল যাবে); মিডিয়া অটো-ডাউনলোড — চ্যাটে আসা ছবি সবসময় / শুধু Wi-Fi-তে / কখনো নয়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে; Wi-Fi শনাক্তকরণ সব ডিভাইসে নাও মিলতে পারে); মিসড কলের রিমাইন্ডার — মিসড কলের সারি থেকে ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টায় মনে করিয়ে দেওয়া যাবে, অ্যাপ খোলা থাকলে আসবে (শুধু এই ডিভাইসে); কলে থাকা অবস্থায় মেসেজ পাঠানো যাবে (কল চলবে, মেসেজ চ্যাটে জমা হবে); গ্রুপে যোগ দিতে অ্যাডমিনের অনুমোদন — চালু থাকলে লিংক দিয়ে সরাসরি ঢোকা যাবে না, অ্যাডমিন অনুমোদন দিলে তবেই যোগ হবে; চ্যাট খুললে প্রথম অপঠিত মেসেজে যাওয়া যাবে (\u201cআপনি এখানে ছিলেন\u201d চিহ্নসহ); নিজের \u201cটাইপ করছে\u2026\u201d লুকানো যাবে সেটিংস থেকে (বন্ধুর টাইপিং আগের মতোই দেখা যাবে); খোলা চ্যাট থেকে সরাসরি TXT রপ্তানি — চ্যাটের 📤 বোতামে চাপ দিলেই TXT ফাইল নামবে (শুধু এই ডিভাইসের মেসেজ); অটো জবাব — ব্যস্ত থাকলে নিজে থেকে জবাব দেবে, সেটিংসে চালু করে নিজের বার্তা লেখা যাবে (শুধু ১–১ চ্যাটে, একই বন্ধুকে ৫ মিনিটে একবারের বেশি নয়); উদ্ধৃতিতে চাপ দিলে মূল মেসেজে যাওয়া যাবে (মূল মেসেজ না থাকলে জানিয়ে দেবে); চ্যাট তালিকায় এক চাপে সব চ্যাট পড়া হয়েছে হিসেবে চিহ্নিত করা যাবে (শুধু এই ডিভাইসের গণনা); চ্যাটের ছবিতে চাপ দিলে বড় করে দেখা যাবে (ডাউনলোডও করা যাবে); নিজের স্ট্যাটাসের নিচে আর কতক্ষণ থাকবে দেখা যাবে (২৪ ঘণ্টার হিসাব); গ্রুপে কে টাইপ করছে দেখা যাবে (গ্রুপ খোলা থাকলে, দুজনেই অনলাইনে থাকলে); গ্রুপে নিজের মেসেজ কে পড়েছে দেখা যাবে (নতুন সংস্করণের অনলাইন সদস্য); মেসেজে _বাঁকা_ লিখলে বাঁকা দেখাবে (আগে **মোটা** / *বাঁকা* ছিল, আন্ডারস্কোর-ইটালিক নতুন — শুধু এই ডিভাইসের দেখা); প্রোফাইলের ছবি ও চ্যাট হেডের ছবিতে চাপ দিলে বড় করে দেখা যাবে (ছবি না থাকলে নামের অক্ষর বড় বৃত্তে দেখাবে); প্রতি বন্ধুর জন্য আলাদা কলের রিংটোন — চ্যাটের 🔔 বোতামে বেছে নিন (শুধু এই ডিভাইসে, ফোনের রিংটোন বদলাবে না); না বাছলে সেটিংসের গ্লোবাল রিংটোন বাজবে';
+var WHATS_NEW77='Reels এখন আসল ভিডিওর ফিড — আপনার আপলোড সবার কাছে যাবে; সিম থেকে নম্বর যোগ ও সিম-মিল যাচাই, ডাকনাম, ভয়েস মেসেজ লেখায় রূপান্তর, কলে নেট দুর্বল হলে অডিও-অনলি প্রস্তাব, ভয়েস মেসেজে শুনেছি টিক, মিউট থাকলে কথা বলার সতর্কবার্তা; ছবি পাঠানোর আগে আসল ও পাঠানো সাইজ দেখা যাবে; গ্রুপ কলে কে কথা বলছে হাইলাইট; কল লগে সব/মিসড/ভয়েস/ভিডিও ফিল্টার; গ্রুপ কলে সবাই চলে গেলে কল নিজে শেষ হবে; গ্রুপে নতুন সদস্য এলে অ্যাডমিনের স্বাগত বার্তা; গ্রুপ কলে শুধু-শোনা মোড; কল শেষে মানের প্রতিক্রিয়া (শুধু ডিভাইসে সেভ); চ্যাট তালিকার উপরে প্রিয়জন পিন + এক ট্যাপে কল; ভয়েস মেসেজ ব্যাকগ্রাউন্ডে শোনা যাবে; কলে লাইভ ডেটা খরচ মিটার; শেষ দেখা/অনলাইন গোপনীয়তা (সবাই/শুধু কন্টাক্ট/কেউ না — "কেউ না" করলে নিজেও অন্যের শেষ দেখা দেখবে না); যেকোনো মেসেজে কোট-রিপ্লাই (উত্তর দিন); কল লগের প্রতিটি সারি থেকে এক ট্যাপে ফেরত কল; চ্যাটের ভেতরে মেসেজ খোঁজা (🔍); লম্বা চাপে টেক্সট মেসেজ কপি; সেটিংস থেকে সব ডিভাইস থেকে একসাথে লগআউট; অফলাইনে লেখা মেসেজ নেট এলে অটো পাঠানো হবে; চ্যাট হেডের 📌 থেকে পিন করা সব মেসেজের তালিকা; ভয়েস স্ট্যাটাস — ৩০ সেকেন্ডের ভয়েস, ২৪ ঘণ্টা; লগইন করা ডিভাইসের তালিকা + প্রতি-ডিভাইস লগআউট (সেটিংস); গ্রুপে বিষয়ভিত্তিক চ্যানেল — মেসেজ টপিক ধরে সাজানো যাবে; গ্রুপে শেয়ার করা ইভেন্ট ও রিমাইন্ডার; কলে কম ডেটা (Opus বিটরেট) — সাধারণ/কম/খুব কম; সম্মতিসহ পরিবার চক্রে লোকেশন শেয়ার; অন্য ডিভাইসের সার্ভার-চ্যাট সিঙ্ক (সেটিংস); আমার QR কোড (প্রোফাইল) — স্ক্যান করে কন্টাক্ট যোগ করা যাবে; প্রতি চ্যাটে অদৃশ্য মেসেজ টাইমার (২৪ ঘণ্টা/৭ দিন); নিজেকে মেসেজ — সেভড মেসেজ চ্যাট (চ্যাট তালিকার ওপরে পিন করা); কল শেষে ১–৫ তারা রেটিং + খারাপ হলে কারণ (শুধু ডিভাইসে সেভ); নির্ধারিত মেসেজের তালিকা দেখা/বাতিল + অফলাইনে থাকলে বন্ধু অনলাইনে এলে পাঠানো; আসল পড়ার রসিদ — বন্ধু মেসেজ পড়লে ✓✓ নীল হবে + পড়ার সময় দেখাবে; লিংক প্রিভিউ — মেসেজের লিংকের নিচে শিরোনাম/ডোমেইনের কার্ড (সব সাইটে শিরোনাম নাও আসতে পারে); স্ট্যাটাসে ছবি — ২৪ ঘণ্টার ছবি স্ট্যাটাস (এই ডিভাইসে); চ্যাট বদলালে লেখা খসড়া সংরক্ষণ — ফিরলে আবার দেখাবে; শেয়ার করা মিডিয়া গ্যালারি — চ্যাটের সব ছবি এক জায়গায় দেখা ও ডাউনলোড; কল লগে শুধু মিসড কল — সংখ্যাসহ ফিল্টার, পছন্দ মনে থাকবে, মিসড মুছুন; ভিডিও স্ট্যাটাস — ২৪ ঘণ্টার ছোট ভিডিও স্ট্যাটাস (এই ডিভাইসে, সর্বোচ্চ ২MB); প্রতি চ্যাটে আলাদা নোটিফিকেশন শব্দ — ডিফল্ট/ঘণ্টা/পাখির ডাক/নরম (বিল্ট-ইন সুর, শুধু এই অ্যাপের ভেতরে); ছবিতে ক্যাপশন — ছবি পাঠানোর আগে লেখা যোগ করা যাবে (সর্বোচ্চ ২০০ অক্ষর, ছবির নিচে দেখাবে); চ্যাট নীরব — নীরব চ্যাটের মেসেজে শব্দ/ব্যাজ হবে না; একসাথে একাধিক ছবি — ক্যাপশনসহ পাঠানো যাবে (প্রথম ছবিতে ক্যাপশন), গ্রুপেও ছবি যাবে; প্রোফাইলে “আমার সম্পর্কে” বায়ো — প্রোফাইল পেজে দেখাবে ও বদলানো যাবে; অফলাইন কিউ এখন সব মেসেজের — ছবি ও ভয়েস মেসেজও অফলাইনে জমে নেট এলে অটো যাবে, ⏳ বোতামে কিউ দেখা ও হাতে পাঠানো যাবে; স্ট্যাটাসে লিংক — ২৪ ঘণ্টার লিংক স্ট্যাটাস, চাপ দিলে নতুন ট্যাবে খুলবে (এই ডিভাইসে); কন্ট্যাক্ট কার্ড এখন গ্রুপেও পাঠানো যাবে — পাওয়া কার্ডে চাপ দিলে চ্যাট খুলবে বা অ্যাড হবে; ভয়েস মেসেজে তরঙ্গরূপ — শোনা অংশ রঙিন হবে, তরঙ্গে চাপ দিলে সেখান থেকে শোনা যাবে, ভয়েস স্ট্যাটাসেও তরঙ্গরূপসহ শোনা যাবে; পড়ার রসিদ বন্ধের সুইচ — বন্ধ করলে নিজের পড়ার খবর যাবে না, নিজেও অন্যেরটা দেখবে না; চ্যাট PDF রপ্তানি — প্রিন্ট উইন্ডো থেকে Save as PDF বেছে নিলেই PDF হবে; মেসেজ রিমাইন্ডার — ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টা, অ্যাপ খোলা থাকলে আসবে, শুধু এই ডিভাইসে; চ্যাটে দ্রুত উত্তর — ⚡ চাপ দিলেই আগে-থেকে-লেখা জবাব পাঠানো যাবে, নিজের জবাবও যোগ করা যাবে; ইনকামিং কলের রিংটোন বদলানো যাবে — সেটিংসে বেছে নিন, শুধু এই অ্যাপের ভেতরে বাজবে, ফোনের রিংটোন বদলাবে না; চ্যাটে ডুডল আঁকা — অ্যাটাচ থেকে ✏️ ডুডল, এঁকে ছবি হিসেবে পাঠানো যাবে (সর্বোচ্চ ৬০০KB); চ্যাটে তারিখে জাম্প — 📅 চাপ দিলে যেকোনো তারিখের মেসেজে যাওয়া যাবে; ভয়েস শুনে পাঠানো — রেকর্ডের পর শুনে তারপর পাঠান; স্ট্যাটাসে লেখার রং ও স্টাইল — রং ও বড়/মোটা লেখা বেছে নেওয়া যাবে; নিজের স্ট্যাটাস মোছা যাবে (স্ট্যাটাস দেখার সময় 🗑️ মুছুন); কল লগ রপ্তানি — TXT/CSV ফাইলে নামানো যাবে (শুধু এই ডিভাইসের লগ); চ্যাটের লেখার আকার — ছোট/মাঝারি/বড়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে); স্ট্যাটাস সংরক্ষণ — নিজের স্ট্যাটাস (লেখা/ছবি/ভিডিও/ভয়েস/লিংক) ফোনে নামানো যাবে, বন্ধুর লেখা স্ট্যাটাসও; স্ট্যাটাসে উত্তর — বন্ধুর স্ট্যাটাস দেখে সরাসরি উত্তর পাঠানো যাবে (উদ্ধৃতিসহ); বন্ধু অনলাইনে এলে জানানো — সেটিংসে বেছে রাখলে অনলাইনে এলে জানিয়ে দেবে (শুধু অ্যাপ খোলা থাকলে); গ্রুপ কলে সদস্যকে ডাকা যাবে (শুধু অনলাইনে থাকা সদস্য, ৩০ সেকেন্ডে একবার — জোর করে যোগ করানো যায় না); কল লগে নাম/নম্বর লিখে খোঁজা যাবে (শুধু এই ডিভাইসের লগ); চ্যাট তালিকার ওপরে এখন অনলাইনে থাকা বন্ধুদের সারি (চাপ দিলে চ্যাট খুলবে, 📞 চাপ দিলে কল যাবে); মিডিয়া অটো-ডাউনলোড — চ্যাটে আসা ছবি সবসময় / শুধু Wi-Fi-তে / কখনো নয়, সেটিংস থেকে বেছে নিন (শুধু এই ডিভাইসে; Wi-Fi শনাক্তকরণ সব ডিভাইসে নাও মিলতে পারে); মিসড কলের রিমাইন্ডার — মিসড কলের সারি থেকে ১০ মিনিট/১ ঘণ্টা/আগামীকাল সকাল ৯টায় মনে করিয়ে দেওয়া যাবে, অ্যাপ খোলা থাকলে আসবে (শুধু এই ডিভাইসে); কলে থাকা অবস্থায় মেসেজ পাঠানো যাবে (কল চলবে, মেসেজ চ্যাটে জমা হবে); গ্রুপে যোগ দিতে অ্যাডমিনের অনুমোদন — চালু থাকলে লিংক দিয়ে সরাসরি ঢোকা যাবে না, অ্যাডমিন অনুমোদন দিলে তবেই যোগ হবে; চ্যাট খুললে প্রথম অপঠিত মেসেজে যাওয়া যাবে (\u201cআপনি এখানে ছিলেন\u201d চিহ্নসহ); নিজের \u201cটাইপ করছে\u2026\u201d লুকানো যাবে সেটিংস থেকে (বন্ধুর টাইপিং আগের মতোই দেখা যাবে); খোলা চ্যাট থেকে সরাসরি TXT রপ্তানি — চ্যাটের 📤 বোতামে চাপ দিলেই TXT ফাইল নামবে (শুধু এই ডিভাইসের মেসেজ); অটো জবাব — ব্যস্ত থাকলে নিজে থেকে জবাব দেবে, সেটিংসে চালু করে নিজের বার্তা লেখা যাবে (শুধু ১–১ চ্যাটে, একই বন্ধুকে ৫ মিনিটে একবারের বেশি নয়); উদ্ধৃতিতে চাপ দিলে মূল মেসেজে যাওয়া যাবে (মূল মেসেজ না থাকলে জানিয়ে দেবে); চ্যাট তালিকায় এক চাপে সব চ্যাট পড়া হয়েছে হিসেবে চিহ্নিত করা যাবে (শুধু এই ডিভাইসের গণনা); চ্যাটের ছবিতে চাপ দিলে বড় করে দেখা যাবে (ডাউনলোডও করা যাবে); নিজের স্ট্যাটাসের নিচে আর কতক্ষণ থাকবে দেখা যাবে (২৪ ঘণ্টার হিসাব); গ্রুপে কে টাইপ করছে দেখা যাবে (গ্রুপ খোলা থাকলে, দুজনেই অনলাইনে থাকলে); গ্রুপে নিজের মেসেজ কে পড়েছে দেখা যাবে (নতুন সংস্করণের অনলাইন সদস্য); মেসেজে _বাঁকা_ লিখলে বাঁকা দেখাবে (আগে **মোটা** / *বাঁকা* ছিল, আন্ডারস্কোর-ইটালিক নতুন — শুধু এই ডিভাইসের দেখা); প্রোফাইলের ছবি ও চ্যাট হেডের ছবিতে চাপ দিলে বড় করে দেখা যাবে (ছবি না থাকলে নামের অক্ষর বড় বৃত্তে দেখাবে); প্রতি বন্ধুর জন্য আলাদা কলের রিংটোন — চ্যাটের 🔔 বোতামে বেছে নিন (শুধু এই ডিভাইসে, ফোনের রিংটোন বদলাবে না); না বাছলে সেটিংসের গ্লোবাল রিংটোন বাজবে; গ্রুপের ছবি — গ্রুপের তথ্য শিটে ছবি বসানো যাবে, চ্যাট তালিকা ও চ্যাট হেডে দেখাবে (শুধু এই ডিভাইসে)';
 var updDismissed77=false;
 var LEGACY_UA77={'1.3':'1.6'}; /* APK 1.3–1.6 সবাই UA-তে '1.3' পাঠাত (হার্ডকোড) */
 function cmpVer77(a,b){
@@ -19088,7 +19089,7 @@ window.__v75={simList:simList75, normEq:normEq75, stripWa:stripWa75};
 (function(){
 'use strict';
 function L76(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
-var WEB_VER76='7.38';
+var WEB_VER76='7.39';
 var WHATS_NEW76='সেশন নিজে নিজে লগআউট হওয়ার সমস্যা ঠিক হয়েছে, নতুন লোগো, AI সহকারী এখন key ছাড়াই, মাইক/নোট বোতাম আর কনটেন্ট ঢাকবে না';
 /* v7.5 rework: the banner ENGINE is module 77 (v7.4) — config-driven
    apkLatest, segment compare, legacy-UA map, banner stack. Module 76 now
@@ -19680,7 +19681,7 @@ try{
   refreshSrvBadge80();
 }catch(e){}
 
-window.__v77feat={ WEB_VER:'7.38', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
+window.__v77feat={ WEB_VER:'7.39', audioOnly:window.switchAudioOnly77, aoTick:window.__aoTick77,
   markListened:function(cid,m){ return markListened80(cid,m,true); },
   muteWatchStart:startMuteWatch80, muteWatchStop:stopMuteWatch80, muteRms:mwRms80,
   aoShown:function(){ return aoShown80; }, mwShown:function(){ return mwShown80; },
@@ -20040,7 +20041,7 @@ try{
 }catch(e){}
 try{ window.__reels78Login=function(){ if(typeof openSrvLogin80==='function') openSrvLogin80(null); }; }catch(e){}
 try{ if(window.CallAllReels) window.CallAllReels.init(); }catch(e){}
-window.__v78reels={ integrated:true, version:'7.38' };
+window.__v78reels={ integrated:true, version:'7.39' };
 })();
 </script>
 <script>
@@ -28290,7 +28291,7 @@ function openAvZoom737(kind){
     }
     if(kind==='chat'){
       if(typeof activeGroup!=='undefined'&&activeGroup){
-        return showAvZoom737({name:activeGroup.name,img:'',ini:'👨‍👩‍👧‍👦',bg:colorFor(activeGroup.id)});
+        return showAvZoom737({name:activeGroup.name,img:((window.__v739&&window.__v739.grpPhoto)?(window.__v739.grpPhoto(activeGroup.id)||'') :''),ini:'👨‍👩‍👧‍👦',bg:colorFor(activeGroup.id)});
       }
       if(typeof activeChat!=='undefined'&&activeChat&&typeof contactByKey==='function'){
         var c=contactByKey(activeChat); if(!c) return false;
@@ -28511,6 +28512,137 @@ window.__v738={version:'7.38',
   toneName:toneName738, callerKey:callerKey738, ringtoneForCaller:ringtoneForCaller738,
   lastCallerTone:function(){ return lastCallerTone738; },
   openRingPicker:openRingPicker738, syncRingBtn:syncRingBtn738, buildRingBtn:buildRingBtn738};
+})();
+</script>
+
+<script>
+/* ================= v7.39 — NEXT_VERSION_SCOPE (IB-161), লুপ লাইন =================
+   IB-161: গ্রুপের ছবি — গ্রুপের তথ্য শিটে (গ্রুপ খুলে নামে চাপ দিলে যে শিট
+        খোলে) ছবি বসানো যাবে; চ্যাট তালিকা, কন্টাক্টের গ্রুপ তালিকা, খোঁজার
+        ফল, চ্যাট হেড, ইনকামিং গ্রুপ কল ও বড়-করে-দেখায় ছবি দেখাবে। ছবি
+        বেছে নিলে 128x128 JPEG-এ ছোট করে S.groupPhotos739-এ (gid → dataURL)
+        থাকে — শুধু এই ডিভাইসে, অন্য সদস্যের ফোনে নয়; ছবি না বাছলে আগের
+        মতো রঙের বৃত্তে 👨‍👩‍👧‍👦। প্রোফাইল ছবির মতোই ক্যানভাস-রিসাইজ প্যাটার্ন।
+        সার্ভার বদল নেই — শুধু ভার্সন নম্বর 7.39। */
+(function(){
+'use strict';
+
+/* ---------- shared ---------- */
+function grpPhotoMap739(){ try{ return (S.groupPhotos739=S.groupPhotos739||{}); }catch(e){ return {}; } }
+function grpPhoto739(gid){
+  if(!gid) return '';
+  try{ var p=grpPhotoMap739()[gid]; return (typeof p==='string'&&p.indexOf('data:image/')===0)?p:''; }catch(e){ return ''; }
+}
+function hasGrpPhoto739(gid){ return !!grpPhoto739(gid); }
+function setGrpPhoto739(gid, dataURL){
+  if(!gid||typeof dataURL!=='string') return false;
+  if(dataURL.indexOf('data:image/')!==0) return false;
+  if(dataURL.length>200000) return false;
+  try{ grpPhotoMap739()[gid]=dataURL; save(); }catch(e){ return false; }
+  return true;
+}
+function clearGrpPhoto739(gid){
+  if(!gid) return false;
+  try{ delete grpPhotoMap739()[gid]; save(); }catch(e){ return false; }
+  return true;
+}
+/* বেস টেমপ্লেট (renderChatList/renderContacts/খোঁজা) থেকে ডাকা হয় — তাই window-এও বসানো হয় */
+function grpAvCell739(g, size, fs){
+  try{
+    var ph=g?grpPhoto739(g.id):'';
+    var bg=colorFor(g?g.id:'group');
+    if(ph) return '<div class="av" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px;background:'+bg+'"><img src="'+ph+'" alt=""></div>';
+    return '<div class="av" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px;background:'+bg+'">👨‍👩‍👧‍👦</div>';
+  }catch(e){
+    return '<div class="av" style="width:'+size+'px;height:'+size+'px;font-size:'+fs+'px">👨‍👩‍👧‍👦</div>';
+  }
+}
+
+/* ---------- ছবি বাছা + সেভ ---------- */
+function applyGrpPhotoData739(gid, dataURL){
+  if(!gid) return false;
+  if(!setGrpPhoto739(gid, dataURL)){ toast('ছবিটি সেভ হয়নি — আরেকটি ছবি দিন'); return false; }
+  try{ if(typeof renderGrpInfo59==='function') renderGrpInfo59(); }catch(e){}
+  try{ if(typeof renderAll==='function') renderAll(); }catch(e){}
+  try{
+    if(typeof activeGroup!=='undefined'&&activeGroup&&activeGroup.id===gid&&typeof setChatHead==='function'){
+      setChatHead(activeGroup.name, activeGroup.members.length+' '+t('members')+' • '+activeGroup.members.map(function(m){ return m.name; }).join(', '), colorFor(activeGroup.id), '👨‍👩‍👧‍👦', true, grpPhoto739(gid));
+    }
+  }catch(e){}
+  toast('গ্রুপের ছবি সেট হয়েছে ✓ (শুধু এই ডিভাইসে দেখাবে)');
+  return true;
+}
+function pickGrpPhoto739(){
+  try{
+    var g0=(typeof activeGroup!=='undefined')?activeGroup:null; if(!g0) { toast('আগে একটা গ্রুপ খুলুন'); return false; }
+    var inp=document.getElementById('grpPhotoFile739');
+    if(!inp){
+      inp=document.createElement('input');
+      inp.type='file'; inp.id='grpPhotoFile739'; inp.accept='image/*'; inp.style.display='none';
+      document.body.appendChild(inp);
+      inp.addEventListener('change',function(){
+        var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+        var gg=(typeof activeGroup!=='undefined')?activeGroup:null; if(!gg) return;
+        if(f.size>5*1024*1024){ toast('ছবি অনেক বড় — ৫MB-এর কম ছবি দিন'); return; }
+        var url=URL.createObjectURL(f); var img=new Image();
+        img.onload=function(){
+          try{
+            var cv=document.createElement('canvas'); cv.width=cv.height=128;
+            var ctx=cv.getContext('2d'); var sc=Math.max(128/img.width,128/img.height);
+            var w=img.width*sc,h=img.height*sc;
+            ctx.drawImage(img,(128-w)/2,(128-h)/2,w,h);
+            URL.revokeObjectURL(url);
+            applyGrpPhotoData739(gg.id, cv.toDataURL('image/jpeg',0.8));
+          }catch(e){ toast('ছবিটি খোলা যায়নি'); }
+        };
+        img.onerror=function(){ try{ URL.revokeObjectURL(url); }catch(e){} toast('ছবিটি খোলা যায়নি'); };
+        img.src=url;
+      });
+    }
+    inp.click();
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- তথ্য শিটে ছবি সেকশন ---------- */
+function injectGrpPhoto739(){
+  try{
+    var g=(typeof activeGroup!=='undefined')?activeGroup:null; if(!g) return false;
+    var sh=document.getElementById('grpInfoSheet59'); if(!sh) return false;
+    var old=document.getElementById('grpPhotoSec739'); if(old) old.remove();
+    var ph=grpPhoto739(g.id);
+    var sec=document.createElement('div');
+    sec.id='grpPhotoSec739';
+    sec.style.cssText='margin-top:14px;border-top:1px dashed rgba(0,0,0,.15);padding-top:12px';
+    sec.innerHTML='<div style="display:flex;gap:12px;align-items:center">'
+      +'<div class="av" style="width:64px;height:64px;font-size:26px;background:'+colorFor(g.id)+'">'+(ph?'<img src="'+ph+'" alt="">':'👨‍👩‍👧‍👦')+'</div>'
+      +'<div style="flex:1;min-width:0"><div style="font-weight:700">🖼️ গ্রুপের ছবি</div>'
+      +'<div style="font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:2px">ছবি শুধু এই ডিভাইসে দেখাবে — অন্য সদস্যের ফোনে নয়।</div></div></div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+      +'<button class="btn-sm" id="grpPhotoPick739">📷 '+(ph?'ছবি বদলান':'ছবি বসান')+'</button>'
+      +(ph?'<button class="btn-sm ghost" id="grpPhotoClear739">🗑️ ছবি মুছুন</button>':'')
+      +'</div>';
+    sh.appendChild(sec);
+    var pk=document.getElementById('grpPhotoPick739');
+    if(pk) pk.onclick=function(){ pickGrpPhoto739(); };
+    var cl=document.getElementById('grpPhotoClear739');
+    if(cl) cl.onclick=function(){
+      if(clearGrpPhoto739(g.id)){ try{ renderGrpInfo59(); }catch(e){} try{ renderAll(); }catch(e){} toast('গ্রুপের ছবি মোছা হয়েছে'); }
+    };
+    return true;
+  }catch(e){ return false; }
+}
+try{
+  var __rgi739=renderGrpInfo59;
+  renderGrpInfo59=function(){ var r=__rgi739.apply(this,arguments); try{ injectGrpPhoto739(); }catch(e){} return r; };
+}catch(e){}
+
+/* ---------- export ---------- */
+window.grpAvCell739=grpAvCell739;
+window.__v739={version:'7.39',
+  grpPhoto:grpPhoto739, setGrpPhoto:setGrpPhoto739, clearGrpPhoto:clearGrpPhoto739,
+  hasGrpPhoto:hasGrpPhoto739, grpAvCell:grpAvCell739, pickGrpPhoto:pickGrpPhoto739,
+  applyPhotoData:applyGrpPhotoData739, injectGrpPhoto:injectGrpPhoto739};
 })();
 </script>
 
