@@ -50,7 +50,7 @@ function makeDom(opts) {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.51', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.52', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -74,9 +74,9 @@ function makeDom(opts) {
   $('nameInput').value = 'টেস্ট'; $('userInput').value = '@Test_User1'; $('phoneInput').value = '01712345678'; $('startBtn').click(); await sleep(400);
   ck('onboard done', $('onboard').style.display === 'none');
   ck('v717 hooks exposed', !!w.__v717 && w.__v717.version === '7.17');
-  ck('fallback web version bumped to 7.51', w.__v76 && w.__v76.WEB_VER === '7.51', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.51', w.__v77feat && w.__v77feat.WEB_VER === '7.51', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.51', !!(w.__v78reels && w.__v78reels.version === '7.51'));
+  ck('fallback web version bumped to 7.52', w.__v76 && w.__v76.WEB_VER === '7.52', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.52', w.__v77feat && w.__v77feat.WEB_VER === '7.52', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.52', !!(w.__v78reels && w.__v78reels.version === '7.52'));
   ck('WHATS_NEW77 mentions v7.17 features (source)', /WHATS_NEW77='[^']*QR কোড[^']*অদৃশ্য মেসেজ[^']*নিজেকে মেসেজ/.test(html));
   ck('v716 hooks still intact', !!w.__v716 && w.__v716.version === '7.16');
   ck('v715 hooks still intact', !!w.__v715 && w.__v715.version === '7.15');
