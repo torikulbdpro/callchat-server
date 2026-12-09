@@ -1,4 +1,4 @@
-/* v7.57 checks (NEXT_VERSION_SCOPE IB-211 + IB-212 — লুপ লাইন):
+/* v7.58 checks (NEXT_VERSION_SCOPE IB-211 + IB-212 — লুপ লাইন):
  *  IB-211: মেসেজ পড়া হলে হালকা শব্দ — read-ack / ডেমো-উত্তরে পড়া চিহ্ন
  *         বসলে নরম দুই-সুরের শব্দ; সেটিংসে সুইচ (ডিফল্ট চালু); পড়ার
  *         রসিদ বন্ধ থাকলে শব্দও হবে না; শুধু ১–১ চ্যাটে।
@@ -62,7 +62,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.57', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.58', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -137,9 +137,9 @@ function makeDom() {
   ck('v749 hooks still intact', !!w.__v749 && w.__v749.version === '7.49');
   ck('v748 hooks still intact', !!w.__v748 && w.__v748.version === '7.48');
   ck('v747 hooks still intact', !!w.__v747 && w.__v747.version === '7.47');
-  ck('fallback web version bumped to 7.57', w.__v76 && w.__v76.WEB_VER === '7.57', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.57', w.__v77feat && w.__v77feat.WEB_VER === '7.57', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.57', !!(w.__v78reels && w.__v78reels.version === '7.57'));
+  ck('fallback web version bumped to 7.58', w.__v76 && w.__v76.WEB_VER === '7.58', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.58', w.__v77feat && w.__v77feat.WEB_VER === '7.58', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.58', !!(w.__v78reels && w.__v78reels.version === '7.58'));
   ck('WHATS_NEW77 mentions read sound + silent send', html.indexOf('মেসেজ পড়া হলে হালকা শব্দ') >= 0 && html.indexOf('নীরবে মেসেজ পাঠানো যাবে') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
