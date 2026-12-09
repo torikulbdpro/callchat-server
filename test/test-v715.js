@@ -41,9 +41,9 @@ async function api(method, p, body, token) {
   await new Promise(r => server.listen(PORT, r));
   try {
     const cfg = await api('GET', '/api/config');
-    ck('config: version 7.59', cfg.body.version === '7.59', JSON.stringify(cfg.body.version));
+    ck('config: version 7.61', cfg.body.version === '7.61', JSON.stringify(cfg.body.version));
     const health = await api('GET', '/api/health');
-    ck('health: version 7.59', health.body.version === '7.59', JSON.stringify(health.body.version));
+    ck('health: version 7.61', health.body.version === '7.61', JSON.stringify(health.body.version));
 
     const regA = await api('POST', '/api/register', { email: 'a715@example.com', password: 'secret123', name: 'A Test', device: 'Android • Chrome' });
     ck('register A with device label', regA.status === 201 && !!regA.body.token, JSON.stringify(regA.body));

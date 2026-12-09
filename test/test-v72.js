@@ -76,9 +76,9 @@ const tinyAudio = Buffer.from('fake voice bytes').toString('base64');
   try {
     const cfg = await api('GET', '/api/config');
     ck('config: transcribe true when GEMINI_API_KEY set', cfg.body.transcribe === true);
-    ck('config: version 7.59', cfg.body.version === '7.59');
+    ck('config: version 7.61', cfg.body.version === '7.61');
     const health = await api('GET', '/api/health');
-    ck('health: version 7.59', health.body.version === '7.59');
+    ck('health: version 7.61', health.body.version === '7.61');
 
     const noAuth = await api('POST', '/api/transcribe', { audio: tinyAudio, mime: 'audio/webm' });
     ck('transcribe requires auth (401)', noAuth.status === 401);
