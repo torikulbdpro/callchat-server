@@ -1,4 +1,4 @@
-/* v7.61 checks (NEXT_VERSION_SCOPE IB-219 + IB-220 — লুপ লাইন):
+/* v7.62 checks (NEXT_VERSION_SCOPE IB-219 + IB-220 — লুপ লাইন):
  *  IB-219: গ্রুপে সদস্য খোঁজা — গ্রুপের তথ্য শিটে নাম লিখে সদস্য খোঁজা;
  *         মিলের গণনা, "কেউ মেলেনি" জানানো, খোঁজা শিট আবার আঁকা হলেও
  *         মনে থাকে; সদস্য-ব্যবস্থাপনা সেকশনেও একই ফিল্টার।
@@ -62,7 +62,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.61', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.62', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -138,9 +138,9 @@ function makeDom() {
   ck('v749 hooks still intact', !!w.__v749 && w.__v749.version === '7.49');
   ck('v748 hooks still intact', !!w.__v748 && w.__v748.version === '7.48');
   ck('v747 hooks still intact', !!w.__v747 && w.__v747.version === '7.47');
-  ck('fallback web version bumped to 7.61', w.__v76 && w.__v76.WEB_VER === '7.61', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.61', w.__v77feat && w.__v77feat.WEB_VER === '7.61', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.61', !!(w.__v78reels && w.__v78reels.version === '7.61'));
+  ck('fallback web version bumped to 7.62', w.__v76 && w.__v76.WEB_VER === '7.62', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.62', w.__v77feat && w.__v77feat.WEB_VER === '7.62', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.62', !!(w.__v78reels && w.__v78reels.version === '7.62'));
   ck('WHATS_NEW77 mentions member search + status nav', html.indexOf('গ্রুপে সদস্য খোঁজা যাবে') >= 0 && html.indexOf('বন্ধুর স্ট্যাটাস একটার পর একটা') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
