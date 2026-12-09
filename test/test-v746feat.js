@@ -1,10 +1,10 @@
-/* v7.68 checks (NEXT_VERSION_SCOPE IB-191 + IB-192 — লুপ লাইন):
+/* v7.69 checks (NEXT_VERSION_SCOPE IB-191 + IB-192 — লুপ লাইন):
  *  IB-191: গ্রুপ তথ্য শিটে অফলাইন সদস্যের শেষ দেখা — lastSeenText712
- *         আগেই আছে (১-১), তথ্য শিটে ছিল না। v7.68-এ: অফলাইন সদস্যের
+ *         আগেই আছে (১-১), তথ্য শিটে ছিল না। v7.69-এ: অফলাইন সদস্যের
  *         সারিতে "· শেষ দেখা আজ ..." বসে; অনলাইন/নিজের/ডেমো/তথ্য-নেই
  *         সারিতে কিছু বসে না; "কেউ দেখবে না" গোপনীয়তা মানা হয়।
  *  IB-192: চ্যাটের লেখার ফন্ট — আকার (IB-92) আগেই আছে, ফন্টের ধরন
- *         ছিল না। v7.68-এ: স্বাভাবিক/সেরিফ/মনোস্পেস/হাতের লেখার ধাঁচ
+ *         ছিল না। v7.69-এ: স্বাভাবিক/সেরিফ/মনোস্পেস/হাতের লেখার ধাঁচ
  *         — S.settings.chatFace746-এ সেভ, শুধু চ্যাটের বুদবুদে,
  *         renderMsgs মোড়া।
  *  রিগ্রেশন: v745 কল অপেক্ষা + v744 গোপনীয়তা/মেজাজ + v743 চেইন +
@@ -66,7 +66,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.68', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.69', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -126,9 +126,9 @@ function makeDom() {
   ck('v744 hooks still intact', !!w.__v744 && w.__v744.version === '7.44');
   ck('v743 hooks still intact', !!w.__v743 && w.__v743.version === '7.43');
   ck('v742 hooks still intact', !!w.__v742 && w.__v742.version === '7.42');
-  ck('fallback web version bumped to 7.68', w.__v76 && w.__v76.WEB_VER === '7.68', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.68', w.__v77feat && w.__v77feat.WEB_VER === '7.68', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.68', !!(w.__v78reels && w.__v78reels.version === '7.68'));
+  ck('fallback web version bumped to 7.69', w.__v76 && w.__v76.WEB_VER === '7.69', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.69', w.__v77feat && w.__v77feat.WEB_VER === '7.69', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.69', !!(w.__v78reels && w.__v78reels.version === '7.69'));
   ck('WHATS_NEW77 mentions IB-191 + IB-192', html.indexOf('শেষ দেখা দেখাবে') >= 0 && html.indexOf('লেখার ফন্ট বদলানো যাবে') >= 0);
   ck('v746 hooks exposed', !!w.__v746 && w.__v746.version === '7.46');
 
