@@ -1,7 +1,7 @@
-/* v7.62 checks (NEXT_VERSION_SCOPE IB-188 — লুপ লাইন):
+/* v7.63 checks (NEXT_VERSION_SCOPE IB-188 — লুপ লাইন):
  *  IB-188: কল অপেক্ষা — হোল্ডে রেখে দ্বিতীয় কল ধরা ও আগের কলে ফেরা।
  *         v64-র অপেক্ষা-বার + acceptWaiting64 আগেই আছে, কিন্তু "ধরুন"
- *         চাপলে বর্তমান কল শেষ হয়ে যেত। v7.62-এ: ১-১ কলে "ধরুন"
+ *         চাপলে বর্তমান কল শেষ হয়ে যেত। v7.63-এ: ১-১ কলে "ধরুন"
  *         চাপলে বর্তমান কল হোল্ডে যায় (replaceTrack(null) + 'hold'
  *         সিগন্যাল), দ্বিতীয় কল ধরা হয়; হোল্ড-বারে "ফিরুন"/"শেষ
  *         করুন"; দ্বিতীয় কল শেষ হলে ফেরার শিট আসে; ফিরলে ট্র্যাক
@@ -67,7 +67,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.62', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.63', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -127,9 +127,9 @@ function makeDom() {
   ck('v744 hooks still intact', !!w.__v744 && w.__v744.version === '7.44');
   ck('v743 hooks still intact', !!w.__v743 && w.__v743.version === '7.43');
   ck('v742 hooks still intact', !!w.__v742 && w.__v742.version === '7.42');
-  ck('fallback web version bumped to 7.62', w.__v76 && w.__v76.WEB_VER === '7.62', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.62', w.__v77feat && w.__v77feat.WEB_VER === '7.62', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.62', !!(w.__v78reels && w.__v78reels.version === '7.62'));
+  ck('fallback web version bumped to 7.63', w.__v76 && w.__v76.WEB_VER === '7.63', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.63', w.__v77feat && w.__v77feat.WEB_VER === '7.63', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.63', !!(w.__v78reels && w.__v78reels.version === '7.63'));
   ck('WHATS_NEW77 mentions call waiting hold', html.indexOf('কল অপেক্ষা') >= 0 && html.indexOf('হোল্ডে রেখে') >= 0);
   ck('v745 held bar + resume modal built', !!$('heldBar745') && !!$('heldResume745'));
 

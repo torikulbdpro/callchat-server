@@ -1,4 +1,4 @@
-/* v7.62 checks (NEXT_VERSION_SCOPE IB-223 + IB-224 — লুপ লাইন):
+/* v7.63 checks (NEXT_VERSION_SCOPE IB-223 + IB-224 — লুপ লাইন):
  *  IB-223: জন্মদিনে অটো শুভেচ্ছা — জন্মদিনের দিন অ্যাপ খোলা থাকলে
  *         নিজে থেকে শুভেচ্ছা মেসেজ পাঠাবে (বছরে একবার, প্রতি বন্ধুকে
  *         একবার); সেটিংসে চালু/বন্ধ ও লেখা বদলানো যায়; অফলাইনে
@@ -65,7 +65,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.62', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.63', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -142,9 +142,9 @@ function makeDom() {
   ck('v748 hooks still intact', !!w.__v748 && w.__v748.version === '7.48');
   ck('v747 hooks still intact', !!w.__v747 && w.__v747.version === '7.47');
   ck('v752 hooks still intact', !!w.__v752 && w.__v752.version === '7.52');
-  ck('fallback web version bumped to 7.62', w.__v76 && w.__v76.WEB_VER === '7.62', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.62', w.__v77feat && w.__v77feat.WEB_VER === '7.62', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.62', !!(w.__v78reels && w.__v78reels.version === '7.62'));
+  ck('fallback web version bumped to 7.63', w.__v76 && w.__v76.WEB_VER === '7.63', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.63', w.__v77feat && w.__v77feat.WEB_VER === '7.63', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.63', !!(w.__v78reels && w.__v78reels.version === '7.63'));
   ck('v753 hooks exposed at load', !!w.__v753 && w.__v753.version === '7.53');
   ck('WHATS_NEW77 mentions birthday auto-wish + status like', html.indexOf('জন্মদিনে অটো শুভেচ্ছা') >= 0 && html.indexOf('স্ট্যাটাসে লাইক') >= 0);
 
