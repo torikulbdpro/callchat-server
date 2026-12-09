@@ -1,4 +1,4 @@
-/* v7.58 checks (NEXT_VERSION_SCOPE IB-161 — লুপ লাইন):
+/* v7.59 checks (NEXT_VERSION_SCOPE IB-161 — লুপ লাইন):
  *  IB-161: গ্রুপের ছবি — গ্রুপের তথ্য শিটে ছবি বসানো যাবে (128x128 JPEG,
  *         শুধু এই ডিভাইসে); চ্যাট তালিকা, কন্টাক্টের গ্রুপ তালিকা, খোঁজার
  *         ফল, চ্যাট হেড, ইনকামিং গ্রুপ কল ও বড়-করে-দেখায় ছবি দেখাবে।
@@ -39,7 +39,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.58', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.59', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -92,10 +92,10 @@ function makeDom() {
   ck('v732 hooks still intact', !!w.__v732 && w.__v732.version === '7.32');
   ck('v731 hooks still intact', !!w.__v731 && w.__v731.version === '7.31');
   ck('v730 hooks still intact', !!w.__v730 && w.__v730.version === '7.30');
-  ck('fallback web version bumped to 7.58', w.__v76 && w.__v76.WEB_VER === '7.58', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.58', w.__v77feat && w.__v77feat.WEB_VER === '7.58', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.58', !!(w.__v78reels && w.__v78reels.version === '7.58'));
-  ck('WHATS_NEW77 mentions v7.58 feature (source)', html.indexOf('গ্রুপের ছবি') >= 0 && html.indexOf('গ্রুপের তথ্য শিটে ছবি বসানো যাবে') >= 0);
+  ck('fallback web version bumped to 7.59', w.__v76 && w.__v76.WEB_VER === '7.59', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.59', w.__v77feat && w.__v77feat.WEB_VER === '7.59', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.59', !!(w.__v78reels && w.__v78reels.version === '7.59'));
+  ck('WHATS_NEW77 mentions v7.59 feature (source)', html.indexOf('গ্রুপের ছবি') >= 0 && html.indexOf('গ্রুপের তথ্য শিটে ছবি বসানো যাবে') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
   w.eval("upsertContact({key:'u:peerB',name:'বন্ধু বি',username:'peerB',phone:'01722222222',real:true},true);");
