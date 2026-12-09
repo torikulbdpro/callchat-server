@@ -1,4 +1,4 @@
-/* v7.65 checks (NEXT_VERSION_SCOPE IB-279 + IB-280 — লুপ লাইন):
+/* v7.66 checks (NEXT_VERSION_SCOPE IB-279 + IB-280 — লুপ লাইন):
  *  IB-279: প্রোফাইল ছবিতে ফ্রেম/সজ্জা — সোনালি/সবুজ/নীল/গোলাপি রঙের
  *         রিং ছবির চারপাশে; সেটিংস বা প্রোফাইল পাতা থেকে বদলানো যায়;
  *         বন্ধুর ফ্রেম চ্যাটের তালিকায় ও চ্যাটের মাথায় দেখা যায়।
@@ -66,7 +66,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.65', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.66', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -143,9 +143,9 @@ function makeDom() {
   ck('v748 hooks still intact', !!w.__v748 && w.__v748.version === '7.48');
   ck('v747 hooks still intact', !!w.__v747 && w.__v747.version === '7.47');
   ck('v752 hooks still intact', !!w.__v752 && w.__v752.version === '7.52');
-  ck('fallback web version bumped to 7.65', w.__v76 && w.__v76.WEB_VER === '7.65', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.65', w.__v77feat && w.__v77feat.WEB_VER === '7.65', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.65', !!(w.__v78reels && w.__v78reels.version === '7.65'));
+  ck('fallback web version bumped to 7.66', w.__v76 && w.__v76.WEB_VER === '7.66', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.66', w.__v77feat && w.__v77feat.WEB_VER === '7.66', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.66', !!(w.__v78reels && w.__v78reels.version === '7.66'));
   ck('v753 hooks still intact at load', !!w.__v753 && w.__v753.version === '7.53');
   ck('v754 hooks exposed at load', !!w.__v754 && w.__v754.version === '7.54');
   ck('v755 hooks exposed at load', !!w.__v755 && w.__v755.version === '7.55');

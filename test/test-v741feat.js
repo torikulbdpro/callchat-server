@@ -1,4 +1,4 @@
-/* v7.65 checks (NEXT_VERSION_SCOPE IB-167 + IB-181 + IB-182 — লুপ লাইন):
+/* v7.66 checks (NEXT_VERSION_SCOPE IB-167 + IB-181 + IB-182 — লুপ লাইন):
  *  IB-167: এক চাপে সব চ্যাট নীরব — #chatFilter-এ "🔕 সব নীরব" বোতাম;
  *         সময় বেছে সব চ্যাটে (১-১ + গ্রুপ) একসাথে S.muted; সব নীরব
  *         থাকলে বোতাম "🔔 সব নীরব তুলুন" হয়ে এক চাপে তুলে ফেলে।
@@ -42,7 +42,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.65', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.66', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -94,10 +94,10 @@ function makeDom() {
   ck('v735 hooks still intact', !!w.__v735 && w.__v735.version === '7.35');
   ck('v734 hooks still intact', !!w.__v734 && w.__v734.version === '7.34');
   ck('v733 hooks still intact', !!w.__v733 && w.__v733.version === '7.33');
-  ck('fallback web version bumped to 7.65', w.__v76 && w.__v76.WEB_VER === '7.65', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.65', w.__v77feat && w.__v77feat.WEB_VER === '7.65', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.65', !!(w.__v78reels && w.__v78reels.version === '7.65'));
-  ck('WHATS_NEW77 mentions v7.65 features (source)', html.indexOf('এক চাপে সব চ্যাট নীরব') >= 0 && html.indexOf('সদস্য অনলাইনে থাকলে') >= 0 && html.indexOf('সতর্কবার্তা দেবে') >= 0);
+  ck('fallback web version bumped to 7.66', w.__v76 && w.__v76.WEB_VER === '7.66', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.66', w.__v77feat && w.__v77feat.WEB_VER === '7.66', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.66', !!(w.__v78reels && w.__v78reels.version === '7.66'));
+  ck('WHATS_NEW77 mentions v7.66 features (source)', html.indexOf('এক চাপে সব চ্যাট নীরব') >= 0 && html.indexOf('সদস্য অনলাইনে থাকলে') >= 0 && html.indexOf('সতর্কবার্তা দেবে') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");
   w.eval("upsertContact({key:'u:peerB',name:'বন্ধু বি',username:'peerB',phone:'01722222222',real:true});");
