@@ -93,7 +93,7 @@ const tinyAudio = Buffer.from('fake voice bytes').toString('base64');
     listMode = 'new';
     const cfg = await api('GET', '/api/config');
     ck('config: aiChat true when GEMINI_API_KEY set', cfg.body.aiChat === true);
-    ck('config: version 7.89', cfg.body.version === '7.89');
+    ck('config: version 7.90', cfg.body.version === '7.90');
     ck('config: apkLatest 1.9', cfg.body.apkLatest === '1.9');
 
     const noAuth = await api('POST', '/api/ai-chat', { messages: [{ role: 'user', text: 'হাই' }] });
