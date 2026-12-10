@@ -1,4 +1,4 @@
-/* v7.81 checks: IB-361 বুকমার্ক নোট, IB-362 নির্ধারিত স্ট্যাটাস দ্রুত,
+/* v7.82 checks: IB-361 বুকমার্ক নোট, IB-362 নির্ধারিত স্ট্যাটাস দ্রুত,
  * IB-363 কল লগে নোট.
  * Run: node test-v780feat.js  (from ~/workspace/qa-tools)
  */
@@ -36,7 +36,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.81', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.82', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
