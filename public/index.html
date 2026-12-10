@@ -38269,14 +38269,364 @@ window.__v770={version:'7.70',
   checkAutoBackup:checkAutoBackup770, restoreAutoBackup:restoreAutoBackup770,
   buildAutoBkCard:buildAutoBkCard770, syncAutoBkCard:syncAutoBkCard770};
 </script>
+<script>
+/* ============ v7.71 — দৈনিক গবেষণা ২০২৬-১২-১০: #106 শিডিউল স্ট্যাটাস, #107 জন্মদিনের চিহ্ন, #104 কল ফিল্টার ============
+   #106: WhatsApp শিডিউল স্ট্যাটাস (WABetaInfo, 10 Dec 2026, beta 2.26.49.3/2.26.49.6 —
+   ছবি/ভিডিও স্ট্যাটাস ২০ মিনিট–২৭ দিন আগে শিডিউল, আলাদা "Scheduled statuses" তালিকা)।
+   কলচ্যাট-সংস্করণ: লেখা/ছবি/ভিডিও স্ট্যাটাস শিডিউল (২০ মিনিট–২৭ দিনের সীমা একই);
+   পোস্ট হয় এই ডিভাইসের টাইমারে — অ্যাপ বন্ধ থাকলে খোলার পর সময় পেরিয়ে গেলে তখন
+   পোস্ট হবে (WhatsApp-এর মতো সার্ভার-পোস্ট নয়, সৎ নোটসহ)।
+   #107: WhatsApp জন্মদিনের রিমাইন্ডার (WhatsApp Help Center "About birthday reminders",
+   Dec 2026 — চ্যাট তালিকায় কেক চিহ্ন, চ্যাটের ওপরে ব্যানার, কন্ট্যাক্ট তথ্যে "আজ জন্মদিন",
+   আসন্ন জন্মদিনের তালিকা)। কলচ্যাটে IB-14/IB-223-এ রিমাইন্ডার+অটো-শুভেচ্ছা আগেই আছে;
+   এখানে শুধু WhatsApp-স্টাইলের দৃশ্যমান চিহ্নগুলো যোগ হলো (S.bdays67 পুনঃব্যবহার)।
+   #104: WhatsApp কল ফিল্টার (beta 2.26.41.4 — কখনো নয় / নীরবে / কারণ লিখে কল)।
+   কলচ্যাট-সংস্করণ: অজানা নম্বরের কলে ৫ মোড (বন্ধ/স্ক্রিনিং/কখনো নয়/নীরবে/কারণ চাওয়া);
+   "কারণ চাওয়া" মোডে কলারকে P2P-তে কারণ লিখতে বলা হয় (নতুন সংস্করণের কলার);
+   পুরনো সংস্করণের কলার ৩০ সে-এ উত্তর না দিলে "কারণ পাওয়া যায়নি" দেখিয়ে ধরার/বাতিলের পছন্দ।
+   ============ */
+function esc771(s){ try{ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }catch(e){ return ''; } }
+function L771(bn,en){ try{ return (typeof lang!=='undefined'&&lang==='en')?en:bn; }catch(e){ return bn; } }
+function pad771(n){ return String(n).padStart(2,'0'); }
+function todayMD771(){ var d=new Date(); return pad771(d.getMonth()+1)+'-'+pad771(d.getDate()); }
 
+/* ---------- #106: শিডিউল স্ট্যাটাস ---------- */
+var SCHED_STATUS_MIN771=20*60000, SCHED_STATUS_MAX771=27*86400000;
+function schedStatusList771(){ S.schedStatus771=S.schedStatus771||[]; return S.schedStatus771; }
+function schedStatusValidate771(at){
+  var now=Date.now();
+  if(!at||isNaN(at)) return L771('সময়টা বুঝতে পারিনি — HH:MM আকারে দিন','Could not parse the time — use HH:MM');
+  if(at<now+SCHED_STATUS_MIN771) return L771('কমপক্ষে ২০ মিনিট পরের সময় দিন','Pick a time at least 20 minutes from now');
+  if(at>now+SCHED_STATUS_MAX771) return L771('সর্বোচ্চ ২৭ দিন পর পর্যন্ত শিডিউল করা যাবে','You can schedule up to 27 days ahead');
+  return '';
+}
+function scheduleStatus771(kind,data,at){
+  var err=schedStatusValidate771(at); if(err){ toast('❌ '+err); return false; }
+  if(kind==='text'){ if(!data||!String(data).trim()){ toast('❌ '+L771('আগে স্ট্যাটাসের লেখা দিন','Write the status text first')); return false; } }
+  else if(kind==='image'){ if(!data||String(data).indexOf('data:image/')!==0){ toast('❌ '+L771('ছবিটা পড়া যায়নি','Could not read the photo')); return false; } }
+  else if(kind==='video'){ if(!data||String(data).indexOf('data:video/')!==0){ toast('❌ '+L771('ভিডিওটা পড়া যায়নি','Could not read the video')); return false; } if(String(data).length>2800000){ toast('❌ '+L771('ভিডিওটা বড় হয়ে গেছে — সর্বোচ্চ ২MB','Video too large — max 2MB')); return false; } }
+  else return false;
+  schedStatusList771().push({id:'ss'+Date.now()+Math.floor(Math.random()*1000),kind:kind,data:kind==='text'?String(data).slice(0,80):data,at:at,done:false});
+  save(); return true;
+}
+function postSchedStatus771(it){
+  try{
+    if(it.kind==='image'){ if(typeof addPhotoStatus719==='function') return !!addPhotoStatus719(it.data); return false; }
+    if(it.kind==='video'){ if(typeof addVideoStatus720==='function') return !!addVideoStatus720(it.data); return false; }
+    (S.statuses=S.statuses||[]).unshift({text:it.data,ts:Date.now()}); save(); renderStatus(); return true;
+  }catch(e){ return false; }
+}
+function checkSchedStatus771(){
+  try{
+    var now=Date.now();
+    var due=schedStatusList771().filter(function(it){ return !it.done&&it.at<=now; });
+    if(!due.length) return;
+    var posted=0, failed=0;
+    due.forEach(function(it){
+      it.done=true;
+      if(postSchedStatus771(it)) posted++; else failed++;
+    });
+    save();
+    try{ renderStatus(); }catch(e){}
+    if(posted) toast('⏰ '+L771('শিডিউল স্ট্যাটাস পোস্ট হয়েছে','Scheduled status posted'));
+    if(failed) toast('⏰ '+L771('একটি শিডিউল স্ট্যাটাস পোস্ট করা যায়নি (ছবি/ভিডিও বড় হতে পারে)','A scheduled status could not be posted (media may be too large)'));
+  }catch(e){}
+}
+setInterval(checkSchedStatus771,15000);
+setTimeout(checkSchedStatus771,3000);
+function schedStatusPickFile771(kind){
+  var id=kind==='image'?'schedStatusImg771':'schedStatusVid771';
+  var inp=document.getElementById(id);
+  if(!inp){
+    inp=document.createElement('input'); inp.type='file'; inp.id=id; inp.accept=kind==='image'?'image/*':'video/*'; inp.style.display='none';
+    inp.onchange=function(){
+      var f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+      if(kind==='image'&&!/^image\//.test(f.type||'')){ toast('❌ '+L771('শুধু ছবি দেওয়া যাবে','Only photos allowed')); return; }
+      if(kind==='video'){
+        if(!/^video\//.test(f.type||'')){ toast('❌ '+L771('শুধু ভিডিও দেওয়া যাবে','Only videos allowed')); return; }
+        if(f.size&&f.size>2097152){ toast('❌ '+L771('ভিডিওটা বড় হয়ে গেছে — সর্বোচ্চ ২MB','Video too large — max 2MB')); return; }
+      }
+      var r=new FileReader();
+      r.onload=function(){
+        var raw=String(r.result);
+        var next=function(small){ askSchedTime771(kind,small); };
+        if(kind==='image'&&typeof downscale719==='function') downscale719(raw,next); else next(raw);
+      };
+      r.readAsDataURL(f);
+    };
+    document.body.appendChild(inp);
+  }
+  inp.click();
+}
+async function askSchedTime771(kind,dataUrl){
+  try{
+    var vals=await sheetInput62({title:'⏰ '+L771('কখন পোস্ট হবে?','When should it post?'),fields:[{label:L771('সময় — যেমন 18:30 অথবা 2026-12-11 09:00 (২০ মিনিট–২৭ দিন)','Time — e.g. 18:30 or 2026-12-11 09:00 (20 min–27 days)'),ph:'18:30'}],ok:L771('শিডিউল করুন','Schedule')});
+    if(!vals) return;
+    var at=parseSchedTime(vals[0]||'');
+    if(scheduleStatus771(kind,dataUrl,at)){
+      toast('⏰ '+L771('স্ট্যাটাস শিডিউল হয়েছে — ','Status scheduled — ')+new Date(at).toLocaleString(lang==='bn'?'bn-BD':'en-GB'));
+      buildSchedStatusUI771();
+    }
+  }catch(e){}
+}
+async function scheduleStatusFlow771(){
+  try{
+    var kind=await sheetChoice62({title:'⏰ '+L771('স্ট্যাটাস শিডিউল করুন','Schedule a status'),options:[
+      {label:'📝 '+L771('লেখা স্ট্যাটাস','Text status'),value:'text'},
+      {label:'📷 '+L771('ছবি স্ট্যাটাস','Photo status'),value:'image'},
+      {label:'🎥 '+L771('ভিডিও স্ট্যাটাস','Video status'),value:'video'}]});
+    if(!kind) return;
+    if(kind==='text'){
+      var vals=await sheetInput62({title:'⏰ '+L771('লেখা স্ট্যাটাস শিডিউল','Schedule text status'),fields:[
+        {label:L771('স্ট্যাটাসের লেখা (সর্বোচ্চ ৮০ অক্ষর)','Status text (max 80 chars)'),ph:'আজকের মনের কথা…'},
+        {label:L771('সময় — যেমন 18:30 (আজ/কাল) অথবা 2026-12-11 09:00','Time — e.g. 18:30 or 2026-12-11 09:00'),ph:'18:30'}],ok:L771('শিডিউল করুন','Schedule')});
+      if(!vals) return;
+      var txt=(vals[0]||'').trim(); if(!txt){ toast('❌ '+L771('আগে স্ট্যাটাসের লেখা দিন','Write the status text first')); return; }
+      var at=parseSchedTime(vals[1]||'');
+      if(scheduleStatus771('text',txt,at)){
+        toast('⏰ '+L771('স্ট্যাটাস শিডিউল হয়েছে — ','Status scheduled — ')+new Date(at).toLocaleString(lang==='bn'?'bn-BD':'en-GB'));
+        buildSchedStatusUI771();
+      }
+      return;
+    }
+    schedStatusPickFile771(kind);
+  }catch(e){}
+}
+function buildSchedStatusUI771(){
+  try{
+    var modal=document.getElementById('statusModal'); if(!modal) return;
+    var sheet=modal.querySelector('.sheet'); if(!sheet) return;
+    var sec=document.getElementById('schedStatusSec771');
+    if(!sec){ sec=document.createElement('div'); sec.id='schedStatusSec771'; sheet.appendChild(sec); }
+    var pending=schedStatusList771().filter(function(it){ return !it.done; });
+    var h='<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)">'
+      +'<button class="btn-main" id="schedStatusBtn771" style="width:100%;background:#0e7490">⏰ '+esc771(L771('স্ট্যাটাস শিডিউল করুন','Schedule a status'))+'</button>'
+      +'<p style="font-size:12px;color:var(--mut);margin:6px 0 0">'+esc771(L771('২০ মিনিট থেকে ২৭ দিন পর পর্যন্ত। পোস্ট হয় এই ডিভাইসের টাইমারে — অ্যাপ বন্ধ থাকলে খোলার পর সময় পেরিয়ে গেলে তখন পোস্ট হবে।','From 20 minutes to 27 days ahead. Posted by this device\u2019s timer — if the app is closed, it posts when you open it after the time passes.'))+'</p>';
+    if(pending.length){
+      h+='<div style="margin-top:10px">'+pending.map(function(it){
+        var label=it.kind==='image'?'📷 '+L771('ছবি','Photo'):it.kind==='video'?'🎥 '+L771('ভিডিও','Video'):'📝 '+esc771(String(it.data||'').slice(0,40));
+        return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:13.5px"><span style="flex:1">'+label+' • '+esc771(new Date(it.at).toLocaleString(lang==='bn'?'bn-BD':'en-GB'))+'</span><button class="btn-sm" data-cancel-ss771="'+esc771(it.id)+'">✕ '+esc771(L771('বাতিল','Cancel'))+'</button></div>';
+      }).join('')+'</div>';
+    }
+    h+='</div>';
+    sec.innerHTML=h;
+    var b=document.getElementById('schedStatusBtn771'); if(b) b.onclick=function(){ scheduleStatusFlow771(); };
+    sec.querySelectorAll('[data-cancel-ss771]').forEach(function(x){ x.onclick=function(){
+      var list=schedStatusList771(); var i=-1;
+      for(var j=0;j<list.length;j++){ if(list[j].id===x.getAttribute('data-cancel-ss771')){ i=j; break; } }
+      if(i>=0){ list.splice(i,1); save(); buildSchedStatusUI771(); toast('🗑️ '+L771('শিডিউল বাতিল হয়েছে','Schedule cancelled')); }
+    };});
+  }catch(e){}
+}
+const __os771=openStatus; openStatus=function(){ __os771(); try{ buildSchedStatusUI771(); }catch(e){} };
+try{ buildSchedStatusUI771(); }catch(e){}
 
+/* ---------- #107: জন্মদিনের চিহ্ন (S.bdays67 পুনঃব্যবহার) ---------- */
+function bdayToday771(key){
+  try{ if(!S.bdays67||!key) return false; var b=S.bdays67[key]; if(!b||!b.md) return false; return b.md===todayMD771(); }catch(e){ return false; }
+}
+function bdayDaysLeft771(md){
+  try{
+    var p=String(md||'').split('-'); if(p.length!==2) return 999;
+    var now=new Date(); var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var next=new Date(now.getFullYear(),+p[0]-1,+p[1]);
+    if(next<today) next.setFullYear(now.getFullYear()+1);
+    return Math.round((next-today)/86400000);
+  }catch(e){ return 999; }
+}
+function upcomingBdays771(){
+  try{
+    if(!S.bdays67) return [];
+    return Object.keys(S.bdays67).map(function(k){
+      var b=S.bdays67[k]; var c=contactByKey(k);
+      return {key:k,name:(c&&c.name)||b.name,md:b.md,days:bdayDaysLeft771(b.md)};
+    }).filter(function(x){ return x.days<=7; }).sort(function(a,b){ return a.days-b.days; });
+  }catch(e){ return []; }
+}
+const __rcl771=renderChatList; renderChatList=function(){
+  __rcl771();
+  try{
+    var el=document.getElementById('chatList'); if(!el) return;
+    el.querySelectorAll('[data-open]').forEach(function(b){
+      var k=b.getAttribute('data-open'); if(!bdayToday771(k)) return;
+      var nm=b.querySelector('.nm'); if(nm&&nm.textContent.indexOf('🎂')<0){ nm.innerHTML=nm.innerHTML+' 🎂'; }
+    });
+  }catch(e){}
+};
+const __rc771=renderContacts; renderContacts=function(){
+  __rc771();
+  try{
+    var el=document.getElementById('contactList'); if(!el) return;
+    var old=document.getElementById('bdaySec771'); if(old) old.remove();
+    el.querySelectorAll('[data-chat]').forEach(function(btn){
+      var k=btn.getAttribute('data-chat'); if(!bdayToday771(k)) return;
+      var row=btn.closest?btn.closest('.row'):null; if(!row) return;
+      var nm=row.querySelector('.nm'); if(nm&&nm.textContent.indexOf('🎂')<0) nm.innerHTML=nm.innerHTML+' 🎂';
+    });
+    var up=upcomingBdays771();
+    var sec=document.createElement('div'); sec.id='bdaySec771';
+    var h='<div style="padding:14px 16px 2px;color:var(--mut);font-size:12.5px;font-weight:700">🎂 '+esc771(L771('আসন্ন জন্মদিন','Upcoming birthdays'))+'</div>';
+    if(!up.length) h+='<div style="padding:6px 16px;color:var(--mut);font-size:13px">'+esc771(L771('আগামী ৭ দিনে কোনো জন্মদিন নেই — নিচের বোতামে জন্মদিন যোগ করুন।','No birthdays in the next 7 days — add one with the button below.'))+'</div>';
+    else h+=up.map(function(x){
+      var when=x.days===0?L771('আজ','Today'):x.days===1?L771('আগামীকাল','Tomorrow'):x.days+' '+L771('দিন পর','days left');
+      return '<div class="row" style="cursor:default"><div class="av" style="width:50px;height:50px;font-size:20px">🎂</div><div class="mid"><div class="nm">'+esc771(x.name)+'</div><div class="sub">'+esc771(when)+' • '+esc771(x.md)+'</div></div><button class="icobtn" data-bday-chat771="'+esc771(x.key)+'">💬</button></div>';
+    }).join('');
+    h+='<div style="padding:8px 16px"><button class="btn-sm ghost" id="bdayAdd771" style="width:100%">🎂 '+esc771(L771('জন্মদিন যোগ করুন / বদলান','Add or change a birthday'))+'</button></div>';
+    sec.innerHTML=h;
+    el.appendChild(sec);
+    var addBtn=sec.querySelector('#bdayAdd771');
+    if(addBtn) addBtn.onclick=function(){ if(typeof bdayMgr67==='function'){ bdayMgr67(); setTimeout(function(){ try{ renderContacts(); }catch(e){} },400); } };
+    sec.querySelectorAll('[data-bday-chat771]').forEach(function(b){ b.onclick=function(){ openChat(b.getAttribute('data-bday-chat771')); }; });
+  }catch(e){}
+};
+const __oc771=openChat; openChat=function(key){
+  __oc771(key);
+  try{
+    var old=document.getElementById('bdayChatBar771'); if(old) old.remove();
+    if(!bdayToday771(key)) return;
+    var c=contactByKey(key); if(!c) return;
+    var msgs=document.getElementById('msgs'); if(!msgs||!msgs.parentNode) return;
+    var bar=document.createElement('div'); bar.id='bdayChatBar771';
+    bar.style.cssText='margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:#fff3cd;color:#664d03;font-size:13.5px;display:flex;gap:8px;align-items:center';
+    bar.innerHTML='<span style="flex:1">🎂 '+esc771(L771('আজ ','Today: '))+esc771(c.name)+esc771(L771('-এর জন্মদিন!','\u2019s birthday!'))+'</span><button class="btn-sm" id="bdayWish771">🎉 '+esc771(L771('শুভেচ্ছা পাঠান','Send wishes'))+'</button><button class="btn-sm" id="bdayChatX771">✕</button>';
+    msgs.parentNode.insertBefore(bar,msgs);
+    bar.querySelector('#bdayChatX771').onclick=function(){ bar.remove(); };
+    bar.querySelector('#bdayWish771').onclick=function(){
+      var inp=document.getElementById('msgInput');
+      if(inp){ inp.value='🎂 '+L771('শুভ জন্মদিন','Happy birthday')+', '+c.name+'! 🎉'; inp.focus(); }
+    };
+  }catch(e){}
+};
 
+/* ---------- #104: কল ফিল্টার — কখনো নয় / নীরবে / কারণ লিখে কল ---------- */
+function callFilterMode771(){
+  try{
+    if(S.settings&&S.settings.callFilter771) return S.settings.callFilter771;
+    if(S.settings&&S.settings.screenCalls) return 'screen';
+    return 'off';
+  }catch(e){ return 'off'; }
+}
+function setCallFilter771(mode){
+  try{
+    S.settings=S.settings||{};
+    S.settings.callFilter771=mode;
+    S.settings.screenCalls=(mode!=='off');
+    save();
+    var cb=document.getElementById('setScreen37'); if(cb) cb.checked=(mode!=='off');
+    var sel=document.getElementById('callFilterSel771'); if(sel) sel.value=mode;
+  }catch(e){}
+}
+function buildCallFilterCard771(){
+  try{
+    if(document.getElementById('callFilterCard771')) return;
+    var anchor=document.getElementById('privCard37');
+    var pg=document.getElementById('page-settings');
+    if(!anchor&&!pg) return;
+    var card=document.createElement('div'); card.id='callFilterCard771'; card.style.cssText='margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px';
+    card.innerHTML='<div style="font-weight:700;margin-bottom:8px">📞 '+esc771(L771('অজানা নম্বরের কল ফিল্টার','Unknown-number call filter'))+'</div>'
+      +'<label style="display:block;font-size:14px;padding:6px 0">'+esc771(L771('কন্ট্যাক্টে নেই এমন নম্বর থেকে কল এলে:','When a number not in your contacts calls:'))
+      +' <select id="callFilterSel771" style="margin-left:6px;padding:5px;border-radius:8px">'
+      +'<option value="off">'+esc771(L771('সবসময় ধরুন (কোনো ফিল্টার নয়)','Always ring (no filter)'))+'</option>'
+      +'<option value="screen">'+esc771(L771('স্ক্রিনিং দেখান','Show screening sheet'))+'</option>'
+      +'<option value="never">'+esc771(L771('কখনো নয় — আটকে দিন','Never — block it'))+'</option>'
+      +'<option value="silent">'+esc771(L771('নীরবে — রিং ছাড়া শুধু কল লগে মিসড থাকবে','Silently — no ring, only a missed entry in the call log'))+'</option>'
+      +'<option value="reason">'+esc771(L771('কারণ লিখে কল — কলারকে কারণ লিখতে বলুন','Ask for a reason — caller must write why'))+'</option>'
+      +'</select></label>'
+      +'<p style="color:var(--mut);font-size:12px;margin-top:6px">'+esc771(L771('“কারণ লিখে কল” মোডে নতুন সংস্করণের কলারকে কারণ লিখতে বলা হয়; পুরনো সংস্করণের কলার ৩০ সেকেন্ডে উত্তর না দিলে “কারণ পাওয়া যায়নি” দেখিয়ে ধরার/বাতিলের পছন্দ আসবে।','In “ask for a reason” mode, callers on the new version are asked to write a reason; callers on older versions get 30 seconds, then you can still answer or decline.'))+'</p>';
+    if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(card,anchor.nextSibling);
+    else pg.appendChild(card);
+    var sel=document.getElementById('callFilterSel771'); if(sel) sel.value=callFilterMode771();
+    if(sel) sel.onchange=function(){ setCallFilter771(sel.value); toast('📞 '+L771('কল ফিল্টার সেভ হয়েছে','Call filter saved')); };
+    var cb=document.getElementById('setScreen37');
+    if(cb&&!cb._cf771){ cb._cf771=true; cb.addEventListener('change',function(){ setCallFilter771(cb.checked?'screen':'off'); }); }
+  }catch(e){}
+}
+try{ buildCallFilterCard771(); }catch(e){}
+try{ setTimeout(function(){ try{ buildCallFilterCard771(); }catch(e){} },1500); }catch(e){}
+function clearReasonTimer771(){ try{ if(window.__screened771&&window.__screened771.timer){ clearTimeout(window.__screened771.timer); window.__screened771.timer=null; } }catch(e){} }
+function showReasonBar771(){
+  try{
+    hideScreenBar();
+    var sc=window.__screened771; if(!sc) return;
+    var d=document.createElement('div'); d.id='screenBar';
+    d.innerHTML='<div style="font-weight:700;margin-bottom:4px">📞 '+esc771(L771('অজানা কল — কারণ জানতে চাওয়া হয়েছে','Unknown call — reason requested'))+'</div>'
+      +'<div style="font-size:13px;opacity:.9;margin-bottom:6px">'+esc771(sc.info.name||L771('অচেনা','Unknown'))+' '+esc771(L771('কল করছে — কলারকে কল করার কারণ লিখতে বলা হয়েছে।','is calling — the caller has been asked to write why.'))+'</div>'
+      +'<div id="cfReason771" style="font-size:13px;margin-bottom:10px;color:#fbbf24">⏳ '+esc771(L771('কারণের অপেক্ষায়…','Waiting for a reason…'))+'</div>'
+      +'<div style="display:flex;gap:8px"><button id="cfAccept771" style="flex:1;background:#22c55e;color:#fff;border:none;border-radius:9px;padding:9px;font-weight:700;cursor:pointer">✅ '+esc771(L771('ধরুন','Answer'))+'</button><button id="cfDecline771" style="flex:1;background:#3a3f47;color:#fff;border:none;border-radius:9px;padding:9px;font-weight:700;cursor:pointer">🚫 '+esc771(L771('বাতিল','Decline'))+'</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#cfAccept771').onclick=function(){ var s2=window.__screened771; clearReasonTimer771(); hideScreenBar(); if(!s2) return; window.__screened771=null; incomingCtx={kind:'single',call:s2.call,from:s2.info,video:s2.video}; acceptIncoming(); };
+    d.querySelector('#cfDecline771').onclick=function(){ var s2=window.__screened771; clearReasonTimer771(); hideScreenBar(); if(!s2) return; window.__screened771=null; try{ s2.call.close(); }catch(e){} logCall(s2.info.name||'?','missed',s2.info.key||null); toast('🚫 '+L771('কল বাতিল হয়েছে','Call declined')); };
+    try{ sc.call.on('close',function(){ if(window.__screened771===sc){ window.__screened771=null; clearReasonTimer771(); hideScreenBar(); } }); }catch(e){}
+    sc.timer=setTimeout(function(){
+      if(!window.__screened771||window.__screened771!==sc) return;
+      var r=document.getElementById('cfReason771');
+      if(r) r.textContent='⏳ '+L771('৩০ সেকেন্ডে কোনো কারণ আসেনি — তবুও ধরবেন?','No reason arrived in 30 seconds — answer anyway?');
+    },30000);
+  }catch(e){}
+}
+function receiveCallReason771(key,reason){
+  try{
+    var sc=window.__screened771; if(!sc||!sc.info||sc.info.key!==key) return;
+    clearReasonTimer771();
+    sc.reason=(reason||'').slice(0,140);
+    var r=document.getElementById('cfReason771'); if(!r) return;
+    if(sc.reason) r.textContent='✍️ '+L771('কল করার কারণ: ','Reason for calling: ')+sc.reason;
+    else r.textContent='✍️ '+L771('কলার কোনো কারণ জানাননি।','The caller gave no reason.');
+    r.style.color='#86efac';
+  }catch(e){}
+}
+function askCallReason771(key){
+  try{
+    sheetInput62({title:'📞 '+L771('কল করার কারণ লিখুন','Write why you are calling'),fields:[{label:L771('কারণ — সংক্ষেপে লিখুন (সর্বোচ্চ ১৪০ অক্ষর)','Reason — briefly (max 140 chars)'),ph:L771('যেমন: বইটা নিয়ে কথা বলতে চাই','e.g. want to talk about the book')}],ok:L771('পাঠান','Send')}).then(function(vals){
+      var reason=vals?(vals[0]||'').trim().slice(0,140):'';
+      try{ sendTo(key,{type:'callreason771',reason:reason,from:myInfo()}); }catch(e){}
+    });
+  }catch(e){}
+}
+const __hd771=handleData; handleData=function(key,d){
+  try{
+    if(d&&d.type==='callreasonask771'){ askCallReason771(key); return; }
+    if(d&&d.type==='callreason771'){ receiveCallReason771(key,d.reason); return; }
+  }catch(e){}
+  return __hd771(key,d);
+};
+const __oic771=onIncomingCall; onIncomingCall=function(call,info){
+  try{
+    var md=(call&&call.metadata)||{};
+    var unknown=!!(info&&info.key&&!isBlocked(info.key)&&!contactByKey(info.key)&&md.kind!=='group'&&md.kind!=='live'&&!callCtx);
+    if(unknown){
+      var mode=callFilterMode771();
+      if(mode==='never'){
+        try{ call.close(); }catch(e){}
+        try{ logCall(info.name||'?','missed',info.key||null); }catch(e){}
+        toast('🚫 '+L771('অজানা কল আটকানো হয়েছে (কল ফিল্টার: কখনো নয়)','Unknown call blocked (filter: never)'));
+        return;
+      }
+      if(mode==='silent'){
+        try{ call.close(); }catch(e){}
+        try{ logCall(info.name||'?','missed',info.key||null); }catch(e){}
+        return;
+      }
+      if(mode==='reason'){
+        if(window.__screened771){ try{ call.close(); }catch(e){} try{ logCall(info.name||'?','missed',info.key||null); }catch(e){} return; }
+        window.__screened771={call:call,info:info,video:!!md.video,reason:null,timer:null};
+        try{ sendTo(info.key,{type:'callreasonask771',from:myInfo()}); }catch(e){}
+        showReasonBar771();
+        return;
+      }
+    }
+  }catch(e){}
+  return __oic771(call,info);
+};
 
+window.__v771={version:'7.71',
+  schedStatusList:schedStatusList771, scheduleStatus:scheduleStatus771, schedStatusValidate:schedStatusValidate771,
+  checkSchedStatus:checkSchedStatus771, postSchedStatus:postSchedStatus771,
+  buildSchedStatusUI:buildSchedStatusUI771, scheduleStatusFlow:scheduleStatusFlow771,
+  bdayToday:bdayToday771, bdayDaysLeft:bdayDaysLeft771, upcomingBdays:upcomingBdays771,
+  callFilterMode:callFilterMode771, setCallFilter:setCallFilter771, buildCallFilterCard:buildCallFilterCard771,
+  showReasonBar:showReasonBar771, receiveCallReason:receiveCallReason771, askCallReason:askCallReason771};
 
-
-
-
-
+</script>
 
 </html>
