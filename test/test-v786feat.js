@@ -1,4 +1,4 @@
-/* v7.86 checks: IB-379 মিডিয়া হিসাব, IB-380 মাস অনুযায়ী মেসেজ,
+/* v7.87 checks: IB-379 মিডিয়া হিসাব, IB-380 মাস অনুযায়ী মেসেজ,
  * IB-381 সবচেয়ে নীরব চ্যাট.
  * Run: node test-v786feat.js  (from ~/workspace/qa-tools)
  */
@@ -36,7 +36,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.86', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.89', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
