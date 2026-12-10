@@ -1,6 +1,6 @@
-/* v7.69 checks (NEXT_VERSION_SCOPE IB-195 + IB-196 — লুপ লাইন):
+/* v7.70 checks (NEXT_VERSION_SCOPE IB-195 + IB-196 — লুপ লাইন):
  *  IB-195: কল শেষে সারাংশে বাড়তি তথ্য — v64-র showSummary64-এ নাম +
- *         স্থায়িত্ব + মানের রেটিং আগেই ছিল; v7.69-এ: ধরন (ভয়েস/ভিডিও),
+ *         স্থায়িত্ব + মানের রেটিং আগেই ছিল; v7.70-এ: ধরন (ভয়েস/ভিডিও),
  *         দিক (আউটগোয়িং/ইনকামিং/মিসড), শুরুর + শেষের সময়, আনুমানিক
  *         ডেটা (v67-র sumData67 থাকলে ডুপ্লিকেট নয়) + মিসড কলের সারাংশ
  *         (declineIncoming-এ কোনো শিট আসত না)।
@@ -65,7 +65,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.69', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.70', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       /* Fake AudioContext: analyser data driven by w.__micVal748 so the
@@ -144,9 +144,9 @@ function makeDom() {
   ck('v745 hooks still intact', !!w.__v745 && w.__v745.version === '7.45');
   ck('v744 hooks still intact', !!w.__v744 && w.__v744.version === '7.44');
   ck('v743 hooks still intact', !!w.__v743 && w.__v743.version === '7.43');
-  ck('fallback web version bumped to 7.69', w.__v76 && w.__v76.WEB_VER === '7.69', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.69', w.__v77feat && w.__v77feat.WEB_VER === '7.69', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.69', !!(w.__v78reels && w.__v78reels.version === '7.69'));
+  ck('fallback web version bumped to 7.70', w.__v76 && w.__v76.WEB_VER === '7.70', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.70', w.__v77feat && w.__v77feat.WEB_VER === '7.70', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.70', !!(w.__v78reels && w.__v78reels.version === '7.70'));
   ck('WHATS_NEW77 mentions IB-195 + IB-196', html.indexOf('শুরুর/শেষের সময়') >= 0 && html.indexOf('মাইকের মাত্রা মিটার') >= 0);
 
   w.eval("upsertContact({key:'u:peerA',name:'বন্ধু এ',username:'peerA',phone:'01711111111',real:true},true);");

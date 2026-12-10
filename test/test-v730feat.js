@@ -45,7 +45,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.69', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.70', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
@@ -89,9 +89,9 @@ function makeDom() {
   ck('v730 hooks exposed', !!w.__v730 && w.__v730.version === '7.30');
   ck('v729 hooks still intact', !!w.__v729 && w.__v729.version === '7.29');
   ck('v728 hooks still intact', !!w.__v728 && w.__v728.version === '7.28');
-  ck('fallback web version bumped to 7.69', w.__v76 && w.__v76.WEB_VER === '7.69', String(w.__v76 && w.__v76.WEB_VER));
-  ck('v77feat WEB_VER bumped to 7.69', w.__v77feat && w.__v77feat.WEB_VER === '7.69', String(w.__v77feat && w.__v77feat.WEB_VER));
-  ck('v78reels version bumped to 7.69', !!(w.__v78reels && w.__v78reels.version === '7.69'));
+  ck('fallback web version bumped to 7.70', w.__v76 && w.__v76.WEB_VER === '7.70', String(w.__v76 && w.__v76.WEB_VER));
+  ck('v77feat WEB_VER bumped to 7.70', w.__v77feat && w.__v77feat.WEB_VER === '7.70', String(w.__v77feat && w.__v77feat.WEB_VER));
+  ck('v78reels version bumped to 7.70', !!(w.__v78reels && w.__v78reels.version === '7.70'));
   ck('WHATS_NEW77 mentions v7.34 features (source)', html.indexOf('মিডিয়া অটো-ডাউনলোড') >= 0 && html.indexOf('মিসড কলের রিমাইন্ডার') >= 0);
 
   /* ================= IB-121: মিডিয়া অটো-ডাউনলোড ================= */
@@ -101,7 +101,7 @@ function makeDom() {
   ck('IB-121: settings card exists', !!$('adCard730'));
   ck('IB-121: card has all 3 option buttons', w.document.querySelectorAll('#adCard730 [data-ad730]').length === 3, 'btns=' + w.document.querySelectorAll('#adCard730 [data-ad730]').length);
   ck('IB-121: card states the honest wifi-detection limit', $('adCard730').textContent.indexOf('navigator.connection') >= 0 && $('adCard730').textContent.indexOf('সব ডিভাইসে নাও মিলতে পারে') >= 0);
-  ck('IB-121: card states device-only + chat video messages now exist (v7.69 IB-311)', $('adCard730').textContent.indexOf('শুধু এই ডিভাইসের সেটিং') >= 0 && $('adCard730').textContent.indexOf('ভিডিও মেসেজ এখন আছে') >= 0);
+  ck('IB-121: card states device-only + chat video messages now exist (v7.70 IB-311)', $('adCard730').textContent.indexOf('শুধু এই ডিভাইসের সেটিং') >= 0 && $('adCard730').textContent.indexOf('ভিডিও মেসেজ এখন আছে') >= 0);
   ck('IB-121: setAutoDownload wifi saves the choice', w.__v730.setAutoDownload('wifi') === true && w.eval("S.settings.autoDownload730") === 'wifi');
   ck('IB-121: setAutoDownload refuses a bad value', w.__v730.setAutoDownload('bogus') === false && w.eval("S.settings.autoDownload730") === 'wifi');
   // wifi detection via navigator.connection
