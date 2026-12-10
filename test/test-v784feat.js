@@ -1,4 +1,4 @@
-/* v7.84 checks: IB-373 সবচেয়ে সক্রিয় ঘণ্টা, IB-374 আমার সবচেয়ে লম্বা মেসেজ,
+/* v7.85 checks: IB-373 সবচেয়ে সক্রিয় ঘণ্টা, IB-374 আমার সবচেয়ে লম্বা মেসেজ,
  * IB-375 বন্ধুত্বের বয়স.
  * Run: node test-v784feat.js  (from ~/workspace/qa-tools)
  */
@@ -36,7 +36,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.84', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.85', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {

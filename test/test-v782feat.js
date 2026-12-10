@@ -1,4 +1,4 @@
-/* v7.84 checks: IB-367 সাপ্তাহিক সারাংশ, IB-368 সবচেয়ে বেশি কথা বলা বন্ধু,
+/* v7.85 checks: IB-367 সাপ্তাহিক সারাংশ, IB-368 সবচেয়ে বেশি কথা বলা বন্ধু,
  * IB-369 দীর্ঘতম কল.
  * Run: node test-v782feat.js  (from ~/workspace/qa-tools)
  */
@@ -36,7 +36,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.84', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.85', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
