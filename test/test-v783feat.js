@@ -1,4 +1,4 @@
-/* v7.83 checks: IB-370 সবচেয়ে বেশি ব্যবহৃত ইমোজি, IB-371 সবচেয়ে বেশি কল করা ব্যক্তি,
+/* v7.84 checks: IB-370 সবচেয়ে বেশি ব্যবহৃত ইমোজি, IB-371 সবচেয়ে বেশি কল করা ব্যক্তি,
  * IB-372 আমার স্ট্যাটাস ইতিহাস.
  * Run: node test-v783feat.js  (from ~/workspace/qa-tools)
  */
@@ -36,7 +36,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.83', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.84', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
