@@ -1,4 +1,4 @@
-/* v7.112 checks: IB-454 OTP/ভেরিফিকেশন কোড, IB-455 হ্যাশট্যাগ, IB-456 মেনশন (v7.112 hooks too).
+/* v7.113 checks: IB-454 OTP/ভেরিফিকেশন কোড, IB-455 হ্যাশট্যাগ, IB-456 মেনশন (v7.113 hooks too).
  * Run: node test-v791feat.js  (from ~/workspace/qa-tools)
  */
 const fs = require('fs');
@@ -35,7 +35,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.112', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.113', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
