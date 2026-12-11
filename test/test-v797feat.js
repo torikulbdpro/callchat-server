@@ -1,4 +1,4 @@
-/* v7.97 checks: IB-412 সবচেয়ে বেশি লাইনের মেসেজ, IB-413 প্রতি মেসেজে গড় লাইন, IB-414 বড় হরফের মেসেজ.
+/* v7.98 checks: IB-412 সবচেয়ে বেশি লাইনের মেসেজ, IB-413 প্রতি মেসেজে গড় লাইন, IB-414 বড় হরফের মেসেজ.
  * Run: node test-v791feat.js  (from ~/workspace/qa-tools)
  */
 const fs = require('fs');
@@ -35,7 +35,7 @@ function makeDom() {
       };
       w.fetch = (url, o) => {
         const u = String(url);
-        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.97', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
+        if (u.indexOf('/api/config') >= 0) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ version: '7.102', transcribe: true, aiChat: true, emailService: true, numbersEnabled: true, apkLatest: '1.9' }) });
         return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve(null), text: () => Promise.resolve(''), arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
       };
       w.AudioContext = class FakeAC {
